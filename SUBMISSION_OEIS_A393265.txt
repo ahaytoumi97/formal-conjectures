@@ -1,0 +1,16 @@
+OEIS A393265 - suggested edit (paste into the "edit" form at https://oeis.org/edit/A393265)
+
+DATA (replace the current line):
+2, 8, 128, 5888, 2037248, 387383296, 575651577856
+
+COMMENTS (append):
+a(7) = 575651577856 = 2^17*23*257*743. Its smallest preimage under phi is 1177105133055 = 3*5*17*47*257^2*1487, so the ratio x/k is 4580175615/2239889408 = 2.04482221..., just above the ratio 3080145/1507328 = 2.04344707... at a(6).
+Every totient k <= a(7) other than a(6) and a(7) has x/k < x/k at a(6), so a(7) is the next term. This was checked by two exhaustive computations, one over all n with phi(n) <= a(7) and one over all totients divisible by 512 (see the link).
+
+LINKS (append):
+Erdos Problem 51: notes, Lean files and programs, C programs test_erdos51_lowv2.c and test_erdos51_scan.c, https://github.com/ahaytoumi97/formal-conjectures/blob/1557f7fd0468c155854544bc40268dc664890398/erdos51_consolidated.pdf
+
+EXTENSIONS (append):
+a(7) from Adam Haytoumi, Dec 2026
+
+KEYWORD: no change (keep "more")
