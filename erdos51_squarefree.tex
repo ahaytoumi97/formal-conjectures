@@ -1,0 +1,470 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheoremstyle{tight}{3pt plus 1pt}{2pt plus 1pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{tight}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheoremstyle{tightrm}{3pt plus 1pt}{2pt plus 1pt}{\normalfont}{}{\itshape}{.}{.5em}{}
+\theoremstyle{tightrm}
+\newtheorem*{remark}{Remarks}
+
+\newcommand{\ph}{\varphi}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\E}[1]{\textbf{E#1}}
+\newcommand{\hd}[1]{\par\vspace{2pt}\noindent\textbf{#1}}
+\linespread{0.98}
+\setlength{\parskip}{0pt plus 1pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{6pt plus 2pt minus 1pt}{2pt}{\normalfont\large\bfseries}}
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep2pt\relax
+\trivlist\item[\hskip\labelsep\itshape#1\@addpunct{.}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\newcommand{\rbib}[2]{\if@filesw\immediate\write\@auxout{\string\bibcite{#1}{#2}}\fi
+\hypertarget{cite.#1}{\textbf{[#2]}}~}
+\makeatother
+\newenvironment{tightlist}{\begin{list}{}{\setlength{\topsep}{1pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\leftmargin}{2.1em}\setlength{\labelwidth}{1.6em}}}{\end{list}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Squarefree primorial totients and forced odd divisors}\\[3pt]
+Erd\H{o}s Problem 51, sprint of 21 December 2026
+\end{center}
+
+\noindent
+Throughout, $p,q,r,s,\ell$ are primes, $\ph$ is Euler's function, $\ell(a)=\min\{n:\ph(n)=a\}$ and
+$R(a)=\ell(a)/a$. This note continues \cite{A} and uses its inputs \E1, \E3, \E4 without change.
+
+\section{Results}
+
+\hd{Proved.}
+\begin{tightlist}
+\item[1.] \emph{Theorem~\ref{T1}.} For $N_y=\prod_{p\le y}p$ (all exponents $1$),
+$\limsup_{y\to\infty}R(\ph(N_y))\le 36$. The proof is unconditional and ineffective. It replaces the
+reservoir of exponents $e_s\ge2$ of \cite[Lemma~5]{A} by deleted \emph{carrier} primes.
+\item[2.] \emph{Proposition~\ref{Pnew}.} A preimage of $\ph(N_y)$ with no prime factor above $y$ has ratio
+$\gg(\log y)^{1/2}$. So new primes $q>y$ cannot be avoided.
+\item[3.] \emph{Theorem~\ref{Tcrit}.} An exact criterion for ``$21$ divides every preimage of
+$4\cdot3^{Y}7^{Z}$'': four conditions on the primes $2\cdot3^{v}7^{w}+1$.
+\end{tightlist}
+
+\hd{Exact certificates (finite computations).}
+\begin{tightlist}
+\item[4.] $R(\ph(N_y))-1<4\cdot10^{-4}$ for every prime $29\le y\le400$, by explicit preimages with at most
+two prime factors (Section~\ref{Snum}).
+\item[5.] Exactly $144$ pairs $(Y,Z)$ with $Y,Z\le200$ force $21$; the least is $(15,15)$ (Section~\ref{S21}).
+\item[6.] No covering congruence of period $N\mid10080$ can certify any of the conditions of
+Theorem~\ref{Tcrit} on a residue class of $(Y,Z)$ (Proposition~\ref{Pcover}).
+\item[7.] The first totient that forces three odd primes is $103240=2^{3}\cdot5\cdot29\cdot89$ (it forces
+$11\cdot59\cdot179$). Below $2\cdot10^{8}$ there are $42\,999$ such totients, and none forces three odd
+primes that are all below $59$ (Section~\ref{Striple}).
+\end{tightlist}
+
+\hd{Heuristic.} $R(\ph(N_y))\to1$. Forced pairs $(Y,Z)$ have positive density, about $0.4\%$, so there should
+be infinitely many; no proof is in sight. Three small odd primes are not expected to be forced together.
+
+\section{The squarefree primorial: statement and mechanism}
+
+\begin{theorem}\label{T1}
+Let $N_y=\prod_{p\le y}p$ and $0<\delta<\frac1{36}$. There are $y_0$ and a function $\xi(y)\to0$, depending
+only on $\delta$, such that for every $y\ge y_0$ there is an odd integer $m$ with
+\[\ph(m)=\ph(N_y),\qquad \frac m{\ph(m)}\le\frac{1+\xi(y)}{\delta},\]
+all of whose prime factors are at most $2y$. Hence $\limsup_{y\to\infty}R(\ph(N_y))\le36$.
+\end{theorem}
+
+\begin{lemma}[identity]\label{Lid}
+Let $\cP_0$ be a finite set of primes, $N=\prod_{p\in\cP_0}p$, $\cD\subset\cP_0$, and let $\cQ$ be a finite set
+of primes outside $\cP_0$. Suppose
+\begin{equation}\label{id}
+\prod_{p\in\cD}(p-1)=C\prod_{q\in\cQ}(q-1)
+\end{equation}
+with a positive integer $C$ all of whose prime factors lie in $\cP_0\setminus\cD$. Then
+$m=\prod_{r\in\cP_0\setminus\cD}r^{1+v_r(C)}\prod_{q\in\cQ}q$ satisfies $\ph(m)=\ph(N)$.
+\end{lemma}
+\begin{proof}
+$\ph(m)=C\prod_{r\in\cP_0\setminus\cD}(r-1)\prod_{q\in\cQ}(q-1)=\prod_{r\in\cP_0\setminus\cD}(r-1)\prod_{p\in\cD}(p-1)$.
+\end{proof}
+
+\hd{Mechanism.} In \cite{A} a new prime is $q=1+bd$, and each prime $s\mid d$ is paid for by lowering the
+exponent of $s$ in $N$ from $e_s\ge2$. If $e_s=1$ this leaves a factor $s/(s-1)$. Here $s$ is paid for by
+deleting a second prime $P\equiv1\pmod s$, the \emph{carrier} of $s$. Write $P-1=2^{j}sc$. The factor $2^{j}$
+goes into the new primes, and $c$ is absorbed by raising the exponents of the primes of $c$, which costs
+nothing: $m/\ph(m)$ depends only on the set of primes of $m$. So $c$ must avoid the deleted small primes.
+The data are: $z=y^{\delta}$; the deleted primes are $2$, almost all odd $p\le z$, and the carriers, which lie
+in $(y/2,y]$; the new primes are $q_p=1+2^{e}(p-1)d_p\in(y,2y]$. Since $\ph(2)=1$, deleting $2$ is free.
+
+\hd{Notation.} $L=\log y$; $0<\delta<\frac1{36}$; $\eta_0>0$ is fixed so small that
+$\rho=(2+\eta_0)\delta<\frac1{18}$; $\theta_0=1-\frac{16\rho}{1-2\rho}>0$; $z=y^{\delta}$;
+$e=\lceil13\log L\rceil$, so that $2^{e}\le L^{10}$ and $(2/3)^{e}\le L^{-5}$ for large $y$.
+$C_2=\prod_{r>2}(1-(r-1)^{-2})$ and $h(g)=\prod_{2<r\mid g}\frac{r-1}{r-2}$. For $x\ge2$ put
+$J_x=\int_x^{2x}dt/\log t$ and $E_x(k)=\pi(2x;k,1)-\pi(x;k,1)-J_x/\ph(k)$. $B(A)$ is the constant of \E3. Put
+$B_1=B(37)+13$, $B_2=B(18)+2$ and $S_{\max}=y^{1/2}z^{-2-\eta_0}L^{-B_1}$. By \E3, for $x\in\{y/2,\,y\}$,
+\begin{equation}\label{bv}
+\sum_{k\le y^{1/2}L^{-B(A)-1}}\ \max_{(a,k)=1}\Bigl|\pi(2x;k,a)-\pi(x;k,a)-\frac{J_x}{\ph(k)}\Bigr|\ll_A\frac{y}{L^{A}} .
+\end{equation}
+
+\hd{E4$'$ (linear sieve, upper bound).} In the setting of \cite[\E4]{A}, with $0\le g(p)<1$ allowed (a prime
+with $g(p)=0$ is left out of the sifting set), for every $D\ge z_0$ and $u=\log D/\log z_0$,
+$\#\{a\in\mathcal A:(a,P)=1\}\le\mathcal XV\{F(u)+C(\eps_1+\eps_1^{-8}e^{K_0}(\log D)^{-1/3})\}
++T\sum_{k\mid P,\,k\le D}|r_k|$, where $F(u)=2e^{\gamma}/u$ for $0<u\le3$. This is the other half of
+Iwaniec's theorem quoted as \E4; both halves are stated together in \cite[Lemma~4.1]{XZ}. As in \E4,
+$\eps_1\in(0,\frac18)$ is free and $T$ depends on $\eps_1$ only.
+
+\section{Lemmas}
+
+\begin{lemma}[carriers]\label{Lcar}
+For an odd prime $s\le S_{\max}$ and $1\le j\le e$ let
+\[\cK(s,j)=\{P:\ y/2<P\le y,\ 2^{j}s\mid P-1,\ (P-1)/(2^{j}s)\ \text{has no prime factor}\le z\}.\]
+Call $s$ \emph{supplied} if $|\cK(s,j)|\ge y/(sL^{13})$ for all $1\le j\le e$. For large $y$ and every
+$1\le S\le S_{\max}/2$, at most $S/L^{20}$ primes in $(S,2S]$ are not supplied. Hence every odd prime below
+$L^{20}$ is supplied, and the primes $s\le S_{\max}$ that are not supplied have reciprocal sum at most $L^{-18}$.
+If $P\in\cK(s,j)$ then $v_2(P-1)=j$, and $c=(P-1)/(2^{j}s)$ is odd, with all prime factors in $(z,y/2)$.
+\end{lemma}
+\begin{proof}
+Fix $s,j$. Let $\mathcal A$ be the sequence of $c=(P-1)/(2^{j}s)$ over primes $P\in(y/2,y]$ with
+$P\equiv1\pmod{2^{j}s}$. For squarefree $k$, $|\mathcal A_k|=J_{y/2}/\ph(2^{j}sk)+E_{y/2}(2^{j}sk)$. Put
+$\mathcal X=J_{y/2}/\ph(2^{j}s)$ and $g(k)=\ph(2^{j}s)/\ph(2^{j}sk)$. Then $g(2)=\frac12$, $g(s)=1/s$, and
+$g(r)=1/(r-1)$ for the other primes. This is the density of \cite[Lemma~1]{A}, so \cite[(1)]{A} holds with an
+absolute $K_0$, and $V=\prod_{r\le z}(1-g(r))\ge(1-o(1))C_2e^{-\gamma}/(\delta L)$. Take $z_0=\lfloor z\rfloor+1$
+and level $D=z^{2+\eta_0}\ge z_0^{2+\eta_0/2}$. With $f_0=f(2+\eta_0/2)>0$, \E4 gives for large $y$
+\[|\cK(s,j)|\ \ge\ \tfrac12f_0\,\mathcal XV-T\sum_{k\le D}|E_{y/2}(2^{j}sk)|
+\ \ge\ \frac{2y}{sL^{13}}-T\sum_{k\le D}|E_{y/2}(2^{j}sk)|,\]
+because $\mathcal X\ge y/(2^{j}sL)$ and $2^{j}\le L^{10}$. The moduli satisfy
+$2^{j}sk\le L^{10}S_{\max}z^{2+\eta_0}\le y^{1/2}L^{-B(37)-1}$. A modulus is $2^{j}sk$ for at most $eL\le L^{2}$
+triples $(j,s,k)$. By \eqref{bv} the sum of $|E_{y/2}(2^{j}sk)|$ over all triples is $\ll yL^{-35}$. If $s\in(S,2S]$ is
+not supplied, then $T\sum_k|E_{y/2}(2^{j}sk)|\ge y/(2SL^{13})$ for some $j$. So there are $\ll SL^{-22}$ such $s$.
+Sum over dyadic $S$ for the reciprocal sum. The last claim: $c$ is coprime to $2$, so $v_2(P-1)=j$; and
+$c<y/(2s)$.
+\end{proof}
+
+\begin{lemma}[prime pairs, upper bound]\label{Ltwin}
+Uniformly for even $g\ge2$, as $S\to\infty$,
+\[\#\{s\in[S/2,S):\ s\ \text{and}\ gs+1\ \text{prime}\}\ \le\ (4+o(1))\,C_2\,h(g)\,\frac{S}{\log^{2}S}.\]
+\end{lemma}
+\begin{proof}
+Let $\mathcal A$ be the sequence $gs+1$ over primes $s\in[S/2,S)$, $\mathcal X=\int_{S/2}^{S}dt/\log t$, and
+$g^{*}(r)=1/(r-1)$ if $r\nmid g$, $g^{*}(r)=0$ if $r\mid g$. For squarefree $k$ coprime to $g$,
+$\mathcal A_k$ counts the primes $s\equiv-g^{-1}\pmod k$; if $(k,g)>1$ then $\mathcal A_k$ is empty. So
+$r_k=0$ or $|r_k|\le2\max_{t\le S}\max_{(a,k)=1}|\pi(t;k,a)-\li(t)/\ph(k)|$. Condition \cite[(1)]{A} holds with an
+absolute $K_0$, since $g^{*}(r)\le1/(r-1)$ for odd $r$ and $g^{*}(2)=0$. Apply \E4$'$ with
+$D=S^{1/2}(\log S)^{-B(3)}$ and $z_0=D^{1/3}$, so $u=3$ and $F(3)=\frac23e^{\gamma}$. Every counted $s$ survives,
+because $gs+1>z_0$. By \E3 the remainder is $\ll_{\eps_1}S/\log^{3}S$ (the end-points of $[S/2,S)$ change the
+$|\mathcal A_k|$ by at most $D$ in total). By \E1,
+$V=\prod_{2<r<z_0,\ r\nmid g}\frac{r-2}{r-1}\le(1+o(1))\,C_2\,h(g)\,\frac{2e^{-\gamma}}{\log z_0}$. Hence the count is
+at most $(1+o(1))\frac{S}{2\log S}\cdot C_2h(g)\frac{2e^{-\gamma}}{\log z_0}\cdot\frac{2e^{\gamma}}3$, and
+$3\log z_0=\log D=(\frac12-o(1))\log S$. Let $S\to\infty$ and then $\eps_1\to0$.
+\end{proof}
+
+\begin{lemma}[many prime factors]\label{Lomega}
+There is $C_4$ with $\#\{n\le x:\Omega(n)\ge k\}\le C_4\,x(\log x)^{3/2}(2/3)^{k}$ for $x\ge2$, $k\ge0$.
+\end{lemma}
+\begin{proof}
+$\sum_{n\le x}(3/2)^{\Omega(n)}\le x\sum_{n\le x}(3/2)^{\Omega(n)}/n\le x\prod_{p\le x}(1-\frac3{2p})^{-1}
+\ll x(\log x)^{3/2}$ by \E1.
+\end{proof}
+
+For an even $b$ with $2\le b<2z$ put $U_b=y^{3/10}L^{-B_2}/(2^{e+2}b)$ and let $\cM_b$ be the set of products
+$s_1s_2$ of supplied primes $s_1\in(y^{1/5},2y^{1/5}]$, $s_2\in(U_b,2U_b]$. For large $y$,
+$z<2y^{1/5}<U_b$ and $2U_b\le S_{\max}$ (this uses $\delta<\frac1{10}$ and $\rho<\frac15$), and every prime factor
+of $b$ is below $z$. Let $\cQ(b)$ be the
+set of primes $q\in(y,2y]$ such that $q-1=2^{e}bd$ with $d$ odd, $\Omega(d)\le e$, and every prime factor of
+$d$ supplied.
+
+\begin{lemma}[new primes]\label{Lnew}
+For large $y$ and every power of two $B$ with $2\le B\le z$, all but at most $B/L^{3}$ even $b\in[B,2B)$
+satisfy $|\cQ(b)|\ge y^{1/2}$. Such $b$ are called \emph{good}.
+\end{lemma}
+\begin{proof}
+Fix $b$ and $m=s_1s_2\in\cM_b$; put $M=2^{e}bm$ and $N_m=2y/M$. Then $M\le y^{1/2}L^{-B_2}$ and
+$2y^{1/2}L^{B_2}\le N_m\le8y^{1/2}L^{B_2}$. Consider the primes $q\in(y,2y]$ with $q\equiv1\pmod M$ and
+$n=(q-1)/M$ odd. Their number is $\pi$-count modulo $M$ minus that modulo $2M$, that is
+\[\mathrm{Main}_m+E_y(M)-E_y(2M),\qquad \mathrm{Main}_m=\frac{J_y}{2\ph(M)}=(1+o(1))\,\frac b{\ph(b)}\cdot\frac{N_m}{4L},\]
+since $\ph(2M)=2\ph(M)$, $\ph(M)=2^{e}\ph(b)(s_1-1)(s_2-1)$ and $y/M=N_m/2$. Here $N_m/2-1<n<N_m$; the at
+most one $n<N_m/2$ is ignored. If
+\textup{(G1)} every prime factor of $n$ is supplied (in particular $\le S_{\max}$) and \textup{(G2)}
+$\Omega(n)\le e-2$, then $q\in\cQ(b)$ with $d=s_1s_2n$. We bound the $q$ that fail.
+
+\emph{(i) A prime factor $s>S_{\max}$.} Then $n=sk$ with $k$ odd, $k<K:=N_m/S_{\max}\le8z^{2+\eta_0}L^{B_1+B_2}$,
+and $s\in[N_m/2k,N_m/k)$ with $Mks+1$ prime. By Lemma~\ref{Ltwin} with $S=N_m/k>S_{\max}$, and
+$h(Mk)\le(1+o(1))h(b)h_b(k)$ where $h_b(k)=\prod_{r\mid k,\ r\nmid2b}\frac{r-1}{r-2}$, the number of such $q$ is at
+most
+\[(4+o(1))\,C_2\,h(b)\,N_m\sum_{k<K,\ k\ \mathrm{odd}}\frac{h_b(k)}{k\log^{2}(N_m/k)} .\]
+Write $h_b=1*f$ on odd integers, with $f$ supported on squarefree integers coprime to $2b$ and
+$f(r)=1/(r-2)$. Then $H(t)=\sum_{k\le t,\ k\ \mathrm{odd}}h_b(k)/k=\frac{c_b}2\log t+O(1)$ for $t\ge1$, with an
+absolute $O(1)$ and $c_b=\prod_{r\nmid2b}(1+\frac1{r(r-2)})$. By partial summation the sum over $k$ is
+\[\frac{c_b}2\cdot\frac{\log K}{\log N_m\,\log(N_m/K)}+O(L^{-2})=\frac{c_b}{2L}\Bigl(\frac{2\rho}{\frac12-\rho}+o(1)\Bigr),\]
+because $\log K=(\rho+o(1))L$, $\log N_m=(\frac12+o(1))L$ and $\log(N_m/K)=(\frac12-\rho+o(1))L$. Since
+$C_2\,c_b\,h(b)=\prod_{2<r\mid b}\frac r{r-1}=\frac{b}{2\ph(b)}$, the number of such $q$ is at most
+\[(1+o(1))\,\frac b{\ph(b)}\cdot\frac{N_m}{L}\cdot\frac{4\rho}{1-2\rho}=(1+o(1))\,\frac{16\rho}{1-2\rho}\,\mathrm{Main}_m
+=(1-\theta_0+o(1))\,\mathrm{Main}_m .\]
+
+\emph{(ii) A prime factor $s\le S_{\max}$ that is not supplied.} At most $N_m/s+1\le2N_m/s$ integers
+$n<N_m$ are divisible by $s$. By Lemma~\ref{Lcar} this gives at most $2N_mL^{-18}$ values of $q$.
+
+\emph{(iii) $\Omega(n)\ge e-1$.} By Lemma~\ref{Lomega} at most $C_4N_mL^{3/2}(2/3)^{e-1}\le N_mL^{-3}$ values.
+
+Since $\mathrm{Main}_m\ge N_m/(5L)$, (ii) and (iii) are $o(\mathrm{Main}_m)$. Distinct $n$ give distinct $q$. So
+\begin{equation}\label{good}
+|\cQ(b)|\ \ge\ (\theta_0-o(1))\,\mathrm{Main}_m-|E_y(M)|-|E_y(2M)|\qquad(m\in\cM_b).
+\end{equation}
+Call $b$ bad if $\sum_{m\in\cM_b}(|E_y(M)|+|E_y(2M)|)>\frac{\theta_0}4\sum_{m\in\cM_b}\mathrm{Main}_m$. A modulus
+$M'\le2y^{1/2}L^{-B_2}$ determines $(b,m)$: $s_1,s_2$ are its prime factors above $z$. So by \eqref{bv} the sum of
+$|E_y(M)|+|E_y(2M)|$ over all pairs $(b,m)$ is $\ll yL^{-18}$. By Lemma~\ref{Lcar} each of the two ranges
+contains at least half of its primes as supplied primes, so $\sum_{m\in\cM_b}1/m\ge1/(9L^{2})$ and
+$\sum_{m\in\cM_b}\mathrm{Main}_m\ge y/(bL^{14})$, because $\mathrm{Main}_m\ge y/(4L\cdot2^{e}bm)$. Hence at most
+$\ll BL^{-4}$ even $b\in[B,2B)$ are bad. If $b$ is not bad, average \eqref{good} over $m\in\cM_b$:
+$|\cQ(b)|\ge\frac{\theta_0}{2}\min_m\mathrm{Main}_m\ge\theta_0\,y^{1/2}L^{B_2-1}/5\ge y^{1/2}$.
+\end{proof}
+
+\section{Proof of Theorem 1, and what blocks the limit 1}
+
+\begin{proof}[Proof of Theorem~\ref{T1}]
+Let $y$ be large. Let $D_1$ be the set of odd primes $p\le z$ with $p-1$ good; the other odd primes $p\le z$
+\emph{fail}. If $p\in[P,2P)$ is odd, with $P$ a power of two, then $p-1\in[P,2P)$. So by Lemma~\ref{Lnew} at most $P/L^{3}$
+primes of $[P,2P)$ fail. Hence no prime below $L^{3}/2$ fails, and the failed primes have reciprocal sum at
+most $1/L$.
+
+\emph{New primes.} For $p\in D_1$ in turn choose $q_p\in\cQ(p-1)$ different from the earlier ones. This is
+possible since $|\cQ(p-1)|\ge y^{1/2}>\pi(z)$. Write $q_p-1=2^{e}(p-1)d_p$ and
+$d_p=\sigma_{p,1}\cdots\sigma_{p,k}$ with odd supplied primes $\sigma_{p,i}$ (with multiplicity) and
+$k=k_p\le e$. Put $j_{p,1}=e-k+1$ and $j_{p,i}=1$ for $i\ge2$, so that $\sum_ij_{p,i}=e$.
+
+\emph{Carriers.} Choose primes $P_{p,i}\in\cK(\sigma_{p,i},j_{p,i})$, all distinct over all pairs $(p,i)$. There
+are at most $e\,\pi(z)<y^{1/2}$ pairs, and $|\cK(\sigma,j)|\ge y/(\sigma L^{13})\ge y^{1/2}$ because
+$\sigma\le S_{\max}\le y^{1/2}L^{-13}$. Let $\cP$ be the set of the $P_{p,i}$ and
+$c_{p,i}=(P_{p,i}-1)/(2^{j_{p,i}}\sigma_{p,i})$.
+
+\emph{Identity.} Apply Lemma~\ref{Lid} with $\cP_0=\{r\le y\}$, $\cD=\{2\}\cup D_1\cup\cP$,
+$\cQ=\{q_p\}$ and $C=\prod_{p,i}c_{p,i}$. The three parts of $\cD$ are disjoint, since $\cP\subset(y/2,y]$. As
+$\ph(2)=1$,
+\[\prod_{r\in\cD}(r-1)=\prod_{p\in D_1}(p-1)\prod_{p,i}2^{j_{p,i}}\sigma_{p,i}c_{p,i}
+=C\prod_{p\in D_1}2^{e}(p-1)d_p=C\prod_{p\in D_1}(q_p-1),\]
+which is \eqref{id}. By Lemma~\ref{Lcar} every prime factor of $C$ is odd, exceeds $z$ and is below $y/2$. So it
+lies in $\cP_0$ and outside $\{2\}\cup D_1\cup\cP$. The $q_p$ exceed $y$. Hence $\ph(m)=\ph(N_y)$, and $m$ is odd.
+
+\emph{Euler product.} The primes of $m$ are the failed odd primes $p\le z$, primes of $(z,y]$, and at most
+$z$ primes $q_p>y$. As in \cite[Step~4]{A},
+$m/\ph(m)\le\exp(\frac3{2L})\prod_{z<r\le y}(1-\frac1r)^{-1}\exp(\frac zy)=\frac1\delta(1+O(\frac1{\delta L}))$.
+\end{proof}
+
+\begin{remark}
+(1) \emph{Where $36$ comes from.} Bombieri--Vinogradov is used at level $\frac12$ twice. The modulus
+$2^{e}(p-1)s_1s_2$ of $q$ is about $y^{1/2}$, which leaves a free cofactor $n\approx y^{1/2}$. Carriers exist
+for primes $s\le y^{1/2-2\delta}$ only, because the linear sieve needs level $z^{2}$ above the modulus. The
+$n$ with a prime factor in the gap are removed by an upper-bound sieve, which loses the factor $4$ of
+Lemma~\ref{Ltwin}: $16\rho/(1-2\rho)<1$ means $\rho<\frac1{18}$, that is $\delta<\frac1{36}$.
+(2) \emph{Not proved here.} The same argument should handle mixed exponents $1\le e_p\le K$ (add the blocks
+$2p$ of \cite{A}); under the Elliott--Halberstam conjecture step (i) disappears and the method should give a
+constant near $3$. Neither was checked.
+(3) \emph{What blocks $1$.} The method keeps every prime of $(z,y]$ except the carriers, so it gives at best
+$1/\delta$, and $\delta<\frac12$ is forced by the sifting limit in Lemma~\ref{Lcar} under any level of
+distribution. The kept primes are the slack: they absorb the cofactors $c$. A bound $R\to1$ needs
+$\sum_{r\mid m}1/r\to0$, so almost all primes $\le y$ must be deleted and \eqref{id} must hold with almost no
+slack. The preimages that realise this numerically are $m=q_1q_2$ with $q_1-1=d$, $q_2-1=\ph(N_y)/d$
+(Section~\ref{Snum}). Their existence is a Hardy--Littlewood statement for the two forms $d+1$ and
+$\ph(N_y)/d+1$ over the divisors $d$ of one integer. A sieve cannot produce one such pair (parity), and no
+average over a second variable is available. This is the analytic barrier between $36$ and $1$.
+\end{remark}
+
+\begin{proposition}\label{Pnew}
+There is $c>0$ such that every $m$ with $\ph(m)=\ph(N_y)$ and no prime factor above $y$ has
+$m/\ph(m)\ge c(\log y)^{1/2}$.
+\end{proposition}
+\begin{proof}
+Let $\cK_0$ be the set of primes of $m$, $\cD$ the other primes $\le y$, and $M_0=\sum_{r\in\cK_0}1/r$. Comparing
+$\ph(m)$ and $\ph(N_y)$ gives $\prod_{p\in\cD}(p-1)=\prod_{r\in\cK_0}r^{v_r(m)-1}$, so $p-1$ has no prime factor in
+$\cD$ when $p\in\cD$. (If $2\in\cD$ then $\cD=\{2\}$ and $M_0\ge\log\log y-O(1)$.) For $x\le y$ sift the numbers
+$p-1$, $p\le x$, by the primes of $\cD\cap[3,x^{1/5}]$, with \E4$'$ at level $x^{1/2}(\log x)^{-B(3)}$ and \E3: the number of $p\in\cD\cap(x/2,x]$ is $\ll\frac{x}{\log x}\exp(-\sum_{r\in\cD,\,r\le x^{1/5}}\frac1r)
+\ll e^{M_0}x/\log^{2}x$. So $\sum_{p\in\cD,\ p>w_0}1/p\ll e^{M_0}/\log w_0$. If $e^{M_0}\le\log y$, take
+$w_0=\exp(e^{M_0})$: then $\log\log y-M_0-O(1)\le\sum_{w_0<r\le y}1/r\le M_0+O(1)$. So
+$M_0\ge\frac12\log\log y-O(1)$ in all cases, and $m/\ph(m)\ge e^{M_0}$.
+\end{proof}
+
+\section{Numerical checks for the squarefree primorial (evidence, not proof)}\label{Snum}
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{3.3cm}|p{3.4cm}|p{8.9cm}|}
+\hline
+Check & Range & Result\\
+\hline
+\raggedright Exact $R(\ph(N_y))$, whole fibre & primes $y\le23$ &
+$1$, $1.5$, $1.875$, $1.3542$, $1.0979$, $1.0273$, $1.0835$, $1.001766$, $1.000418$. From $y=7$ on the
+least preimage is a product of two primes (for $y=23$: $2971\cdot12289$).\\
+\hline
+\raggedright Certified upper bound for $R(\ph(N_y))$ & primes $29\le y\le400$ &
+A divisor $d$ of $a=\ph(N_y)$ with $d+1$, $a/d+1$ both prime (for $y=47$: $a+1$ is prime), primes proved by
+Lucas's test. $R-1<3.9\cdot10^{-4}$ throughout; $<10^{-16}$ at $y=97$, $<10^{-31}$ at $y=199$, $<10^{-73}$ at
+$y=397$.\\
+\hline
+\raggedright Carrier construction, end to end & \raggedright $(y,z)=(10^{4},20)$, $(10^{5},50)$, $(10^{6},100)$,
+$(10^{6},300)$ & $\ph(m)=\ph(N_y)$ exactly in all four runs, with $14$, $28$, $48$, $122$ carriers;
+$m/\ph(m)=2.80$, $2.84$, $2.96$, $2.40$ against $N_y/\ph(N_y)=16.42$, $20.51$, $24.61$, $24.61$.\\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent The third row uses $q=1+4(p-1)s_1s_2$ and carriers $P=1+2sc$ (so $e=2$, all $j=1$). It tests
+Lemma~\ref{Lid} and the bookkeeping of Section~4, not the analytic lemmas, whose range is far above $10^{6}$.
+
+\section{Does a parametric family force 21?}\label{S21}
+
+Let $f(v,w)=2\cdot3^{v}7^{w}+1$. The known example is $4\cdot21^{15}$ \cite{A0}.
+
+\begin{theorem}\label{Tcrit}
+Let $Y\ge3$, $Z\ge1$ and $a=4\cdot3^{Y}7^{Z}$. Every preimage of $a$ is divisible by $21$ if and only if
+\begin{tightlist}
+\item[\textup{(C0)}] $a+1$ is composite;
+\item[\textup{(C1)}] $f(v,Z)$ is composite for $0\le v\le Y$ \textup{(row $Z$)};
+\item[\textup{(C2)}] $f(Y-1,w)$ is composite for $0\le w\le Z$ \textup{(column $Y-1$)};
+\item[\textup{(C3)}] there are no two distinct points $x,x'\in[0,Y]\times[0,Z]$, both outside
+$\{(0,0),(1,0)\}$, with $x+x'=(Y,Z)$ and $f(x)$, $f(x')$ both prime \textup{(no complementary pair)}.
+\end{tightlist}
+In that case the preimages are $3^{Y}7^{Z+1}$ and $2\cdot3^{Y}7^{Z+1}$.
+\end{theorem}
+\begin{proof}
+Let $\ph(n)=a$, $n=2^{k}n'$ with $n'$ odd. Then $\max(k-1,0)+\sum_{q\mid n'}v_2(q-1)=2$, each prime $q$ of
+$n'$ has $q-1\mid a$, and $q^{2}\nmid n'$ unless $q\in\{3,7\}$. If $k\ge3$ then $n'=1$, impossible.
+\emph{One prime with $v_2(q-1)=2$:} $q=a+1$, $n\in\{q,2q\}$; this is (C0).
+\emph{$k=2$, one prime with $v_2(q-1)=1$:} $n=4q^{i}$. For $q=3$ this needs $Z=0$, for $q=7$ it needs $Y=1$;
+otherwise $i=1$ and $q=f(Y,Z)$, which is (C1) at $v=Y$.
+\emph{$k\le1$, two primes $q=f(x)$, $q'=f(x')$.} If $\{q,q'\}=\{3,7\}$: $n'=3^{i}7^{j}$,
+$\ph(n')=4\cdot3^{i}7^{j-1}$, the stated fibre. If $q=3$, $q'\notin\{3,7\}$: $n'=3^{i}q'$,
+$\ph(n')=4\cdot3^{i-1+v'}7^{w'}$, possible iff $w'=Z$ and $v'\le Y$; this is (C1). If $q=7$,
+$q'\notin\{3,7\}$: $n'=7^{j}q'$, $\ph(n')=4\cdot3^{1+v'}7^{j-1+w'}$, possible iff $v'=Y-1$ and $w'\le Z$; this is
+(C2). Otherwise $n'=qq'$ and $x+x'=(Y,Z)$; this is (C3). In (C1) and (C2) the prime is not $3$ or $7$,
+because $Z\ge1$ and $Y\ge3$.
+\end{proof}
+
+\hd{Census (exact).} \texttt{test\_erdos51\_forced\_box.py} evaluates the criterion, in a form that also covers
+three primes, on a whole box by exact convolutions; it agrees with a brute-force enumeration of the fibres
+on four boxes ($353$ totients). For $0\le Y,Z\le200$ there are $553$ primes $f(v,w)$ and exactly $144$ forced
+pairs: $7$, $31$, $74$, $144$ in the boxes of side $50$, $100$, $150$, $200$. Those with $Y,Z\le60$ are
+\[(15,15),(15,19),(15,27),(33,29),(33,31),(33,46),(39,15),(51,27),(51,56),(54,23),(59,23).\]
+All $144$ have $Y,Z\ge15$, so $4\cdot21^{15}$ is the least totient $4\cdot3^{Y}7^{Z}$ that forces $21$. A
+positive answer is rigorous: a strong-pseudoprime test never rejects a prime, so no competing preimage is
+missed. Forced pairs cluster on columns that happen to be prime-free: $Y=51$ occurs $17$ times, because
+$f(50,w)$ is composite for all $w\le200$.
+
+\hd{Can congruences prove an infinite family?} A proof for all $(Y,Z)$ in a residue class modulo $N$ would
+cover the conditions by a finite set of primes with a common period. This fails for every period tested.
+
+\begin{proposition}[no covering certificate]\label{Pcover}
+For $N\ge1$ let $\Lambda_N$ be the set of primes $\ell\nmid42$ with $\ord_\ell(3)\mid N$ and $\ord_\ell(7)\mid N$, and
+let $U_N\subset(\mathbb Z/N)^{2}$ be the set of classes $x$ such that no $\ell\in\Lambda_N$ divides $f(x)$. For
+$N\in\{720,1440,2520,5040,10080\}$: $|\Lambda_N|=13,14,22,30,32$; $U_N$ meets every row and every column; and
+\[\min_{\tau\in(\mathbb Z/N)^{2}}\ |U_N\cap(\tau-U_N)|\ \ge\ 0.114\,N^{2}.\]
+So for every class $\tau$ there are classes $x$ such that no prime of $\Lambda_N$ divides $f(x)f(\tau-x)$, and the
+same holds along every row and column. No covering congruence of period $N$ certifies \textup{(C1)},
+\textup{(C2)} or \textup{(C3)} for all $(Y,Z)\equiv\tau\pmod N$.
+\end{proposition}
+\begin{proof}
+A finite computation (\texttt{test\_erdos51\_cover.py}). $\Lambda_N$ is read off the complete factorisation of
+$\gcd(3^{N}-1,7^{N}-1)$ ($24$ to $76$ digits). For $\ell\in\Lambda_N$ the classes with $\ell\mid f(x)$ form one coset of
+$\{x:3^{v}7^{w}\equiv1\pmod\ell\}$ or are empty. The counts $|U_N\cap(\tau-U_N)|$ are an exact cyclic
+autocorrelation. The minima are $0.1645$, $0.1610$, $0.1639$, $0.1177$, $0.1148$ times $N^{2}$.
+\end{proof}
+
+\noindent A depth-first search that is complete for its parameters also finds no ``Sierpi\'nski column'': for
+$T\in\{5040,25200\}$ there is no $v$ such that every $f(v,w)$, $w\ge0$, has a prime factor $\ell<10^{5}$ with
+$\ord_\ell(7)\mid T$; and the same with the roles of $3$ and $7$ exchanged. The reason is structural. In
+Sierpi\'nski's problem the multiplier $k$ of $k\cdot7^{w}+1$ is free modulo each covering prime. Here
+$k=2\cdot3^{v}$ lies in one cyclic group, so the class covered by $\ell$ is fixed by $v$ modulo $\ord_\ell(3)$.
+
+\hd{Heuristic count.} Model ``$f(x)$ is prime'' as independent with probability $\kappa/\log f(x)$, $\kappa=2.91$
+(fitted to the $553$ primes; the local factor at $2,3,7$ is $3.5$). The expected number of obstructions at
+$(Y,Z)$ is $\lambda=\lambda_{\rm row}+\lambda_{\rm col}+\lambda_{\rm pairs}$. At $(100,100)$ and at $(200,200)$ this is
+$1.20+1.55+2.62$ and $1.19+1.54+2.61$: it is invariant under scaling. The model predicts $\sum e^{-\lambda}=8.4$,
+$37.8$, $88.8$, $161.6$ forced pairs for the four boxes, against $7$, $31$, $74$, $144$ found. So forced pairs
+should have density about $0.4\%$, and there should be infinitely many.
+
+\hd{Verdict.} The no-complementary-pair condition does not block the family; it holds with positive
+probability at every scale. It blocks a \emph{proof}. An infinite family needs $f(\tau-x)$ composite for every
+prime $f(x)$ of the box, about $2.8$ primes per unit of side, and by Proposition~\ref{Pcover} at least
+$11\%$ of the residue classes of $x$ are open to both $f(x)$ and $f(\tau-x)$ for every period tested. Each
+of those compositeness statements has no congruence reason.
+
+\section{Three forced odd primes}\label{Striple}
+
+\begin{lemma}\label{Ltri}
+Let $a$ be a totient with $v_2(a)=3$, and let three odd primes $p_1,p_2,p_3$ divide every preimage of $a$. Then
+$p_i=2m_i+1$ with $m_i$ odd, every preimage is $p_1^{e_1}p_2^{e_2}p_3^{e_3}$ or twice that, and
+$a=8\,m_1m_2m_3\,p_1^{e_1-1}p_2^{e_2-1}p_3^{e_3-1}$. The $e_i$ are determined by $a$, so the fibre is $\{n,2n\}$.
+In particular a totient with $v_2(a)=3$ that forces
+$\{3,7,19\}$ is $8\cdot3^{X}7^{Y}19^{Z}$.
+\end{lemma}
+\begin{proof}
+Each odd prime of $n$ contributes at least $1$ to $v_2(\ph(n))=3$. So $n$ has no other odd prime, each
+$v_2(p_i-1)=1$, and $4\nmid n$.
+\end{proof}
+
+\hd{Exhaustive census.} \texttt{test\_erdos51\_triples.c} computes the gcd $G(a)$ of the whole fibre for each of
+the $29\,395\,153$ totients $a\le2\cdot10^{8}$.
+\begin{tightlist}
+\item[(a)] $42\,999$ totients force at least three odd primes; eight force four. The first is
+$103240=2^{3}\cdot5\cdot29\cdot89$, with fibre $\{n,2n\}$, $n=11\cdot59\cdot179$. The first with four is
+$49\,348\,720=2^{4}\cdot5\cdot29\cdot89\cdot239$ ($11\cdot59\cdot179\cdot479$).
+\item[(b)] The least value of the largest forced prime is $59$, at $1\,253\,960$ ($11\cdot47\cdot59$). So a
+totient that forces three odd primes below $59$ exceeds $2\cdot10^{8}$.
+\item[(c)] $3$ is among the forced primes in $105$ cases, first at $11\,665\,512=2^{3}3^{3}\cdot53\cdot1019$
+($3\cdot107\cdot2039$). $7$ occurs in eight cases, first at $24\,386\,712$ ($7\cdot179\cdot467$); $5$ never. No case contains two primes
+below $11$.
+\item[(d)] The largest value of $\prod p/(p-1)$ over a forced odd triple is $1.5194$ ($3\cdot79\cdot7027$ at
+$29\,593\,512$). Forced triples do not approach the record $2.0449755$.
+\end{tightlist}
+These triples are cheap: the fibre is $\{n,2n\}$ or close to it, and two of the primes are large.
+
+\hd{Small triples: targeted boxes.} By Lemma~\ref{Ltri} the box $8\cdot3^{X}7^{Y}19^{Z}$ contains every totient
+with $v_2=3$ that can force $\{3,7,19\}$. The criterion of Section~\ref{S21}, in its three-prime form, gives:
+\emph{no} forced point for $\{3,7,19\}$ and $\{3,7,43\}$ with all exponents $\le24$, for $\{3,7,127\}$ and
+$\{3,19,163\}$ with exponents $\le20$, and for $\{3,7,379\}$ and $\{3,19,487\}$ with exponents $\le16$. For
+$\{3,11,17\}$ the relevant totients are $2^{6}\cdot5\cdot3^{X}11^{Y}17^{Z}$ (here $v_2=6$ is least possible); for
+$X\le12$, $Y,Z\le6$ none forces all three, and at most one of the three primes is forced at any point.
+
+\hd{Why (heuristic).} In the box of $\{3,7,19\}$ the number of competing preimages $q_1q_2q_3$ at $(t,t,t)$
+is $1$, $11$, $44$, $129$, $345$, $1213$ for $t=4,6,8,12,16,24$. It grows like $t^{3}$, while the count of
+complementary pairs for $\{3,7\}$ stays near $2.6$. Only $13$ of the $12\,672$ points with $X\ge3$, $Y,Z\ge1$
+and exponents $\le24$ have no competing preimage of the shapes $q_1q_2q_3$, $q_1q_2$, $q_1$, and those fail on
+the lower-dimensional conditions. So three small odd primes with $v_2=3$ should never be forced.
+
+\section{Gaps and checks}\label{Sgaps}
+
+\begin{tightlist}
+\item[1.] \emph{Theorem~\ref{T1}.} Sections~2--4 are a complete proof given \E1, \E3, \E4 of \cite{A} and \E4$'$.
+An independent referee (a fresh agent with its own scripts) re-derived Lemmas~\ref{Lid}--\ref{Lnew}, the proof
+of Theorem~\ref{T1}, Proposition~\ref{Pnew}, Theorem~\ref{Tcrit} and Lemma~\ref{Ltri}. It found no error; its six
+minor corrections are applied. \E4$'$ was compared with the text of \cite[Lemma~4.1]{XZ}, a secondary
+statement of Iwaniec's theorem; \cite{FI} and \cite{HR} were not opened. Lemma~\ref{Ltwin} is the dyadic form of
+the classical bound $8\,C_2\,h(g)\,x/\log^{2}x$ for $\#\{s\le x: gs+1\ \text{prime}\}$ (compare
+\cite[Thm.~3.12]{HR}); it is proved here from \E4$'$. The result is ineffective (\E3). It has not been read by a
+human expert.
+\item[2.] \emph{Not proved:} Remarks (2) after Theorem~\ref{T1}; everything marked heuristic.
+\item[3.] \emph{Computations.} ``Forced'' is rigorous. ``Not forced'' relies on the primes reported by a
+Baillie--PSW test being prime. The census of Section~\ref{Striple} is complete for $a\le2\cdot10^{8}$ because a
+preimage of such $a$ is at most $1.3\cdot10^{9}$ \cite{A0}. The depth-first search for period $55440$ stopped
+at its node limit and is not counted.
+\end{tightlist}
+
+\hd{Files.} \texttt{test\_erdos51\_squarefree.py} (Section~\ref{Snum});\\ \texttt{test\_erdos51\_forced\_box.py}
+(criterion, census, model, boxes);\\ \texttt{test\_erdos51\_cover.py} (Proposition~\ref{Pcover}, column search, with
+a positive control);\\ \texttt{test\_erdos51\_triples.c} (census of $G(a)$).
+
+\section*{References}
+{\footnotesize\noindent
+\rbib{A}{1}\emph{Audit of Leshner's bound $\limsup R\le5$ for full primorial seeds}, 21 December 2026,
+\texttt{erdos51\_leshner\_audit.tex}.
+\rbib{A0}{2}\texttt{test\_erdos51.py}, \texttt{test\_erdos51\_sieve.c} (exact checks and the census to $2\cdot10^{8}$).
+\rbib{FI}{3}J. Friedlander, H. Iwaniec, \emph{Opera de Cribro}, Amer. Math. Soc., 2010.
+\rbib{HR}{4}H. Halberstam, H.-E. Richert, \emph{Sieve Methods}, Academic Press, 1974.
+\rbib{XZ}{5}P. Xi, J. Zheng, \emph{On the Brun--Titchmarsh theorem. I}, arXiv:2404.01003.\par}
+
+\end{document}

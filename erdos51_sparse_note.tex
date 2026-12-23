@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheoremstyle{tight}{3pt plus 1pt}{2pt plus 1pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{tight}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheoremstyle{tightrm}{3pt plus 1pt}{2pt plus 1pt}{\normalfont}{}{\itshape}{.}{.5em}{}
+\theoremstyle{tightrm}
+\newtheorem*{remark}{Remarks}
+
+\newcommand{\ph}{\varphi}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\E}[1]{\textbf{E#1}}
+\newcommand{\hd}[1]{\par\vspace{2pt}\noindent\textbf{#1}}
+\linespread{0.98}
+\setlength{\parskip}{0pt plus 1pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{6pt plus 2pt minus 1pt}{2pt}{\normalfont\large\bfseries}}
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep2pt\relax
+\trivlist\item[\hskip\labelsep\itshape#1\@addpunct{.}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\newcommand{\rbib}[2]{\if@filesw\immediate\write\@auxout{\string\bibcite{#1}{#2}}\fi
+\hypertarget{cite.#1}{\textbf{[#2]}}~}
+\makeatother
+\newenvironment{tightlist}{\begin{list}{}{\setlength{\topsep}{1pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\leftmargin}{2.1em}\setlength{\labelwidth}{1.6em}}}{\end{list}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Mixed exponents and sparse supports for primorial seeds}\\[3pt]
+Erd\H{o}s Problem 51, sprint of 22 December 2026
+\end{center}
+
+\noindent
+Notation of \cite{S}: $p,q,r,s,\sigma,\tau,P$ are primes, $L=\log y$, $z=y^{\delta}$, $R(a)=\min\{n:\ph(n)=a\}/a$.
+$\cP$ is a set of primes $\le y$, $e_p\ge1$ $(p\in\cP)$ are integers and $N=\prod_{p\in\cP}p^{e_p}$. A \emph{hole} is a
+prime outside $\cP$. \cite{A} is the audit note (bound $5$, all $e_p\ge2$); \cite{S} is the squarefree note
+(bound $36$, all $e_p=1$).
+
+\section{Results}
+
+\hd{Proved.}
+\begin{tightlist}
+\item[1.] \emph{Theorem~\ref{TA}.} One statement for mixed exponents and thinned supports: the bound
+$36/(9\lambda-8)$ whenever $N$ has exponent $1$ on a window $(y^{\lambda}/2,y^{\lambda}]$, $\lambda>\frac89$. Exponents
+elsewhere are arbitrary; $\cP$ is arbitrary below $y^{\delta}$. For $\lambda=1$ the bound is $36$.
+\item[2.] \emph{Lemma~\ref{Lval}.} In every preimage, a new prime $q\equiv1\pmod\sigma$ with $e_\sigma=1$ needs a deleted
+prime $P\equiv1\pmod\sigma$; and a deleted $P$ with $e_P\ge2$ needs a new prime $\equiv1\pmod P$.
+\end{tightlist}
+
+\hd{Not proved (the two requested statements do not follow).}
+\begin{tightlist}
+\item[3.] \emph{``$\limsup\le36$ for all $1\le e_p\le o(\log y)$'': no.} Carriers must have exponent $1$
+(Lemma~\ref{Lval}), and the exponent-$1$ primes of an arbitrary pattern are an arbitrary set of primes, about
+which Bombieri--Vinogradov says nothing. Covered: Theorem~\ref{TA}, and \cite{A} (exponent $\ge2$ on
+$(y^{\theta},y]$, $\theta<\frac14$). Open: Section~\ref{Smixed}.
+\item[4.] \emph{Sparse supports: there is no threshold density $\alpha_0<1$.} Below $y^{\delta}$ any $\cP$ is
+allowed. On $(y^{\delta},y^{\lambda}/2)$ the proof needs the holes to have reciprocal sum $\le L^{-14}$. A union
+bound cannot go beyond reciprocal sum $1$, which excludes every progression $p\equiv a\pmod M$, $M\ge3$
+(Section~\ref{Ssparse}).
+\end{tightlist}
+
+\section{The theorem}
+
+\begin{theorem}\label{TA}
+Let $\frac89<\lambda\le1$ and $0<\delta<\frac{9\lambda-8}{36}$. There are $y_0$ and $\xi(y)\to0$, depending only on
+$\lambda,\delta$, such that the following holds for $y\ge y_0$, with $Y=y^{\lambda}$. Assume
+\begin{tightlist}
+\item[\textup{(H1)}] $e_p\le y^{1/4}$ for $p\in\cP$, $p\le z$;
+\item[\textup{(H2)}] all but at most $Y/L^{36}$ primes $P\in(Y/2,Y]$ lie in $\cP$ and have $e_P=1$;
+\item[\textup{(H3)}] $\sum1/\tau\le L^{-14}$, the sum over the holes $\tau\in(z,Y/2)$.
+\end{tightlist}
+Then there is an odd $m$, with all prime factors $\le2y$, such that
+\[\ph(m)=\ph(N),\qquad \frac m{\ph(m)}\le(1+\xi(y))\prod_{p\in\cP,\ z<p\le y}\frac p{p-1}\le\frac{1+2\xi(y)}{\delta}.\]
+Nothing is assumed on $\cP\cap[2,z]$, on $\cP\cap(Y,y]$, or on $e_p$ for $z<p\le Y/2$ and $p>Y$.
+\end{theorem}
+
+\noindent\textbf{Corollaries.} (a) \emph{Mixed full seeds.} If $\cP$ is the set of all primes $\le y$, $e_p\ge1$
+is arbitrary for $p\le y/2$ (with $e_p\le y^{1/4}$ for $p\le y^{1/36}$) and $e_p=1$ for $y/2<p\le y$, then
+$\limsup R(\ph(N))\le36$, uniformly in the exponents; this contains every pattern $1\le e_p\le o(\log y)$ with
+$e_p=1$ on $(y/2,y]$. (b) With exponent $1$ only on $(y^{\lambda}/2,y^{\lambda}]$:
+$\limsup\le36/(9\lambda-8)$. (c) $e_p\equiv1$, $\cP$ full, $\lambda=1$ is \cite[Theorem~1]{S}.
+
+\hd{Notation for the proof.} As in \cite[Section~2]{S}, with these changes. Fix $\eta_0>0$ so small that
+$\kappa:=\frac{1-\lambda}2+(2+\eta_0)\delta<\frac1{18}$, and put $\theta_0=1-\frac{16\kappa}{1-2\kappa}>0$ and
+$S_{\max}=Y^{1/2}z^{-2-\eta_0}L^{-B_1}$. So $S_{\max}=y^{1/2-\kappa}L^{-B_1}>y^{4/9}$. $\cP_1=\{P\in\cP:e_P=1\}$.
+
+\begin{lemma}[identity]\label{L1}
+Let $\cD\subset\cP$, let $\cQ$ be a finite set of holes, and let $C$ be a positive integer, all of whose prime
+factors lie in $\cP\setminus\cD$, with $\prod_{p\in\cD}p^{e_p-1}(p-1)=C\prod_{q\in\cQ}(q-1)$. Then
+$m=\prod_{r\in\cP\setminus\cD}r^{e_r+v_r(C)}\prod_{q\in\cQ}q$ satisfies $\ph(m)=\ph(N)$.
+\end{lemma}
+\begin{proof}
+$\ph(m)=C\prod_{q}(q-1)\prod_{r\in\cP\setminus\cD}r^{e_r-1}(r-1)=\prod_{p\in\cP}p^{e_p-1}(p-1)$.
+\end{proof}
+
+\begin{lemma}[carriers]\label{L2}
+For an odd prime $\sigma\le S_{\max}$ and $1\le j\le e$ let $\cK^{*}(\sigma,j)$ be the set of $P\in\cP_1\cap(Y/2,Y]$
+with $2^{j}\sigma\mid P-1$ such that every prime factor of $(P-1)/(2^{j}\sigma)$ exceeds $z$ and lies in $\cP$. Call
+$\sigma$ \emph{supplied} if $|\cK^{*}(\sigma,j)|\ge Y/(2\sigma L^{13})$ for all $j\le e$. Under \textup{(H2)},
+\textup{(H3)}, at most $2S/L^{20}$ primes of $(S,2S]$ are not supplied $(1\le S\le S_{\max}/2)$.
+\end{lemma}
+\begin{proof}
+\cite[Lemma~2]{S}, applied at $Y$ in place of $y$, gives $|\cK(\sigma,j)|\ge Y/(\sigma L^{13})$ outside at most
+$S/L^{20}$ primes of $(S,2S]$; its proof uses \E3 at $x=Y/2$ with moduli $\le Y^{1/2}L^{-B(37)-3}$, and
+$\log Y\asymp L$. Two sets are removed from $\cK(\sigma,j)$. \emph{(a) A hole $\tau$ divides
+$c=(P-1)/(2^{j}\sigma)$.} Then $z<\tau<Y/2$, and at most $Y/(2^{j}\sigma\tau)$ integers $P\le Y$ are $\equiv1\pmod{2^{j}\sigma\tau}$.
+By \textup{(H3)} this removes at most $Y/(\sigma L^{14})$ elements. \emph{(b) $P$ is in the exceptional set $W$ of}
+\textup{(H2)}. Each $P$ lies in $\cK(\sigma,j)$ for at most $L$ pairs $(\sigma,j)$ ($j=v_2(P-1)$ and $\sigma\mid P-1$), so
+$\sum_{\sigma,j}|\cK(\sigma,j)\cap W|\le Y/L^{35}$. Hence $|\cK(\sigma,j)\cap W|\ge Y/(4\sigma L^{13})$ for some $j$ holds for
+at most $8S/L^{22}$ primes $\sigma\in(S,2S]$.
+\end{proof}
+
+\begin{lemma}[new primes]\label{L5}
+For an integer $b$ with $2\le b<2z$ define $U_b$, $\cM_b$ and $\cQ(b)$ as in \cite[Section~3]{S}, with
+``supplied'' as in Lemma~\ref{L2}. For large $y$ and every power of two $B\le z$, all but at most $B/L^{3}$
+integers $b\in[B,2B)$ are \emph{good}: $|\cQ(b)|\ge y^{1/2}$.
+\end{lemma}
+\begin{proof}
+The proof of \cite[Lemma~5]{S}, with three changes. Let $w(b)=\prod_{2<r\mid b}\frac r{r-1}$.
+\emph{(1) Any $b$.} $M=2^{e}bm$ is even, so $\ph(2M)=2\ph(M)$, and $\ph(2^{e}b)=2^{e-1}b/w(b)$. Hence
+$\mathrm{Main}_m=(1+o(1))\,w(b)N_m/(2L)$. The identity used in step (i) is $C_2\,c_b\,h(b)=w(b)$, for every $b$.
+\emph{(2) Step (i).} Now $\log K=\log(N_m/S_{\max})=(\kappa+o(1))L$ and $\log(N_m/K)=(\frac12-\kappa+o(1))L$. So the
+number of $q$ whose cofactor has a prime factor above $S_{\max}$ is at most
+\[(4+o(1))\,C_2h(b)N_m\cdot\frac{c_b}2\cdot\frac{\kappa}{\frac12(\frac12-\kappa)L}
+=(1+o(1))\,\frac{16\kappa}{1-2\kappa}\,\mathrm{Main}_m=(1-\theta_0+o(1))\,\mathrm{Main}_m .\]
+\emph{(3) Steps (ii), (iii) and the count of bad $b$} are unchanged; the primes that are not supplied have
+reciprocal sum $\le L^{-18}$ by Lemma~\ref{L2}. The range conditions $z<2y^{1/5}<U_b$ and $2U_b\le S_{\max}$ hold
+because $S_{\max}>y^{4/9}$. A modulus $M$ determines $(b,m)$ as before.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{TA}]
+\emph{Deleted small primes.} $2$ is deleted if $2\in\cP$. An odd $p\in\cP$, $p\le z$, is deleted if $p-1$ is good
+and, when $e_p\ge2$, $p$ is good; the others \emph{fail} and are kept. At most $2P/L^{3}$ primes of $[P,2P)$
+fail, none below $L^{3}/2$. Let $D_1$ be the set of deleted primes $\le z$.
+
+\emph{Blocks.} To $p\in D_1$ attach the block $p-1$ (if $p>2$) and $e_p-1$ blocks equal to $p$. The product of
+all blocks is $\prod_{p\in D_1}p^{e_p-1}(p-1)$. By \textup{(H1)} there are at most $y^{1/4}\pi(z)<y^{0.28}$ blocks,
+and every block is a good $b$ ($b=2$ is good, since $2<L^{3}$).
+
+\emph{New primes and carriers.} For each block $b$ choose $q\in\cQ(b)$, all distinct ($|\cQ(b)|\ge y^{1/2}$).
+Write $q-1=2^{e}b\,\sigma_1\cdots\sigma_k$, $k\le e$, with supplied primes $\sigma_i$, and choose distinct carriers
+$P_i\in\cK^{*}(\sigma_i,j_i)$, $j_1=e-k+1$, $j_i=1$ $(i\ge2)$, exactly as in \cite[Section~4]{S}. This is possible:
+$|\cK^{*}(\sigma,j)|\ge Y/(2\sigma L^{13})>y^{4/9}$, and fewer than $y^{0.29}$ carriers are needed.
+
+\emph{Identity.} Let $\cD=D_1\cup\{P_i\}$, $\cQ$ the set of new primes, and $C$ the product of the cofactors
+$c_i=(P_i-1)/(2^{j_i}\sigma_i)$. Carriers have exponent $1$, so
+\[\prod_{p\in\cD}p^{e_p-1}(p-1)=\prod_{\rm blocks}b\ \prod_{\rm carriers}2^{j_i}\sigma_ic_i=C\prod_{\rm blocks}2^{e}b\,\sigma_1\cdots\sigma_k
+=C\prod_{q\in\cQ}(q-1).\]
+Every prime factor of $C$ lies in $\cP\cap(z,Y/2)$, so it is neither in $D_1$ nor a carrier. The new primes
+exceed $y$. Lemma~\ref{L1} gives $\ph(m)=\ph(N)$; $m$ is odd.
+
+\emph{Euler product.} The primes of $m$ are failed primes (reciprocal sum $\le2/L$, all $\ge L^{3}/2$), primes
+of $\cP\cap(z,y]$, and fewer than $y^{0.28}$ primes above $y$.
+\end{proof}
+
+\section{Mixed exponents: what is covered, and what blocks the rest}\label{Smixed}
+
+\begin{lemma}[valuation constraints]\label{Lval}
+Let $\ph(m)=\ph(N)$. Call a prime of $m$ outside $\cP$ \emph{new} and a prime of $\cP$ not dividing $m$
+\emph{deleted}. For a prime $\sigma$ put $\Delta_\sigma=\sum_{q\ \mathrm{new}}v_\sigma(q-1)-\sum_{P\ \mathrm{deleted}}v_\sigma(P-1)$. Then
+\begin{tightlist}
+\item[\textup{(a)}] if $\sigma\notin\cP$, or $\sigma\in\cP$ is kept and $e_\sigma=1$, then $\Delta_\sigma\le0$;
+\item[\textup{(b)}] if $\sigma\in\cP$ is kept and $e_\sigma\ge2$, then $\Delta_\sigma=e_\sigma-v_\sigma(m)\le e_\sigma-1$;
+\item[\textup{(c)}] if $\sigma\in\cP$ is deleted, then $\Delta_\sigma=e_\sigma-1$.
+\end{tightlist}
+\end{lemma}
+\begin{proof}
+$v_\sigma(\ph(n))=\max(v_\sigma(n)-1,0)+\sum_{r\mid n}v_\sigma(r-1)$. Apply this to $m$ and $N$ and cancel the kept primes.
+\end{proof}
+
+\noindent So (a) every prime $\sigma$ with $e_\sigma=1$ in a new $q-1$ is paid by a deleted $P\equiv1\pmod\sigma$: carriers
+are forced, not a choice. By (c), a carrier $P$ with $e_P\ge2$ forces a new prime $q'\equiv1\pmod P$, whose
+cofactor $(q'-1)/P$ must be paid again. (b) is the replacement lemma of \cite{A}.
+
+\hd{Covered.} (I) Exponent $1$ on a window at height $\lambda>\frac89$, up to $Y/L^{36}$ exceptions:
+Theorem~\ref{TA}, bound $36/(9\lambda-8)$. (II) Exponent $\ge2$ on all of $(y^{\theta},y]$ for some
+$\theta<\frac14$: \cite[Theorem~1 and Remark~(3)]{A}, bound $5$ when $e_p\ge2$ everywhere. Here no carrier is
+needed, by (b).
+
+\hd{Not covered, and why.} Take $e_p=1$ for $p\le y^{1/2}$ and $e_p=2$ for $p>y^{1/2}$. A new prime $q>y$ found
+by Bombieri--Vinogradov has $q-1=Mn$ with $M\le y^{1/2}$ and a free cofactor $n\ge y^{1/2}$. (II) fails: $n$ cannot
+be sifted free of all primes $\le y^{1/2}$. (I) fails: the primes $\sigma\mid n$ in $(y^{1/4},y^{1/2}]$ need carriers
+$P\equiv1\pmod\sigma$ with $e_P=1$, so $P\le y^{1/2}<\sigma^{2}$, outside every level of distribution; here
+$\kappa=\frac14+2\delta>\frac1{18}$. A carrier with $e_P=2$ starts the regress of (c). The same happens for every
+pattern ``exponent $1$ below $y^{\lambda}$, exponent $\ge2$ above'' with $\frac14\le\lambda\le\frac89$.
+
+\hd{Irregular windows.} \textup{(H2)} cannot be relaxed to ``density $1-o(1)$''. The union of all
+$\cK(\sigma,j)$ is contained in the set of primes $P$ such that $(P-1)/2^{v_2(P-1)}$ has at most one prime factor
+$\le z$. This set has relative density $\ll(\log L)/(\delta L)$ in the window. An exponent pattern that puts
+$e_P\ge2$ on it removes every carrier and changes the exponents on a vanishing proportion of the window.
+So the admissible exceptional density lies between $L^{-36}$ (proved) and $(\log L)/L$ (the method fails).
+
+\section{Sparse supports}\label{Ssparse}
+
+Theorem~\ref{TA} is already stated for a support $\cP$. Let $\mu=\sum1/\tau$ over the holes $\tau\in(z,Y/2)$.
+
+\hd{What the method needs from $\cP$.}
+\begin{tightlist}
+\item[(i)] \emph{Below $z$: nothing.} Holes there act as primes deleted in advance. The relative density of
+$\cP$ in $[2,y^{\delta}]$ can be any $\alpha\ge0$.
+\item[(ii)] \emph{Window $(Y/2,Y]$:} elements of $\cP_1$ in the classes $1\bmod2^{j}\sigma$, on average over
+$\sigma\le Y^{1/2}z^{-2}$. Bombieri--Vinogradov counts primes, not elements of $\cP_1$. So $\cP_1$ must contain all
+primes of the window up to $Y/L^{36}$ exceptions, or itself be a union of residue classes to a fixed modulus
+(the second case is not written out).
+\item[(iii)] \emph{Absorption range $(z,Y/2)$:} every prime factor of each cofactor $c$ must be a kept prime of
+$\cP$. The sieve makes $c$ free of primes $\le z$ and sees nothing else: $c$ has between $1$ and $1/\delta$
+prime factors in $(z,Y/2)$, and whether they are holes is a parity-type question. The only tool is the union
+bound of Lemma~\ref{L2}(a), which costs $\mu$.
+\end{tightlist}
+
+\hd{Threshold.} \emph{Proved:} $\mu\le L^{-14}$. \emph{Ceiling of the method:} the union bound counts
+$\sum_\tau\#\{P\in\cK(\sigma,j):\tau\mid c\}$, which is about $\mu\,|\cK(\sigma,j)|$ (heuristic size, without sieve losses).
+It is void for $\mu\ge1$. If $\cP$ has relative density $\alpha$ among the primes at every scale of $(z,Y/2)$,
+then $\mu=(1-\alpha)\log(\lambda/\delta)+o(1)\ge(1-\alpha)\log36$, because $\lambda/\delta>36\lambda/(9\lambda-8)\ge36$. So:
+\begin{tightlist}
+\item[--] proved range: $(1-\alpha)\log(\lambda/\delta)\le L^{-14}$, that is $\alpha_0=1$;
+\item[--] no refinement of the union bound can reach $\alpha\le1-1/\log36=0.721$; with the factor $4$ of
+\cite[Lemma~3]{S} the realistic limit is $1-\alpha<1/(4\log36)=0.07$ (not carried out);
+\item[--] \emph{progressions:} for $\cP=\{p\le y:\ p\equiv a\ (\mathrm{mod}\ M)\}$, $\alpha=1/\ph(M)$. The method
+covers $M=1,2$ only. For $M\ge3$, $\alpha\le\frac12$ and $\mu\ge\frac12\log36=1.79$. (ii) is fine there (Bombieri--Vinogradov
+for the modulus $M\cdot2^{j}\sigma$); (iii) fails. For $a=1$ every deleted prime also carries $M\mid P-1$, with
+the primes of $M$ holes: this is bookkeeping of the same kind as the powers of $2$.
+\end{tightlist}
+
+\hd{The barrier at zero density, in five lines.}
+\begin{tightlist}
+\item[1.] If $\sum_{p\in\cP}1/p=O(1)$ (for example $|\cP\cap[1,x]|\le x^{1-\eps}$ for all $x$), then
+$R(\ph(N))\le N/\ph(N)=O(1)$: nothing to prove. If $\cP$ is the set of all primes $\le y^{1-\eps}$, apply
+Theorem~\ref{TA} at $y^{1-\eps}$. The open case is $\cP$ dense below $z$ and thin above.
+\item[2.] Then each $\sigma$ needs $P\in\cP_1$, $P\equiv1\pmod{2^{j}\sigma}$, with $(P-1)/(2^{j}\sigma)$ composed of primes of
+$\cP$ only.
+\item[3.] \emph{Bombieri--Vinogradov:} its error term is $Y/L^{A}$ in total, so it detects a subset of the
+window only if the subset omits $\le Y/L^{A}$ primes. A set of $Y^{1-\eps}$ primes has about $Y^{1-\eps}/\sigma$
+elements per class; that requires a level of distribution $\frac12-2\delta$ for $\cP$ itself, which an
+arbitrary thin set does not have.
+\item[4.] \emph{Cofactors:} integers composed of primes of a zero-density set have density zero among
+$z$-rough integers. Selecting them is a sieve by a positive proportion of all primes up to $c$, beyond any
+level, and for $c$ with two prime factors it is the parity problem.
+\item[5.] \emph{Lemma~\ref{Lval}(a) says this is not an artefact:} any preimage must delete some
+$P\equiv1\pmod\sigma$ for each exponent-$1$ prime $\sigma$ of a new $q-1$, and by Lemma~\ref{L1} the rest of $P-1$ must
+again be paid inside $\cP$.
+\end{tightlist}
+
+\section{Checks and gaps}
+
+\begin{tightlist}
+\item[1.] Theorem~\ref{TA} is the proof of \cite{S} with the changes listed in Lemmas~\ref{L1}--\ref{L5}. \cite{S}
+was refereed by an independent agent; the changes were checked by the author only.
+\item[2.] \texttt{test\_erdos51\_sparse.py} builds $m$ for mixed exponents in $\{1,2,3\}$, random holes below
+$z$ and exponent $1$ on $(y/2,y]$, and confirms $\ph(m)=\ph(N)$ exactly for $(y,z)=(10^{5},30)$, $(10^{5},50)$,
+$(10^{6},100)$, $(10^{6},200)$: $m/\ph(m)=3.24$, $2.84$, $2.96$, $2.56$. This tests
+Lemma~\ref{L1} and the blocks, not the analytic lemmas.
+\item[3.] The two ``ceiling'' statements of Sections~\ref{Smixed} and \ref{Ssparse} describe where this method
+stops. They are not impossibility theorems for $R$. Coverage (II) is quoted from \cite{A}, not re-derived.
+\end{tightlist}
+
+\section*{References}
+{\footnotesize\noindent
+\rbib{A}{1}\emph{Audit of Leshner's bound $\limsup R\le5$ for full primorial seeds}, \texttt{erdos51\_leshner\_audit.tex}.
+\rbib{S}{2}\emph{Squarefree primorial totients and forced odd divisors}, \texttt{erdos51\_squarefree.tex}.\par}
+
+\end{document}

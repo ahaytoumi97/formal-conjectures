@@ -1,0 +1,562 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheoremstyle{tight}{3pt plus 1pt}{2pt plus 1pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{tight}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheoremstyle{tightrm}{3pt plus 1pt}{2pt plus 1pt}{\normalfont}{}{\itshape}{.}{.5em}{}
+\theoremstyle{tightrm}
+\newtheorem*{remark}{Remarks}
+
+\newcommand{\ph}{\varphi}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\E}[1]{\textbf{E#1}}
+\newcommand{\hd}[1]{\par\vspace{1pt}\noindent\textbf{#1}}
+\linespread{0.98}
+\setlength{\parskip}{0pt plus 1pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{5pt plus 2pt minus 1pt}{2pt}{\normalfont\large\bfseries}}
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}%
+\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}%
+\setlength\abovedisplayshortskip{0pt plus 2pt}\setlength\belowdisplayshortskip{2pt plus 2pt minus 1pt}}
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep2pt\relax
+\trivlist\item[\hskip\labelsep\itshape#1\@addpunct{.}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\newcommand{\rbib}[2]{\if@filesw\immediate\write\@auxout{\string\bibcite{#1}{#2}}\fi
+\hypertarget{cite.#1}{\textbf{[#2]}}~}
+\makeatother
+\newenvironment{tightlist}{\begin{list}{}{\setlength{\topsep}{1pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\leftmargin}{2.1em}\setlength{\labelwidth}{1.6em}}}{\end{list}}
+
+\begin{document}
+\normalsize
+
+\begin{center}
+{\Large\bfseries Audit of Leshner's bound $\limsup R\le 5$ for full primorial seeds}\\[4pt]
+21 December 2026
+\end{center}
+
+\noindent
+Throughout, $p,q,s$ are primes and $\ph$ is Euler's function. For a totient $a$ let
+$\ell(a)=\min\{n:\ph(n)=a\}$ and $R(a)=\ell(a)/a$. For $y\ge2$ and integers $e_p\ge1$ $(p\le y)$ put
+$N=N_y=\prod_{p\le y}p^{e_p}$ and $L=\log y$. The audited claim is the display in \cite[\S4]{L}. Its proof is in
+\cite{L1} (bounded exponents) and \cite{L2} (growing exponents).
+
+\section{Verdict}
+
+\textbf{Valid with repairs.} The claim is true as stated, and the argument of \cite{L1,L2} is correct.
+Every step was re-derived. Section~4 is a complete proof, given the published theorems \E1--\E7 of Section~3.
+The one repair of substance is a citation: the reference given for the sieve quotes the sifting limit but
+does not contain the inequality that is used. The correct theorem is \E4, and its hypotheses hold. All other repairs are bookkeeping or wording (Section~5).
+No step remains unproved. The result is asymptotic: the proof gives no computable $y_0$ or $\xi$.
+
+\begin{theorem}\label{T1}
+Let $0<\delta<1/5$.
+\begin{tightlist}
+\item[\textup{(A)}] \textup{(Fixed cap.)} Let $K\ge2$ be an integer. There are $y_0$ and a function $\xi(y)\to0$,
+depending only on $K$ and $\delta$, such that for every $y\ge y_0$ and all integers $2\le e_p\le K$ $(p\le y)$
+there is an odd integer $m$ with $\ph(m)=\ph(N)$ and $m/\ph(m)\le(1+\xi(y))/\delta$.
+\item[\textup{(B)}] \textup{(Growing cap.)} There are $c>0$, $\delta'\in(\delta,\frac15)$, $y_0$ and $\xi(y)\to0$,
+depending only on $\delta$, such that for every $y\ge y_0$ and all integers $2\le e_p\le c\log y$ $(p\le y)$ there
+is an odd $m$ as in \textup{(A)}, all of whose prime factors are at most $y^{1+\delta'}$.
+\item[\textup{(C)}] For every function $E$ with $E(y)\ge2$ for large $y$ and $E(y)=o(\log y)$,
+\[\limsup_{y\to\infty}\ \max\bigl\{R(\ph(N_y)):\ 2\le e_p\le E(y)\ \text{for all } p\le y\bigr\}\ \le\ 5.\]
+\end{tightlist}
+In \textup{(A)} and \textup{(B)}, $R(\ph(N))\le m/\ph(m)$, because $m$ is a preimage of $\ph(N)$.
+\end{theorem}
+
+\noindent\textbf{Dependencies.} (A) uses \E1--\E4; (B) and (C) use \E1--\E7. (A) is the theorem of \cite{L1},
+(B) that of \cite{L2}, and (C) is the claim of \cite[\S4]{L}. The audit ran in four components (sieve; sharp
+bound and donors; bookkeeping; constant and logic), each with an auditor and an independent referee. This
+note uses only steps that both accepted; Section~5 lists where they differed.
+
+\section{Where the constant 5 comes from}
+
+The witness $m$ is $N$ with the prime $2$ and almost all odd primes $p\le z=y^{\delta}$ deleted (with their full
+powers) and with new primes $q_i>y$ added. Apart from a few just above $z$, the primes in $(z,y]$ stay. So
+$m/\ph(m)\le(1+o(1))\prod_{z<p\le y}p/(p-1)\to1/\delta$ by Mertens' theorem. Two steps bound $\delta$.
+(i)~The new primes are $q_i=1+b_id_i$, where a sieve keeps $d_i$ free of primes $\le w=y^{\theta}$. The moduli are
+$b_ik$ with $b_i$ up to about $y^{\delta}$. Bombieri--Vinogradov allows $b_ik\le(b_iy)^{1/2-o(1)}$, so the sieve
+level is $y^{(1-\delta)/2-o(1)}$. The linear sieve needs a level above $w^{2}$. Hence $\theta<(1-\delta)/4$.
+(ii)~The $d_i$ must be pairwise coprime and must avoid the deleted primes. There are about $y^{\delta}$ of them,
+and each prime already used excludes up to $y/w$ of the $\gg y/L^{2}$ candidates. Hence $\theta>\delta$.
+Together $\delta<1/5$, and $5=\inf 1/\delta$.
+
+\hd{The four items of the request.}
+\begin{tightlist}
+\item[1.] \emph{``Greedy block grouping of the factors of $a=\ph(W)$ into primes $q_i=d_i+1$'': partly.} Only
+the totient of the deleted part, $\ph(2^{e_2})\prod_{p\in S}\ph(p^{e_p})$, is regrouped. The blocks $b_i$ are
+prescribed, not greedy: $e_p-1$ blocks $2p$ and one block $2^{j_p}h_p$ for each deleted $p$
+($p-1=2^{t_p}h_p$, $h_p$ odd). The new primes are $q_i=1+b_id_i$, not $d_i+1$. Only the cofactors $d_i$ are
+chosen greedily (Lemma~\ref{Lchoice}).
+\item[2.] \emph{``The 2-adic budget $v_2(a)$'': partly.} There is an exact 2-adic count, but for the deleted
+part: the blocks must carry $2^{\,e_2-1+\sum_{S}t_p}$ in total, and each block needs at least one factor $2$
+(Lemma~\ref{Ltwo}). This is the reason for the cap on the exponents. The number $v_2(a)$ is not used.
+\item[3.] \emph{``Cofactor control $(q_i-1)/d_i$'': yes, after relabelling.} $(q_i-1)/d_i=b_i$ is the prescribed
+block. The controlled cofactor is $d_i=(q_i-1)/b_i$: squarefree, pairwise coprime, with all prime factors in
+$(w,y)$, where $N$ has exponent $\ge2$.
+\item[4.] \emph{``$\prod_{p\le 11}p/(p-1)=4.8125<5$'': no.} The value is right ($77/16$), but it plays no role
+and occurs nowhere in \cite{L,L1,L2}. The witness $m$ is odd and has no prime $\le z$ outside a set with
+reciprocal sum $o(1)$, so no Euler product over small primes enters. The number $77/16$ is
+$N_{11}/\ph(N_{11})$, and it bounds $n/a$ for every preimage $n$ of a totient $a$ with $v_2(a)\le4$ (such $n$
+has at most four odd prime factors). The seeds have $v_2(\ph(N_y))\ge\pi(y)$, so this does not apply.
+\end{tightlist}
+
+\section{External inputs}
+
+Notation: $\pi(x;k,a)$, $\psi(x,\chi)=\sum_{n\le x}\Lambda(n)\chi(n)$ and $\li$ are as usual; $\sum^{*}$ is a sum
+over primitive characters. \E5--\E7 are needed only for the growing cap, parts (B) and (C).
+
+\hd{E1 (Mertens).} $\prod_{p\le x}(1-1/p)^{-1}=e^{\gamma}\log x\,(1+O(1/\log x))$ for $x\ge2$
+\cite[Thm.~2.7(e)]{MV}.
+
+\hd{E2 (prime number theorem, fixed modulus).} For fixed $k\ge1$ and $(a,k)=1$,
+$\pi(x;k,a)=(1+o(1))\,x/(\ph(k)\log x)$; and $\psi(x)=x+O(x\,e^{-c\sqrt{\log x}})$ \cite[Ch.~18, 20, 22]{D}.
+
+\hd{E3 (Bombieri--Vinogradov).} For every $A>0$ there is $B=B(A)$ such that for $x\ge2$
+\[\sum_{q\le x^{1/2}(\log x)^{-B}}\ \max_{t\le x}\ \max_{(a,q)=1}\Bigl|\pi(t;q,a)-\frac{\li(t)}{\ph(q)}\Bigr|
+\ \ll_A\ \frac{x}{(\log x)^{A}}\]
+(\cite[Ch.~28]{D} for $\psi$; in this form \cite[Thm.~18.9]{K}). The implied constant is ineffective.
+
+\hd{E4 (linear sieve, lower bound; Jurkat--Richert, Iwaniec).} Let $\mathcal A$ be a finite sequence of
+integers, $z_0\ge2$, $P=\prod_{p<z_0}p$, and $\mathcal A_k=\{a\in\mathcal A:k\mid a\}$. Let $g$ be multiplicative
+with $0<g(p)<1$ and
+\begin{equation}\label{ax}
+\prod_{w_1\le p<w_2}\bigl(1-g(p)\bigr)^{-1}\le\frac{\log w_2}{\log w_1}\Bigl(1+\frac{K_0}{\log w_1}\Bigr)
+\qquad(2\le w_1<w_2).
+\end{equation}
+Let $\mathcal X>0$, $r_k=|\mathcal A_k|-g(k)\mathcal X$ and $V=\prod_{p<z_0}(1-g(p))$. For every
+$0<\eps_1<\frac18$ there is $T=T(\eps_1)$ such that for all $D\ge z_0^{2}$, with $u=\log D/\log z_0$,
+\[\#\{a\in\mathcal A:(a,P)=1\}\ \ge\ \mathcal XV\Bigl\{f(u)-C\bigl(\eps_1+\eps_1^{-8}e^{K_0}(\log D)^{-1/3}\bigr)\Bigr\}
+-T\!\!\sum_{k\mid P,\ k\le D}\!\!|r_k| .\]
+Here $C$ is absolute, and $f$ is continuous and increasing on $[2,\infty)$ with $f(2)=0$ and
+$f(u)=2e^{\gamma}u^{-1}\log(u-1)$ for $2\le u\le4$. Sources: \cite{I1,I2}, \cite[Ch.~11--12]{FI}; checked
+against \cite[(4.11)--(4.24)]{KT} and, for the dependence of the error on $g$ through $K_0$ only, against
+\cite[Lemma~4.1]{XZ}.
+
+\hd{E5 (Siegel--Walfisz; growing cap only).} For every $A>0$ there is $c(A)>0$ with
+$\psi(x,\chi)\ll_A x\exp(-c(A)\sqrt{\log x})$ for $x\ge2$ and every non-principal $\chi$ modulo $q\le(\log x)^{A}$
+\cite[Ch.~22]{D}. Ineffective.
+
+\hd{E6 (large sieve inequality for $\psi(x,\chi)$, Vaughan; growing cap only).} For $1\le Q\le x$,
+\[\sum_{q\le Q}\frac q{\ph(q)}\ \sideset{}{^*}\sum_{\chi\bmod q}\ \max_{u\le x}|\psi(u,\chi)|\ \ll\
+\bigl(x+x^{5/6}Q+x^{1/2}Q^{2}\bigr)(\log x)^{4}\]
+\cite[Ch.~28, (2)]{D}, as quoted in \cite[proof of Lemma~11.2]{LP}.
+
+\hd{E7 (primes in progressions to power-of-two moduli, Thorner--Zaman; growing cap only).} Let $q\ge2$,
+$(a,q)=1$, $4\le h\le x$ and $0<\eps_2<\frac5{12}$. Suppose $\prod_{\chi\bmod q}L(s,\chi)$ has no exceptional
+real zero in the sense of \cite[\S1.1]{TZ}. If $h/\ph(q)\ge x^{7/12+\eps_2}$, then \cite[Thm.~1.1]{TZ}
+\[\Bigl|\sum_{\substack{x-h<p\le x\\ p\equiv a\ (q)}}\log p-\frac h{\ph(q)}\Bigr|\le
+C(\eps_2)\frac h{\ph(q)}\exp\Bigl(\frac{-c(\eps_2)\log x}{\log q+(\log\frac xh)^{2/3}(\log^{+}\log\frac xh)^{1/3}
++(\log x)^{2/5}(\log\log x)^{1/5}}\Bigr).\]
+Here $\log^{+}t=\max(0,\log t)$. \cite[Cor.~3.1]{TZ} has a different denominator, which is $o(\log x)$ for
+$q=2^{j}\le x$ and $h=x/2$; it is needed only for the explicit variant in Remark~2 of Section~4.
+
+\section{Proof of Theorem 1}
+
+\hd{Notation.} Fix $0<\theta<\frac14$ and put $w=y^{\theta}$. For an even $b\ge2$ let $B=B(b)$ be the power of two
+with $B\le b<2B$, let $X=By$, and
+\[\cC(b)=\{d\ge1:\ q=1+bd\ \text{is prime},\ X/2<q\le X,\ \text{every prime factor of $d$ exceeds $w$}\}.\]
+If $d\in\cC(b)$ then $q>By/2\ge y$ and $d=(q-1)/b<X/B=y$. So
+\begin{equation}\label{range}
+d\in\cC(b),\ s\mid d\ \Longrightarrow\ w<s<y;\qquad q=1+bd>y .
+\end{equation}
+Put $I_X=\int_{X/2}^{X}dt/\log t$ and $E_X(m)=\pi(X;m,1)-\pi(X/2;m,1)-I_X/\ph(m)$. For an odd prime $p$ write
+$p-1=2^{t_p}h_p$ with $h_p$ odd.
+
+\begin{lemma}[sieve lemma]\label{Lsieve}
+Fix $0<\beta<1-4\theta$, $0<\eps<\frac{1-\beta}2-2\theta$ and $C_0\ge1$. Put $Q=X^{1/2}y^{-\eps}$ and
+$D=\lfloor Q/(2B)\rfloor$. There are $c_1>0$, $T\ge1$, $C_1$ and $y_0$ such that for $y\ge y_0$ and every power
+of two $B$ with $2\le B\le C_0y^{\beta}$:
+\begin{tightlist}
+\item[\textup{(a)}] every even $b\in[B,2B)$ satisfies
+$|\cC(b)|\ \ge\ 2c_1\,y/L^{2}-T\sum_{k\le D}|E_X(bk)|$;
+\item[\textup{(b)}] at most $C_1B/L^{2}$ even $b\in[B,2B)$ have $|\cC(b)|<c_1y/L^{2}$.
+\end{tightlist}
+\end{lemma}
+\noindent An even $b$ in such a block is called \emph{good} if $|\cC(b)|\ge c_1y/L^{2}$, and \emph{bad} otherwise.
+This does not depend on the exponents $e_p$.
+
+\begin{proof}
+\emph{Sequence and density.} Fix an even $b\in[B,2B)$. Let $\mathcal A$ be the set of $d\ge1$ with $1+bd$ prime
+in $(X/2,X]$. For $k\ge1$, $k\mid d$ if and only if $q\equiv1\pmod{bk}$, so
+$|\mathcal A_k|=I_X/\ph(bk)+E_X(bk)$ exactly. Put $\mathcal X=I_X/\ph(b)$ and $g(k)=\ph(b)/\ph(bk)$. On squarefree
+$k$, $g$ is multiplicative with $g(s)=1/s$ if $s\mid b$ and $g(s)=1/(s-1)$ if $s\nmid b$. Since $b$ is even,
+$g(2)=\frac12$ and $0<g(s)\le\frac12$ for all $s$. (For odd $b$ every $d$ would be even.) With
+$z_0=\lfloor w\rfloor+1$, $|\cC(b)|$ is the number of $d\in\mathcal A$ coprime to $P=\prod_{s<z_0}s$.
+
+\emph{Axiom \eqref{ax}, uniformly in $b$.} For odd $s$, $1-g(s)\ge1-\frac1{s-1}=(1-\frac1s)(1-\frac1{(s-1)^{2}})$, and
+$\prod_{n\ge n_0}(1-n^{-2})^{-1}=n_0/(n_0-1)$ for integers $n_0\ge 2$. With $n_0=\max(2,\lceil w_1\rceil-1)$ this gives
+$\prod_{w_1\le s<w_2}(1-g(s))^{-1}\le(1+\frac2{\log w_1})\prod_{w_1\le s<w_2}(1-\frac1s)^{-1}$. By \E1, \eqref{ax}
+holds with an absolute $K_0$. Also $V=\prod_{s\le w}(1-g(s))\ge C_2\prod_{s\le w}(1-\frac1s)$, where
+$C_2=\prod_{s\ge3}(1-(s-1)^{-2})=0.6601\ldots$
+
+\emph{Level.} $2BD\le Q$, and $Q/(2B)=y^{1/2-\eps}/(2B^{1/2})\ge w^{2+2\eta_0}/(2C_0^{1/2})$ with
+$\eta_0=\frac{(1-\beta)/2-\eps}{2\theta}-1>0$. So $D\ge z_0^{\,2+\eta_0/2}$ for large $y$. This is where
+$\beta<1-4\theta$ is used.
+
+\emph{Sieve.} Let $f_0=f(2+\eta_0/2)>0$ and fix $\eps_1$ with $C\eps_1\le f_0/4$. By \E4 with level $D$, for large
+$y$ the brace is at least $f_0/2$, uniformly in $b$ because $K_0$ is absolute. Now $I_X\ge X/(2\log X)$,
+$\ph(b)\le b/2<B$ and $\log X\le 2L$, so $\mathcal X>y/(4L)$; and $V\ge(1-o(1))C_2e^{-\gamma}/(\theta L)$ by \E1.
+This gives (a) with $c_1=f_0C_2e^{-\gamma}/(40\,\theta)$ and $T=T(\eps_1)$.
+
+\emph{Remainders on average.} Each $m<2BD$ is $bk$ for at most $\tau(m)$ pairs $(b,k)$. So the sum over the even
+$b$ of the block of $\sum_{k\le D}|E_X(bk)|$ is at most $\Sigma_1$, where
+$\Sigma_j=\sum_{m\le Q}\tau(m)^{j}|E_X(m)|$, and $\Sigma_1\le(\Sigma_0\Sigma_2)^{1/2}$. For $m\le X$ there are at
+most $3X/(2m)$ integers $n\equiv1\pmod m$ in $(X/2,X]$, and $I_X/\ph(m)\le X\tau(m)/(2m)$ because
+$m/\ph(m)\le2^{\omega(m)}\le\tau(m)$. Hence $|E_X(m)|\le 3X\tau(m)/(2m)$. Since $\tau^{3}\le\tau_8$ (at prime powers
+$\binom{a+7}7\ge(a+1)^{3}$) and $\sum_{m\le X}\tau_8(m)/m\le(1+\log X)^{8}$, we get $\Sigma_2\ll X(\log X)^{8}$.
+Next $|E_X(m)|\le2\max_{t\le X}|\pi(t;m,1)-\li(t)/\ph(m)|$, and $Q=X^{1/2}y^{-\eps}\le X^{1/2}(\log X)^{-B(16)}$ for
+large $y$. So \E3 gives $\Sigma_0\ll X(\log X)^{-16}$, and $\Sigma_1\ll X(\log X)^{-4}\le By/L^{4}$.
+
+\emph{Count.} By (a), a bad $b$ has $\sum_{k\le D}|E_X(bk)|>c_1y/(TL^{2})$. So the number of bad $b$ in the block
+times $c_1y/(TL^{2})$ is at most $\Sigma_1\ll By/L^{4}$. This is (b).
+\end{proof}
+
+The \emph{tested moduli} of an odd prime $p$ are $2p$ and $2^{j}h_p$ for $1\le j\le t_p$. All are even and at most
+$2p$. The prime $p$ \emph{fails} if one of its tested moduli is bad.
+
+\begin{lemma}[failed primes]\label{Lfail}
+In the setting of Lemma~\ref{Lsieve}, let $P_{\max}\le\frac12C_0y^{\beta}$ and $P_{\max}\le y$. For large $y$ the
+failed odd primes $p\le P_{\max}$ number at most $24C_1P_{\max}/L^{2}$ and have reciprocal sum at most $24C_1/L$.
+\end{lemma}
+\begin{proof}
+Let $P\ge2$ be a power of two. An even $b$ is a tested modulus of at most three odd primes in $[P,2P)$: of
+$p=b/2$, and of primes $p=1+2^{t}u$ with $u$ the odd part of $b$; at most two numbers $2^{t}u$ lie in
+$[P-1,2P-1)$. The tested moduli of $p\in[P,2P)$ are even and $<4P$. The bad even $b<4P$ lie in the blocks with
+$B=2,4,\dots,2P$, so by Lemma~\ref{Lsieve}(b) there are fewer than $4C_1P/L^{2}$ of them. Hence at most
+$12C_1P/L^{2}$ odd primes of $[P,2P)$ fail. Sum over the at most $2L$ powers of two $P\le P_{\max}$.
+\end{proof}
+
+\begin{lemma}[2-adic bookkeeping]\label{Ltwo}
+Let $S$ be a finite set of odd primes, $e_p\ge1$ for $p\in S\cup\{2\}$, and $1\le j_p\le t_p$ for $p\in S$. The
+\emph{requests} are, for each $p\in S$, $e_p-1$ copies of $2p$ and one copy of $2^{j_p}h_p$. Their product is
+$2^{\sigma-\tau}\,\ph(2^{e_2})\prod_{p\in S}\ph(p^{e_p})$, where
+$\sigma=\sum_{p\in S}(e_p-1+j_p)$ and $\tau=e_2-1+\sum_{p\in S}t_p$. There is a choice of the $j_p$ with
+\begin{equation}\label{exact}
+\text{product of the requests}\ =\ \ph(2^{e_2})\prod_{p\in S}\ph(p^{e_p})
+\end{equation}
+if and only if
+\begin{equation}\label{crit}
+\sum_{p\in S}(t_p-e_p)\ \ge\ -(e_2-1)\qquad\text{and}\qquad e_2-1\ \le\ \sum_{p\in S}(e_p-1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+$(2p)^{e_p-1}2^{j_p}h_p=2^{\,e_p-1+j_p-t_p}\,p^{e_p-1}(p-1)$ and $\ph(2^{e_2})=2^{e_2-1}$. So \eqref{exact} means
+$\sigma=\tau$. As the $j_p$ vary independently in $[1,t_p]$, $\sigma$ takes every integer value from $\sum_Se_p$
+to $\sum_S(e_p-1+t_p)$. Comparing both ends with $\tau$ gives \eqref{crit}.
+\end{proof}
+
+\begin{lemma}[simultaneous choice]\label{Lchoice}
+Let $b_1,\dots,b_n$ be even integers, repetitions allowed, with $|\cC(b_i)|\ge G$ for all $i$, and let $\nu$ be
+the largest integer $<1/\theta$. If $G>\frac{y}{w-1}+(n-1)\bigl(\frac{\nu y}{w}+1\bigr)$, there are
+$d_i\in\cC(b_i)$, squarefree and pairwise coprime, such that the primes $q_i=1+b_id_i$ are distinct.
+\end{lemma}
+\begin{proof}
+Choose $d_1,d_2,\dots$ in turn. At step $i$ discard from $\cC(b_i)$: the $d$ divisible by $s^{2}$ for some
+$s>w$, fewer than $y\sum_{n>w}n^{-2}\le y/(w-1)$ by \eqref{range}; the $d$ sharing a prime with an earlier $d_k$
+(each $d_k<y$ has at most $\nu$ prime factors, all $>w$, and each divides fewer than $y/w$ integers below $y$),
+at most $(i-1)\nu y/w$; and the $d$ with $1+b_id\in\{q_1,\dots,q_{i-1}\}$, at most $i-1$. A candidate remains.
+\end{proof}
+
+\begin{lemma}[totient identity]\label{Lid}
+Let $\cP$ be a finite set of primes, $N=\prod_{p\in\cP}p^{e_p}$ with $e_p\ge1$, and $\cR\subset\cP$. Let
+$q_i=1+b_id_i$ $(1\le i\le n)$ with positive integers $b_i,d_i$. Assume: \textup{(H1)}
+$\prod_ib_i=\prod_{p\in\cR}\ph(p^{e_p})$; \textup{(H2)} the $q_i$ are distinct primes outside $\cP$;
+\textup{(H3)} $\prod_id_i$ is squarefree, and each prime $s$ dividing it lies in $\cP\setminus\cR$ and has
+$e_s\ge2$. Then $m=N\prod_iq_i\big/\bigl(\prod_{p\in\cR}p^{e_p}\prod_id_i\bigr)$
+is an integer with $\ph(m)=\ph(N)$, and its prime factors are the primes of $\cP\setminus\cR$ and the $q_i$.
+\end{lemma}
+\begin{proof}
+Let $\mathcal T$ be the set of primes dividing $\prod_id_i$. Then
+$m=\prod_{p\in\cP\setminus(\cR\cup\mathcal T)}p^{e_p}\prod_{s\in\mathcal T}s^{e_s-1}\prod_iq_i$, with exponents
+$\ge1$ and coprime factors. Since $e_s\ge2$, $\ph(s^{e_s-1})=\ph(s^{e_s})/s$; and $\ph(q_i)=b_id_i$. So
+$\ph(m)=\ph(N)\cdot\prod_ib_i\cdot\prod_id_i\,/\,(\prod_{p\in\cR}\ph(p^{e_p})\prod_{s\in\mathcal T}s)=\ph(N)$.
+\end{proof}
+
+\hd{Proof of Theorem 1(A).} Fix $K\ge2$, $\delta<\theta<(1-\delta)/4$, $0<\eps<\frac{1-\delta}2-2\theta$ and
+$C=1+(K+1)2^{K}$; put $z=y^{\delta}$. Use Lemmas~\ref{Lsieve} and~\ref{Lfail} with $\beta=\delta$, $C_0=2C$,
+$P_{\max}=Cz$. Let $S$ be the set of non-failed odd primes $p\le z$ together with the non-failed primes
+$p\in(z,Cz]$ with $p\equiv1\pmod{2^{K+1}}$. Let $y$ be large.
+
+\emph{Step 1 (requests).} Primes $p\le z$ contribute at least $-(K-1)$ each to $\sum_S(t_p-e_p)$. Primes of
+$S$ above $z$ have $t_p\ge K+1>e_p$ and contribute at least $1$. By \E2 there are $(K+1+o(1))\pi(z)$ primes
+$p\equiv1\pmod{2^{K+1}}$ in $(z,Cz]$, and by Lemma~\ref{Lfail} only $O(z/L^{2})=o(\pi(z))$ of them fail. So
+$\sum_S(t_p-e_p)\ge(2+o(1))\pi(z)>0$. Also $|S|\ge K-1$ and $e_p\ge2$, so $\sum_S(e_p-1)\ge K-1\ge e_2-1$. Thus
+\eqref{crit} holds, and Lemma~\ref{Ltwo} gives $j_p$ with \eqref{exact}. All requests are good, being tested
+moduli of non-failed primes. Their number is $n=\sum_Se_p\le K\pi(Cz)$.
+
+\emph{Step 2 (choice).} In Lemma~\ref{Lchoice} with $G=c_1y/L^{2}$ the right side is
+$O(y^{1+\delta-\theta})=o(y/L^{2})$, because $\theta>\delta$. So the $d_i$ and $q_i$ exist.
+
+\emph{Step 3 (identity).} Apply Lemma~\ref{Lid} with $\cP=\{p\le y\}$ and $\cR=\{2\}\cup S$. (H1) is
+\eqref{exact}. (H2) holds since $q_i>y$. (H3): by \eqref{range} each $s\mid d_i$ has $w<s<y$, so $e_s\ge2$ by
+hypothesis, and $s\notin\cR$ because $\cR\subset[2,Cz]$ and $Cz<w$. So $\ph(m)=\ph(N)$, and $m$ is odd.
+
+\emph{Step 4 (Euler product).} The primes of $m$ are failed odd primes $p\le z$, primes of $(z,y]$, and the
+$q_i>y$. With $(1-1/p)^{-1}\le e^{3/(2p)}$ for $p\ge3$,
+\[\frac m{\ph(m)}\le\exp\Bigl(\tfrac32\!\!\sum_{p\le z\ \mathrm{failed}}\!\!\tfrac1p\Bigr)
+\prod_{z<p\le y}\Bigl(1-\frac1p\Bigr)^{-1}\exp\Bigl(\frac n{y-1}\Bigr)
+=\frac{1}{\delta}\Bigl(1+O\Bigl(\frac1{\delta L}\Bigr)\Bigr),\]
+by Lemma~\ref{Lfail}, \E1 and $n=O(z)$. No bound depends on the exponents. \qed
+
+\hd{Growing cap: parameters.} Fix $\delta<\delta'<\theta$ with $4\theta+\delta'<1$,
+$0<\eps<\frac{1-\delta'}2-2\theta$, $0<\eta<\delta/2$, $0<\sigma<\min(\eta,\eps,\frac16)$, $\alpha=\alpha_0$ from
+Lemma~\ref{Ltz}, and $0<\kappa<\min(\delta'-\delta,\ \sigma,\ \frac{\alpha\delta}{1-\alpha})$. (For every
+$\delta<\frac15$ such a choice exists: $\delta'=\delta+t$, $\theta=\delta+2t$ with $5\delta+9t<1$.) Put
+$z=y^{\delta}$, $H=y^{\eta}$, $K=\lfloor\kappa\log_2y\rfloor$, $Y=2^{K}zL^{3}$, $c=\kappa/\log2$. For large $y$:
+(i)~an integer $e\le c\log y$ satisfies $e\le K$; (ii)~$H<z<Y$; (iii)~$4Y+4\le y^{\delta'}$ and $2Y<w$, since
+$\kappa+\delta<\delta'<\theta$; (iv)~$2^{K+2}\le Y^{\alpha}$, since $\kappa<\alpha(\kappa+\delta)$;
+(v)~$Yy^{-\sigma}=o(z)$, since $\kappa<\sigma$; (vi)~$K\pi(z)=O(z)$. Lemmas~\ref{Lsieve} and~\ref{Lfail} are used
+with $\beta=\delta'$, $C_0=1$, so ``good'' is defined for even $b\le y^{\delta'}$.
+
+\begin{lemma}[sharp bound for $b=2p$]\label{Lsharp}
+For large $y$ and every power of two $B$ with $2\le B\le y^{\delta'}$, at most $By^{-\sigma}$ primes $p>H$ with
+$2p\in[B,2B)$ have $2p$ bad.
+\end{lemma}
+\begin{proof}
+Let $F_X(r)=\sum^{*}_{\chi\bmod r}\sup_{v\le X}|\psi(v,\chi)-\ind_{r=1}v|$.
+
+\emph{(a) Characters.} For $1\le m\le X$,
+\begin{equation}\label{char}
+|E_X(m)|\le\frac{2}{\ph(m)\log(X/2)}\sum_{r\mid m}F_X(r)+C_3\sqrt X .
+\end{equation}
+Indeed $\pi(v;m,1)=\ph(m)^{-1}\sum_{\chi\bmod m}\sum_{q\le v}\chi(q)$. Each $\chi$ modulo $m$ is induced by one
+primitive $\chi^{*}$ modulo some $r\mid m$, each pair $(r,\chi^{*})$ occurs once, and $\chi,\chi^{*}$ differ only
+at the $\omega(m)$ primes dividing $m$. Let $G(v)=\sum_{q\le v}\chi^{*}(q)\log q-\ind_{r=1}v$. By partial
+summation on $(X/2,X]$,
+\[\Bigl|\sum_{X/2<q\le X}\chi^{*}(q)-\ind_{r=1}I_X\Bigr|=\Bigl|\int_{(X/2,X]}\frac{dG(v)}{\log v}\Bigr|
+\le\frac{2\sup_{v\le X}|G(v)|}{\log(X/2)},\]
+and $G(v)$ differs from $\psi(v,\chi^{*})-\ind_{r=1}v$ by at most
+$\sum_{q^{k}\le X,\ k\ge2}\log q\ll\sqrt X$.
+
+\emph{(b) Totient sums.} We have $\ph(uv)\ge\ph(u)\ph(v)$, and $\sum_{j\le t}1/\ph(j)\le3\log(2t)$ for
+$t\ge1$. Hence the sum of $1/\ph(m)$ over the $m\le t$ divisible by $r$ is at most $3\log(2t)/\ph(r)$. If
+$1\le r<p$, then $r\mid2pk$ if and only if $r/(r,2)\mid k$. Writing $k=\frac{r}{(r,2)}j$ one finds
+$\ph(2pk)\ge(p-1)\ph(r)\ph(j)$, so
+\begin{equation}\label{tot}
+\sum_{k\le D,\ r\mid 2pk}\frac1{\ph(2pk)}\le\frac{3\log(2D)}{(p-1)\,\ph(r)} .
+\end{equation}
+
+\emph{(c) Conductors.} By \E6 with $Q=2\rho$ and $1/\ph(r)\le\rho^{-1}r/\ph(r)$, for $1\le\rho\le X/2$,
+\begin{equation}\label{dyad}
+\sum_{\rho<r\le2\rho}\frac{F_X(r)}{\ph(r)}\ll\Bigl(\frac X\rho+X^{5/6}+X^{1/2}\rho\Bigr)(\log X)^{4}.
+\end{equation}
+Also $\sum_{r\le H}F_X(r)/\ph(r)\ll X/(\log X)^{4}$: for $r=1$ by \E2; for $2\le r\le(\log X)^{9}$ by \E5 (and
+the trivial bound for $v\le\sqrt X$); for larger $r\le H\le X^{1/3}$ by \eqref{dyad}.
+
+\emph{(d) One prime.} Let $p>H$ with $2p\in[B,2B)$ and $2p$ bad. By Lemma~\ref{Lsieve}(a),
+$\sum_{k\le D}|E_X(2pk)|>c_1y/(TL^{2})$. By \eqref{char} with $m=2pk<Q$, the left side is at most
+$C_3D\sqrt X+\frac2{\log(X/2)}(\Lambda_{\rm lo}+\Lambda_{\rm hi})$, where
+\[\Lambda_{\rm lo}=\sum_{r\le H}F_X(r)\sum_{k\le D,\ r\mid2pk}\frac1{\ph(2pk)},\qquad
+\Lambda_{\rm hi}=\Lambda_{\rm hi}(p)=\sum_{k\le D}\frac1{\ph(2pk)}\sum_{r\mid2pk,\ r>H}F_X(r).\]
+Here $C_3D\sqrt X\le\frac12C_3\,y^{1-\eps}$. As $r\le H<p$, \eqref{tot} and (c) give
+$\Lambda_{\rm lo}\ll\frac{\log X}{p-1}\cdot\frac{X}{(\log X)^{4}}\ll y/L^{3}$, because $X/(p-1)\le4y$. So for
+large $y$, $\Lambda_{\rm hi}(p)\ge c_1y/(4TL)$. This holds for each single $p$.
+
+\emph{(e) Sum over $p$.} Let $\cP_B$ be the set of such $p$. Each $m\le Q$ is $2pk$ for at most
+$\omega(m)\le2\log X$ pairs $(p,k)$. By (b) and \eqref{dyad} on dyadic ranges covering $(H,Q]$,
+\[|\cP_B|\,\frac{c_1y}{4TL}\le\sum_{m\le Q}\frac{\omega(m)}{\ph(m)}\sum_{r\mid m,\ r>H}F_X(r)
+\ll(\log X)^{7}\Bigl(\frac XH+X^{5/6}+X^{1/2}Q\Bigr)\ll L^{7}By^{1-\min(\eta,\eps,1/6)},\]
+since $X/H=Xy^{-\eta}$, $X^{5/6}\le Xy^{-1/6}$ and $X^{1/2}Q=Xy^{-\eps}$. So $|\cP_B|\le By^{-\sigma}$ for large
+$y$.
+\end{proof}
+
+\begin{lemma}[primes modulo powers of two]\label{Ltz}
+\textup{(a)} If $\chi$ is a real character modulo $2^{j}$, then $L(s,\chi)\ne0$ for $0<s<1$.
+\textup{(b)} There are an absolute $\alpha_0\in(0,\frac14]$ and $Y_0$ such that for $Y\ge Y_0$, all $j\ge1$
+with $2^{j}\le Y^{\alpha_0}$ and all odd $a$, at least $Y/(2\ph(2^{j})\log2Y)$ primes
+$p\in(Y,2Y]$ satisfy $p\equiv a\pmod{2^{j}}$.
+\end{lemma}
+\begin{proof}
+(a) A real character is trivial on squares, and the odd squares are the classes $1\bmod8$. So $\chi$ is, as a
+function, the principal character or one of $\chi_{-4},\chi_8,\chi_{-8}$. Let $g(x)=x^{-s}$; it is decreasing
+and convex. Summing over periods,
+$L(s,\chi_{-4})=\sum_k[g(4k+1)-g(4k+3)]>0$,
+$L(s,\chi_{-8})=\sum_k[g(8k+1)-g(8k+5)+g(8k+3)-g(8k+7)]>0$, and
+$L(s,\chi_{8})=\sum_k\bigl([g(8k+1)-g(8k+3)]-[g(8k+5)-g(8k+7)]\bigr)>0$, since $x\mapsto g(x)-g(x+2)$ is
+decreasing. For the principal character, $L(s,\chi)=(1-2^{-s})\zeta(s)$ and
+$(1-2^{1-s})\zeta(s)=\sum_n(-1)^{n-1}n^{-s}>0$.
+
+(b) By (a) there is no exceptional zero for $q=2^{j}$. Apply \E7 with $x=2Y$, $h=Y$, $q=2^{j}\le Y^{\alpha}$,
+$\alpha\le\frac14$, $\eps_2=\frac1{12}$. The hypothesis holds: $h/\ph(q)\ge2Y^{3/4}\ge(2Y)^{2/3}$. Since
+$\log^{+}\log2=0$, the denominator is at most $2\alpha\log x$ for large $x$. So the relative error is at most
+$C\exp(-c/(2\alpha))\le\frac12$ once $\alpha\le\alpha_0$. Each term $\log p$ is at most $\log2Y$.
+\end{proof}
+
+\begin{lemma}[donors]\label{Ldonor}
+For large $y$, the set $\cD$ of primes $p\in(Y,2Y]$ with $p\equiv1+2^{K+1}\pmod{2^{K+2}}$ for which $2p$ and
+$2h_p$ are good has at least $zL^{2}/8>K\pi(z)$ elements. Each $p\in\cD$ has $t_p=K+1$ and $z<p<w$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{Ltz}(b) with $j=K+2$, allowed by (iv), there are at least $Y/(4\cdot2^{K}L)=zL^{2}/4$ primes in the
+class. For these, $2p\in(2Y,4Y]$ lies in two dyadic blocks with $B\le4Y\le y^{\delta'}$, and $p>Y>H$. By
+Lemma~\ref{Lsharp} at most $6Yy^{-\sigma}=o(z)$ of them have $2p$ bad, by (v). The map $p\mapsto2h_p=(p-1)/2^{K}$
+is injective, with even values in two dyadic blocks with $B\le2zL^{3}$. By Lemma~\ref{Lsieve}(b) at most
+$3C_1zL$ values are bad. So $|\cD|\ge zL^{2}/4-o(z)-3C_1zL\ge zL^{2}/8$, and $K\pi(z)=O(z)$ by (vi).
+\end{proof}
+
+\hd{Proof of Theorem 1(B).} Let $y$ be large and let $S_0$ be the set of non-failed odd primes $p\le z$
+(Lemma~\ref{Lfail} with $P_{\max}=z$). By Lemma~\ref{Lfail} and \E2 for the modulus $4$, $S_0$ has at least $K-1$
+elements and contains at least $K$ primes $p\equiv1\pmod4$. Let $\cD$ be as in Lemma~\ref{Ldonor}; it is disjoint
+from $S_0$. Put $\Delta=\sum_{S_0}(e_p-t_p)-(e_2-1)$. By Lemma~\ref{Ltwo}, $\Delta=\sigma-\tau$ for $S=S_0$ and all
+$j_p=1$.
+
+If $\Delta\le0$, take $S=S_0$. Then \eqref{crit} holds: the first inequality is $\Delta\le0$, and
+$\sum_{S_0}(e_p-1)\ge|S_0|\ge K-1\ge e_2-1$.
+
+If $\Delta>0$, then $\Delta\le(K-1)|S_0|<|\cD|$. List $\cD=\{p_1,p_2,\dots\}$ and put
+$c_i=t_{p_i}-e_{p_i}=K+1-e_{p_i}\in[1,K-1]$. Let $r$ be least with $c_1+\dots+c_r\ge\Delta$; then $r\le\Delta$,
+and the overshoot $c_1+\dots+c_r-\Delta$ is an integer $v\in[0,K-2]$. Take $S=S_0\cup\{p_1,\dots,p_r\}$ and all
+$j_p=1$, except $j_p=2$ at $v$ primes $p\equiv1\pmod4$ of $S_0$ (they have $t_p\ge2$). Then
+$\sigma-\tau=\Delta-\sum_{i\le r}c_i+v=0$.
+
+In both cases \eqref{exact} holds. All requests are good: for $p\in S_0$ they are tested moduli of a non-failed
+prime, and for a donor they are $2p$ and $2h_p$. Their number is $n=\sum_Se_p\le K^{2}\pi(z)=O(Lz)$. In
+Lemma~\ref{Lchoice} the right side is $O(L\,y^{1+\delta-\theta})=o(y/L^{2})$. Apply Lemma~\ref{Lid} with
+$\cR=\{2\}\cup S\subset[2,2Y]$; (H3) holds because $2Y<w$ by (iii). Step~4 is unchanged. Finally
+$q_i\le B(b_i)\,y\le y^{1+\delta'}$. \qed
+
+\hd{Proof of Theorem 1(C).} Fix $\delta<\frac15$ and $c=c(\delta)$ from (B). Since $E(y)=o(\log y)$, we have
+$2\le E(y)\le c\log y$ for $y\ge y_1(\delta)$. By (B) the maximum in (C) is then at most $(1+\xi(y))/\delta$. So
+the limsup is at most $1/\delta$. It does not depend on $\delta$; let $\delta\uparrow\frac15$. \qed
+
+\begin{remark}
+(1) The $o(1)$ depends on $\delta$, so the proof gives no rate. For a fixed slope $c$ it gives a constant
+$1/\delta(c)>5$ only: the constraints force $\kappa<(1-5\delta)/7$. (2) The values $\delta=\frac16$,
+$\delta'=\frac{19}{100}$, $\theta=\frac{191}{1000}$, $\eta=\frac1{20}$, $\eps=\frac{11}{500}$,
+$\sigma=\frac{21}{1000}$, $\kappa=\frac1{50}$ satisfy all constraints with $\alpha=\frac14$, and
+Lemma~\ref{Ltz}(b) for $\alpha=\frac14$ follows from \cite[Cor.~3.1]{TZ} in the same way. This gives the second
+claim of \cite[\S4]{L}: limsup at most $6$ for $2\le e_p\le(\log y)/(50\log2)$. (3) The cap $e_p\le K$ is used
+only at the deleted primes ($p\le Cz$, resp.\ $p\le2Y\le y^{\delta'}$) and, weakly, at $p=2$. The bound
+$e_p\ge2$ is essential on $(w,y)$, with no upper bound there.
+\end{remark}
+
+\section{Repairs and remaining gaps}
+
+\begin{tightlist}
+\item[1.] \emph{\cite{L1}, ``Primes with a usable predecessor'', third paragraph; inherited by \cite{L2}.
+Main repair (wrong citation; the statement is true).} The text cites \cite[\S19]{K} for a positive lower-bound sieve at
+sifting parameter just above $2$. That book proves the fundamental lemma only ($u\ge3.86$) and quotes the
+sifting limit $2$ as $f(u)+o(1)$, with no explicit remainder and no uniformity in the density.
+\emph{Fix:} use \E4; its hypotheses are checked in Lemma~\ref{Lsieve}. With the fundamental lemma alone the
+method would give about $8.7$, not $5$.
+\item[2.] \emph{Same section, ``uniformly''. Cosmetic.} The reason is missing. \emph{Fix:} \eqref{ax} holds for
+every even $b$ with one absolute $K_0$, and the error in \E4 depends on $g$ only through $K_0$.
+\item[3.] \emph{\cite[\S4]{L}; \cite{L2}, ``the cutoff \dots is unspecified''. Minor.} The threshold is
+ineffective: \E3 (with $A=16$) and \E5 rest on Siegel's theorem. \emph{Fix:} say so. For the explicit
+parameters of Remark~2, $4Y+4\le y^{\delta'}$ fails for every $\log y<8349.9$ and holds for every
+$\log y\ge8561.1$ ($y\ge10^{3718}$); the condition $D>w^{2}$ alone needs $y>2^{1000}$.
+\item[4.] \emph{\cite{L2}, ``Choosing donors of powers of two''. Cosmetic.} The citation is right. Not said:
+(C) needs the donor count for some fixed $\alpha>0$ only, so \cite[Thm.~1.1]{TZ} suffices; the ``$\le6$''
+variant needs $\alpha>3/28$, hence \cite[Cor.~3.1]{TZ}. The text excludes the exceptional zero for large moduli
+only. \emph{Fix:} Lemma~\ref{Ltz}(a) excludes every real zero in $(0,1)$ for every modulus $2^{j}$.
+\item[5.] \emph{\cite{L2}, sharp exception bound. Cosmetic.} The dyadic bound holds for $1\le R\le X/2$, not
+``for $R\ge1$''. The multiplicity of $m=2pk$ is $\omega(m)$, so the loss is a power of $L$. The order of the
+argument is implicit: first the prime-power and low-conductor parts for each $p$, then the sum of the
+high-conductor part over the bad $p$. The condition $Y>H$ is used but not stated.
+\item[6.] \emph{\cite{L1}, ``Choosing the primes to remove''. Simplification, no error.} The restriction
+$j_p\le\max(1,t_p-e_p+1)$ and the primes $\equiv3\pmod4$ are not needed: all $2^{j}h_p$ with $1\le j\le t_p$
+are tested, and the exact criterion is \eqref{crit}.
+\item[7.] \emph{\cite[\S4]{L}; opening of \cite{L1}. Minor (statement).} The hypotheses are stronger than what
+is used (Remark~3). Conversely, one prime $s\in(w,y)$ with $e_s=1$ that divides some $d_i$ gives
+$\ph(m)=\ph(N)\,s/(s-1)$. \cite{L1} says that this case is not covered; \cite{L2} does not.
+\item[8.] \emph{\cite{L1}, ``A finite example''. Cosmetic.} A correct certificate, but not an instance of the
+recipe: it deletes $\{2,3,5,7,17\}$, keeps $11$ and $13$, and six of its eight $q$ lie outside $(X/2,X]$.
+\end{tightlist}
+
+\hd{Remaining gaps.} None in the argument. The proofs of \E3--\E7 were not verified, only their statements.
+\cite{I1,I2} could not be opened; \E4 was checked against \cite{KT} and \cite{XZ}. \E5 and \E6 are as quoted
+in \cite{D} (\E6 was read in \cite{LP}). \cite{TZ} was read in full; its inputs (log-free density estimate,
+zero-free regions) were not re-derived.
+
+\hd{Where auditor and referee differed.} (a)~\E4: the auditor took the uniformity in $g$ from \cite{KT},
+which does not state it; the referee supplied \cite{XZ}. Hence the factor $T$ in Lemma~\ref{Lsieve}(a).
+(b)~Item~3: the auditor wrote ``first holds for $\log y>8561$''; we recomputed the threshold, and the
+referee's two values are right. (c)~The auditor called $5$ the limit of the method; the referee withdrew
+this, and so do we (Section~7, item~5).
+
+\section{Numerical checks (evidence, not proof)}
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{2.7cm}|p{3.4cm}|p{9.5cm}|}
+\hline
+Check & Range & Result\\
+\hline
+\raggedright Finite example of \cite{L1} & \raggedright $y=1000$, all $e_p=2$ &
+$\prod b_i=2\,741\,760$ is the deleted totient; eight primes $q_i=1+b_id_i$; $\ph(m)=\ph(N)$ exactly;
+$N/\ph(N)=12.3509756739$, $m/\ph(m)=2.6763106424$.\\
+\hline
+\raggedright Construction run end to end & \raggedright $y=10^{4},10^{5},10^{6}$; $e_p=2$, $3$, random in $\{2,3,4\}$ &
+$\ph(m)=\ph(N)$ in all $30$ completed runs and $240$ stress runs; $m/\ph(m)\in[2.50,5.49]$ against
+$N/\ph(N)=16.42$, $20.51$, $24.61$. Two runs stopped (too few primes $\equiv1\bmod4$ in $S_0$). Referee's
+variant, all deleted primes below $w$: $23$ of $24$ exact, one short of donors.\\
+\hline
+\raggedright Exact $R(\ph(N_y))$ & \raggedright $e_p=2$: primes $y\le139$; $e_p=3$: primes $y\le97$ &
+$R-1\le4.2\cdot10^{-5}$ for $y\ge11$ ($2.8\cdot10^{-2}$ at $y=7$, $9.0\cdot10^{-7}$ at $y=11$, $e_p=2$).
+The least preimage is $a+1$ or a product of two primes near $\sqrt a$.\\
+\hline
+\raggedright Counts $|\cC(b)|$, $w=y^{0.191}$ & \raggedright even $b\le2y^{0.19}$; $y=10^{5},10^{6},10^{7}$ &
+Minimum $797$ ($b=14$), $5348$ ($b=26$), $41310$ ($b=26$): $1.06$, $1.02$, $1.07$ times $y/L^{2}$.
+No bad $b$.\\
+\hline
+\raggedright Lemma~\ref{Ltwo}, donor step, Lemma~\ref{Ltz}(b) & \raggedright $116\,654$ and $5\,109$ small instances;
+$Y=2^{16},\dots,2^{27}$ & Enumeration agrees with \eqref{crit} and with the donor step of (B). Prime counts
+are $0.94$ to $0.99$ times $Y/(\ph(2^{K+2})\log Y)$.\\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent Rows 1, 3 (the two quoted values) and 4 ($y=10^{5},10^{6}$) were recomputed for this note. None of
+this reaches the range of the proof: at these heights $\log D/\log w<2$ for most $b$, so
+Lemma~\ref{Lsieve}(a) says nothing, and the donor window $(Y,2Y]$ is not below $w$. The runs test the
+identities and the conclusions of the lemmas only.
+
+\section{Scope}
+
+\begin{tightlist}
+\item[1.] \emph{What is bounded.} Only $R$ at the totients $\ph(N_y)$, with every prime $p\le y$ present and
+exponents between $2$ and the cap. Nothing follows for a general totient $a$ or for $\sup_aR(a)$, so the
+theorem does not touch Erd\H{o}s Problem~51 in either direction. It shows only that these seeds, whose own
+ratio $N_y/\ph(N_y)$ is unbounded, cannot give $R\to\infty$.
+\item[2.] \emph{Not covered.} Exponents $\ge c\log y$ at small primes (for example $\ph(210^{j})$); exponent
+$1$ at a positive proportion of the primes of $(w,y)$ (for example the primorials themselves).
+\item[3.] \emph{Strength and effectivity.} One witness is exhibited; $\ell$ is not computed. The bound is a
+limsup: $y_0$ and $\xi$ are not computable from this proof (\E3, \E5), and the explicit conditions are
+astronomical (Section~5, item~3). The exact values of Section~6 suggest that the true limit is $1$.
+\item[4.] \emph{Elliott--Halberstam.} With level of distribution $\vartheta$ in place of $\frac12$, the two
+constraints become $2\theta<\vartheta(1+\delta)-\delta$ and $\theta>\delta$, so the constant is
+$3/\vartheta-1$. The Elliott--Halberstam conjecture ($\vartheta=1$) would give $\limsup\le2$ in case (A). The
+growing cap was not checked: Lemma~\ref{Lsharp} uses a power saving from the large sieve at level $\frac12$.
+\item[5.] \emph{Is $5$ the limit of the method?} Not shown. The level $\frac47$ of \cite[Thm.~10]{BFI} (fixed
+residue class, well-factorable weights) would formally give $\frac{17}4$ in case (A). This was not verified.
+\end{tightlist}
+
+\section*{References}
+{\footnotesize\noindent
+\rbib{BFI}{1}E. Bombieri, J. Friedlander, H. Iwaniec, Primes in arithmetic progressions to large moduli,
+Acta Math. 156 (1986).
+\rbib{D}{2}H. Davenport, \emph{Multiplicative Number Theory}, 3rd ed., Springer, 2000.
+\rbib{FI}{3}J. Friedlander, H. Iwaniec, \emph{Opera de Cribro}, Amer. Math. Soc., 2010.
+\rbib{I1}{4}H. Iwaniec, Rosser's sieve, Acta Arith. 36 (1980), 171--202.
+\rbib{I2}{5}H. Iwaniec, A new form of the error term in the linear sieve, Acta Arith. 37 (1980).
+\rbib{K}{6}D. Koukoulopoulos, \emph{The Distribution of Prime Numbers}, Amer. Math. Soc., 2019.
+\rbib{KT}{7}A. Kumchev, D. Tolev, An invitation to additive prime number theory, arXiv:math/0412220.
+\rbib{LP}{8}H. W. Lenstra, C. Pomerance, Primality testing with Gaussian periods (proof of Lemma 11.2).
+\rbib{L}{9}R. Leshner, \emph{The least integer with a prescribed totient}, research note, 28 November 2026,
+Section 4, \url{https://github.com/rleshner/erdos-51}.
+\rbib{L1}{10}R. Leshner, \texttt{evidence/PrimorialReplacement.md}, same repository.
+\rbib{L2}{11}R. Leshner, \texttt{evidence/LogarithmicPrimorialPowers.md}, same repository.
+\rbib{MV}{12}H. L. Montgomery, R. C. Vaughan, \emph{Multiplicative Number Theory I}, Cambridge Univ. Press, 2007.
+\rbib{TZ}{13}J. Thorner, A. Zaman, Refinements to the prime number theorem for arithmetic progressions,
+Math. Z. 306 (2024), Paper No. 54; arXiv:2108.10878.
+\rbib{XZ}{14}P. Xi, J. Zheng, On the Brun--Titchmarsh theorem. I, arXiv:2404.01003.\par}
+
+\end{document}
