@@ -50,9 +50,29 @@ inserts the prime `q = φ g * s g + 1`. The factor `s g` is taken out of the kep
   composite, so `n` has no pure merge.
 * `ratio_lt_of_totient_eq`: a prime `d ≥ 3` has a smaller ratio than every other number with
   totient `d - 1`.
+* `infinite_smooth_shifted_primes_of_preimages`, `infinite_smooth_shifted_primes_of_bound`: if
+  for every `K` some preimage of `φ (M ^ K)`, with `M = ∏ P`, has ratio below `ratio M`, then
+  there are infinitely many primes `q` with each prime factor of `q - 1` at most an element of
+  `P`. A uniform bound `R a ≤ C < ratio M` gives such preimages.
+* `MoveFamily.bridge_odd`, `MoveFamily.infinite_smooth_shifted_primes`: the bridge and this
+  barrier hold for every family of moves that keep the totient and make odd numbers smaller.
+  `MoveFamily.merges_hyp_iff` recovers `MergeFreeHyp`.
+* `card_le_of_blocks`, `le_card_primeFactors_of_blocks`, `not_forall_blocks`: each prime
+  factor of `Q` blocks at most one of the sizes `2, 4, 8, …` and `3, 5, 7, 11, …`. So a class
+  that blocks every size `2 ≤ j ≤ k` needs `⌊log₂ k⌋ + π(k) - 1` prime factors of `Q`, and no
+  class blocks every size.
+* `exists_blocks`: some class modulo a squarefree `Q` with exactly that many prime factors
+  blocks every size `2 ≤ j ≤ k`.
+* `not_summable_one_div_prime_residueClass`: the primes of an invertible residue class have a
+  divergent reciprocal sum.
+* `not_mergeFreeHypSquarefreeUpTo`: for every `k` and `C`, the squarefree hypothesis for merges
+  whose blocks have at most `k` prime factors is false.
+* `mergeFree_prod_recordSet10`, `lt_of_mergeFreeHypSquarefree'`: for a set `D₁₀` of ten primes
+  found by search, `∏ D₁₀` is merge-free, so `MergeFreeHypSquarefree C` needs
+  `C > 2.0449808`.
 
 The file imports only Mathlib and uses no axiom beyond `propext`, `Classical.choice` and
-`Quot.sound`. The kernel checks the `1140` compositeness certificates by `decide +kernel`, which
+`Quot.sound`. The kernel checks the `2153` compositeness certificates by `decide +kernel`, which
 adds no axiom.
 -/
 
@@ -1182,5 +1202,942 @@ theorem ratio_lt_of_totient_eq {d m : ℕ} (hd : d.Prime) (hd3 : 3 ≤ d) (hm : 
   rw [hm, Nat.totient_prime hd]
   have hpos : (0 : ℝ) < ((d - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < d - 1)
   exact div_lt_div_of_pos_right (by exact_mod_cast hdm) hpos
+
+
+/-! ## The barrier does not depend on the moves -/
+
+/-- If every prime factor of `M` divides `m`, then `ratio M ≤ ratio m`. -/
+theorem ratio_le_ratio_of_primeFactors_subset {M m : ℕ} (hM : M ≠ 0) (hm : m ≠ 0)
+    (h : M.primeFactors ⊆ m.primeFactors) : ratio M ≤ ratio m := by
+  have hφM : 0 < φ M := Nat.totient_pos.2 (Nat.pos_of_ne_zero hM)
+  have hφm : 0 < φ m := Nat.totient_pos.2 (Nat.pos_of_ne_zero hm)
+  set A := M.primeFactors
+  set E := m.primeFactors \ A
+  have hsplit : ∀ f : ℕ → ℕ, ∏ p ∈ m.primeFactors, f p = (∏ p ∈ E, f p) * ∏ p ∈ A, f p :=
+    fun f => (Finset.prod_sdiff h).symm
+  have h1 : φ M * ∏ p ∈ A, p = M * ∏ p ∈ A, (p - 1) := Nat.totient_mul_prod_primeFactors M
+  have h2 : φ m * ((∏ p ∈ E, p) * ∏ p ∈ A, p) =
+      m * ((∏ p ∈ E, (p - 1)) * ∏ p ∈ A, (p - 1)) := by
+    rw [← hsplit (fun p => p), ← hsplit (fun p => p - 1)]
+    exact Nat.totient_mul_prod_primeFactors m
+  have hle : ∏ p ∈ E, (p - 1) ≤ ∏ p ∈ E, p := Finset.prod_le_prod fun p _ => Nat.sub_le p 1
+  have hpos : 0 < (∏ p ∈ E, p) * ∏ p ∈ A, p :=
+    Nat.mul_pos (Finset.prod_pos fun p hp => Nat.pos_of_mem_primeFactors (Finset.mem_sdiff.1 hp).1)
+      (Finset.prod_pos fun p hp => Nat.pos_of_mem_primeFactors hp)
+  have key : M * φ m ≤ m * φ M := by
+    refine Nat.le_of_mul_le_mul_right ?_ hpos
+    calc M * φ m * ((∏ p ∈ E, p) * ∏ p ∈ A, p)
+        = M * (m * ((∏ p ∈ E, (p - 1)) * ∏ p ∈ A, (p - 1))) := by rw [← h2]; ring
+      _ ≤ M * (m * ((∏ p ∈ E, p) * ∏ p ∈ A, (p - 1))) :=
+        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hle))
+      _ = m * (M * ∏ p ∈ A, (p - 1)) * ∏ p ∈ E, p := by ring
+      _ = m * φ M * ((∏ p ∈ E, p) * ∏ p ∈ A, p) := by rw [← h1]; ring
+  unfold ratio
+  rw [div_le_div_iff₀ (by exact_mod_cast hφM) (by exact_mod_cast hφm)]
+  exact_mod_cast key
+
+/-- **The barrier for preimages.** Let `P` be a finite set of primes and `M = ∏ P`. If, for
+every `K`, some preimage of `φ (M ^ K)` has ratio less than `ratio M`, then there are infinitely
+many primes `q` such that every prime factor of `q - 1` is at most an element of `P`.
+
+Otherwise let `N` bound these primes and `B = ∏ (q - 1)` over the primes `q ≤ N`. A preimage `m`
+of `φ (M ^ (B + 2))` with smaller ratio misses a prime `p ∈ P`. Every prime factor `q` of `m` has
+`q - 1 ∣ φ m`, so `q ≤ N`. As `p ∤ m`, the factor `p ^ (B + 1)` of `φ m` divides
+`∏ (q - 1)` over the prime factors `q` of `m`, which divides `B`. But `p ^ (B + 1) > B`. -/
+theorem infinite_smooth_shifted_primes_of_preimages {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
+    (h : ∀ K : ℕ, ∃ m, φ m = φ ((∏ p ∈ P, p) ^ K) ∧ ratio m < ratio (∏ p ∈ P, p)) :
+    {q : ℕ | q.Prime ∧ ∀ r : ℕ, r.Prime → r ∣ q - 1 → ∃ p ∈ P, r ≤ p}.Infinite := by
+  set M := ∏ p ∈ P, p with hMdef
+  have hMpos : 0 < M := prod_pos fun p hp => (hP p hp).pos
+  -- a prime dividing a power of `M` lies in `P`
+  have hmem : ∀ r K : ℕ, r.Prime → r ∣ M ^ K → r ∈ P := by
+    intro r K hr hrM
+    obtain ⟨p, hp, hrp⟩ := (Prime.dvd_finsetProd_iff hr.prime _).1 (hr.dvd_of_dvd_pow hrM)
+    rw [(Nat.prime_dvd_prime_iff_eq hr (hP p hp)).1 hrp]
+    exact hp
+  intro hfin
+  obtain ⟨N, hN⟩ := hfin.bddAbove
+  set T := (Finset.range (N + 1)).filter Nat.Prime with hT
+  set B := ∏ q ∈ T, (q - 1) with hB
+  have hBpos : 0 < B :=
+    prod_pos fun q hq => by have := (Finset.mem_filter.1 hq).2.two_le; omega
+  obtain ⟨m, hφ, hlt⟩ := h (B + 2)
+  have hm0 : m ≠ 0 := by
+    rintro rfl
+    rw [Nat.totient_zero] at hφ
+    exact (Nat.totient_pos.2 (pow_pos hMpos _)).ne' hφ.symm
+  -- some `p ∈ P` does not divide `m`
+  obtain ⟨p, hpP, hpm⟩ : ∃ p ∈ P, ¬ p ∣ m := by
+    by_contra hall
+    push Not at hall
+    have hsub : M.primeFactors ⊆ m.primeFactors := by
+      intro r hr
+      have hrP := hmem r 1 (Nat.prime_of_mem_primeFactors hr)
+        (by rw [pow_one]; exact Nat.dvd_of_mem_primeFactors hr)
+      exact Nat.mem_primeFactors.2 ⟨hP r hrP, hall r hrP, hm0⟩
+    exact absurd (ratio_le_ratio_of_primeFactors_subset hMpos.ne' hm0 hsub) (not_le.2 hlt)
+  have hp := hP p hpP
+  -- `p ^ (B + 1) ∣ φ m`
+  have h1 : p ^ (B + 1) ∣ φ m := by
+    rw [hφ]
+    have hpK : p ^ (B + 2) ∣ M ^ (B + 2) := pow_dvd_pow_of_dvd (Finset.dvd_prod_of_mem _ hpP) _
+    have := Nat.totient_dvd_of_dvd hpK
+    rw [Nat.totient_prime_pow hp (by omega), show B + 2 - 1 = B + 1 by omega] at this
+    exact (Dvd.intro _ rfl).trans this
+  -- so `p ^ (B + 1)` divides `∏ (q - 1)` over the prime factors `q` of `m`
+  have h2 : p ^ (B + 1) ∣ ∏ q ∈ m.primeFactors, (q - 1) := by
+    have h3 : p ^ (B + 1) ∣ m * ∏ q ∈ m.primeFactors, (q - 1) := by
+      rw [← Nat.totient_mul_prod_primeFactors]
+      exact h1.mul_right _
+    exact (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hpm)).dvd_of_dvd_mul_left h3
+  -- every prime factor of `m` is a prime `q ≤ N`
+  have hsubT : m.primeFactors ⊆ T := by
+    intro q hq
+    have hq' := Nat.prime_of_mem_primeFactors hq
+    have hqφ : q - 1 ∣ φ m := by
+      have := Nat.totient_dvd_of_dvd (Nat.dvd_of_mem_primeFactors hq)
+      rwa [Nat.totient_prime hq'] at this
+    have hqS : q ∈ {q : ℕ | q.Prime ∧ ∀ r : ℕ, r.Prime → r ∣ q - 1 → ∃ p ∈ P, r ≤ p} := by
+      refine ⟨hq', fun r hr hrq => ?_⟩
+      have hrφ : r ∣ φ (M ^ (B + 2)) := hφ ▸ hrq.trans hqφ
+      obtain ⟨p', hp', hrp'⟩ := exists_le_of_prime_dvd_totient hr (pow_pos hMpos _).ne' hrφ
+      exact ⟨p', hmem p' _ (Nat.prime_of_mem_primeFactors hp') (Nat.dvd_of_mem_primeFactors hp'),
+        hrp'⟩
+    exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le (hN hqS)), hq'⟩
+  have h5 : p ^ (B + 1) ≤ B :=
+    Nat.le_of_dvd hBpos (h2.trans (Finset.prod_dvd_prod_of_subset _ _ _ hsubT))
+  have h6 : B < p ^ (B + 1) :=
+    calc B < 2 ^ B := Nat.lt_two_pow_self
+      _ ≤ 2 ^ (B + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+      _ ≤ p ^ (B + 1) := Nat.pow_le_pow_left hp.two_le _
+  omega
+
+/-- The least preimage of a totient `a` has ratio `R a`. -/
+theorem ratio_sInf {a : ℕ} (ha : ∃ n, φ n = a) : ratio (sInf {n : ℕ | φ n = a}) = R a := by
+  have hmem : φ (sInf {n : ℕ | φ n = a}) = a := Nat.sInf_mem (s := {n : ℕ | φ n = a}) ha
+  unfold ratio R
+  rw [hmem]
+
+/-- **Bounds on `R` along `φ (M ^ K)` need smooth shifted primes.** -/
+theorem infinite_smooth_shifted_primes_of_R_le {C : ℝ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
+    (hC : C < ratio (∏ p ∈ P, p)) (hR : ∀ K : ℕ, R (φ ((∏ p ∈ P, p) ^ K)) ≤ C) :
+    {q : ℕ | q.Prime ∧ ∀ r : ℕ, r.Prime → r ∣ q - 1 → ∃ p ∈ P, r ≤ p}.Infinite :=
+  infinite_smooth_shifted_primes_of_preimages hP fun K =>
+    ⟨sInf {n : ℕ | φ n = φ ((∏ p ∈ P, p) ^ K)},
+      Nat.sInf_mem (s := {n : ℕ | φ n = φ ((∏ p ∈ P, p) ^ K)}) ⟨_, rfl⟩,
+      (ratio_sInf ⟨_, rfl⟩).trans_lt ((hR K).trans_lt hC)⟩
+
+/-- **A uniform bound on `R` needs smooth shifted primes.** If `R a ≤ C` for every totient `a`,
+then every finite set `P` of primes with `ratio (∏ P) > C` gives infinitely many primes `q` such
+that every prime factor of `q - 1` is at most an element of `P`. -/
+theorem infinite_smooth_shifted_primes_of_bound {C : ℝ}
+    (hK : ∀ a : ℕ, (∃ n, φ n = a) → R a ≤ C) {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
+    (hC : C < ratio (∏ p ∈ P, p)) :
+    {q : ℕ | q.Prime ∧ ∀ r : ℕ, r.Prime → r ∣ q - 1 → ∃ p ∈ P, r ≤ p}.Infinite :=
+  infinite_smooth_shifted_primes_of_R_le hP hC fun _ => hK _ ⟨_, rfl⟩
+
+/-- A family of moves on odd numbers. A move keeps the totient, keeps the number odd and makes
+it smaller. Merges are one such family (`MoveFamily.merges`); all such moves form the largest
+one (`MoveFamily.all`). -/
+structure MoveFamily where
+  /-- `move n m`: the number `n` may be replaced by `m`. -/
+  move : ℕ → ℕ → Prop
+  totient_eq : ∀ {n m : ℕ}, move n m → φ m = φ n
+  lt : ∀ {n m : ℕ}, move n m → m < n
+  odd : ∀ {n m : ℕ}, Odd n → move n m → Odd m
+
+namespace MoveFamily
+
+variable (F : MoveFamily)
+
+/-- A number is irreducible if no move applies to it. -/
+def Irreducible (n : ℕ) : Prop := ∀ m, ¬ F.move n m
+
+/-- The hypothesis of `F` with constant `C`: every odd irreducible number has ratio at most
+`C`. -/
+def Hyp (C : ℝ) : Prop := ∀ n : ℕ, Odd n → F.Irreducible n → ratio n ≤ C
+
+/-- Repeated moves turn every odd `n` into an odd irreducible `m ≤ n` with the same totient. -/
+theorem exists_irreducible (n : ℕ) (hn : Odd n) :
+    ∃ m, Odd m ∧ m ≤ n ∧ φ m = φ n ∧ F.Irreducible m := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    by_cases h : F.Irreducible n
+    · exact ⟨n, hn, le_rfl, rfl, h⟩
+    · simp only [Irreducible, not_forall, not_not] at h
+      obtain ⟨m₁, hm₁⟩ := h
+      obtain ⟨m, hmo, hle, hφ, hirr⟩ := ih m₁ (F.lt hm₁) (F.odd hn hm₁)
+      exact ⟨m, hmo, hle.trans (F.lt hm₁).le, hφ.trans (F.totient_eq hm₁), hirr⟩
+
+/-- **The bridge for any family of moves.** -/
+theorem bridge_odd {C : ℝ} (H : F.Hyp C) {n : ℕ} (hn : Odd n) : R (φ n) ≤ C := by
+  obtain ⟨m, hmo, -, hφ, hirr⟩ := F.exists_irreducible n hn
+  rw [← hφ]
+  exact (R_totient_le_ratio m).trans (H m hmo hirr)
+
+/-- **The barrier holds for every family of moves.** Whatever moves are allowed, the
+hypothesis `F.Hyp C` gives infinitely many smooth shifted primes, as in
+`infinite_smooth_shifted_primes`. Enlarging the family weakens the hypothesis but cannot
+remove this consequence. -/
+theorem infinite_smooth_shifted_primes {C : ℝ} (H : F.Hyp C) {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ Odd p) (hC : C < ratio (∏ p ∈ P, p)) :
+    {q : ℕ | q.Prime ∧ ∀ r : ℕ, r.Prime → r ∣ q - 1 → ∃ p ∈ P, r ≤ p}.Infinite := by
+  have hModd : Odd (∏ p ∈ P, p) := by
+    rw [← Nat.coprime_two_left]
+    exact Nat.Coprime.prod_right fun p hp => Nat.coprime_two_left.2 (hP p hp).2
+  exact infinite_smooth_shifted_primes_of_R_le (fun p hp => (hP p hp).1) hC
+    fun _ => F.bridge_odd H hModd.pow
+
+/-- Merges as a family of moves. -/
+def merges : MoveFamily where
+  move n m := ∃ u v : ℕ, ∃ B : Finset ℕ, ∃ s : ℕ → ℕ, IsMerge u v B s ∧ B.Nonempty ∧
+    n = u * ∏ g ∈ B, g ∧ m = v * ∏ g ∈ B, (φ g * s g + 1)
+  totient_eq := by
+    rintro n m ⟨u, v, B, s, hM, -, rfl, rfl⟩
+    exact totient_merge hM
+  lt := by
+    rintro n m ⟨u, v, B, s, hM, hB, rfl, rfl⟩
+    exact hM.lt hB
+  odd := by
+    rintro n m hn ⟨u, v, B, s, hM, -, rfl, rfl⟩
+    exact hM.odd_merged hn
+
+theorem merges_irreducible_iff (n : ℕ) : merges.Irreducible n ↔ MergeFree n := by
+  constructor
+  · intro h u v B s hM hn
+    by_contra hB
+    exact h _ ⟨u, v, B, s, hM, Finset.nonempty_iff_ne_empty.2 hB, hn, rfl⟩
+  · rintro h m ⟨u, v, B, s, hM, hB, hn, rfl⟩
+    exact Finset.nonempty_iff_ne_empty.1 hB (h u v B s hM hn)
+
+theorem merges_hyp_iff (C : ℝ) : merges.Hyp C ↔ MergeFreeHyp C := by
+  simp only [Hyp, MergeFreeHyp, merges_irreducible_iff]
+
+/-- All moves: an odd `n` may be replaced by any smaller odd `m` with the same totient. The
+irreducible odd numbers are the least odd preimages. -/
+def all : MoveFamily where
+  move n m := Odd m ∧ φ m = φ n ∧ m < n
+  totient_eq h := h.2.1
+  lt h := h.2.2
+  odd _ h := h.1
+
+/-- The irreducible numbers of `all` are the least odd preimages: no odd `m` with the same
+totient is smaller. -/
+theorem all_irreducible_iff (n : ℕ) :
+    all.Irreducible n ↔ ∀ m, Odd m → φ m = φ n → n ≤ m := by
+  simp only [Irreducible, all, not_and, not_lt]
+
+end MoveFamily
+
+/-! ## Bounded groups (Theorem 4(a))
+
+A class `c mod Q` *blocks* the size `j` if a prime factor `ℓ` of `Q` divides `1 + (c - 1) ^ j`.
+Then `ℓ` divides `1 + ∏ d ∈ G, (d - 1)` for every set `G` of `j` primes `d ≡ c (mod Q)`
+(`not_prime_of_blocks`). The key sizes are the powers `2 ^ i` with `i ≥ 1` and the odd primes;
+every size `j ≥ 2` is an odd multiple of a key size at most `j`. -/
+
+/-- `c mod Q` blocks the size `j`: a prime factor of `Q` divides `1 + (c - 1) ^ j`. -/
+def Blocks (Q c j : ℕ) : Prop := ∃ ℓ, ℓ.Prime ∧ ℓ ∣ Q ∧ ℓ ∣ 1 + (c - 1) ^ j
+
+/-- The key sizes: the powers `2 ^ i` with `i ≥ 1` and the odd primes. -/
+def IsKeySize (j : ℕ) : Prop := (∃ i, 1 ≤ i ∧ j = 2 ^ i) ∨ (j.Prime ∧ j ≠ 2)
+
+theorem neg_one_ne_one_of_ne_two {ℓ : ℕ} [Fact ℓ.Prime] (hℓ : ℓ ≠ 2) : (-1 : ZMod ℓ) ≠ 1 := by
+  intro h
+  have h2 : ((2 : ℕ) : ZMod ℓ) = 0 := by push_cast; linear_combination -h
+  rw [ZMod.natCast_eq_zero_iff] at h2
+  exact hℓ ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 h2)
+
+/-- If `x ^ j = -1` modulo an odd prime, `x ≠ -1` and `j` is a key size, then `x` has order
+`2 * j`. -/
+theorem orderOf_eq_two_mul {ℓ : ℕ} [Fact ℓ.Prime] (hℓ : ℓ ≠ 2) {x : ZMod ℓ} (hx : x ≠ -1)
+    {j : ℕ} (hj : IsKeySize j) (h : x ^ j = -1) : orderOf x = 2 * j := by
+  have hne := neg_one_ne_one_of_ne_two hℓ
+  have hdvd : orderOf x ∣ 2 * j := orderOf_dvd_of_pow_eq_one (by rw [pow_mul', h, neg_one_sq])
+  have hnd : ¬ orderOf x ∣ j := by
+    intro hd
+    apply hne
+    rw [← h]
+    exact orderOf_dvd_iff_pow_eq_one.1 hd
+  rcases hj with ⟨i, hi, rfl⟩ | ⟨hp, hp2⟩
+  · rw [show 2 * 2 ^ i = 2 ^ (i + 1) by ring] at hdvd ⊢
+    obtain ⟨t, ht, hto⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
+    rcases Nat.lt_or_ge t (i + 1) with hlt | hge
+    · exact absurd (by rw [hto]; exact Nat.pow_dvd_pow 2 (by omega)) hnd
+    · rw [hto, show t = i + 1 by omega]
+  · obtain ⟨a, b, ha, hb, hab⟩ := Nat.dvd_mul.1 hdvd
+    rcases (Nat.dvd_prime Nat.prime_two).1 ha with rfl | rfl <;>
+      rcases (Nat.dvd_prime hp).1 hb with rfl | rfl
+    · rw [← hab] at hnd; simp at hnd
+    · rw [← hab] at hnd; simp at hnd
+    · exfalso
+      have hx2 : x ^ 2 = 1 := by
+        have := pow_orderOf_eq_one x
+        rwa [← hab] at this
+      rcases sq_eq_one_iff.1 hx2 with h1 | h1
+      · rw [h1, one_pow] at h
+        exact hne h.symm
+      · exact hx h1
+    · rw [← hab]
+
+/-- **Each prime blocks at most one key size.** -/
+theorem eq_of_dvd_one_add_pow {ℓ c j₁ j₂ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hc : ¬ ℓ ∣ c)
+    (hj₁ : IsKeySize j₁) (hj₂ : IsKeySize j₂) (h₁ : ℓ ∣ 1 + (c - 1) ^ j₁)
+    (h₂ : ℓ ∣ 1 + (c - 1) ^ j₂) : j₁ = j₂ := by
+  have := Fact.mk hℓ
+  have hc1 : 1 ≤ c := Nat.one_le_iff_ne_zero.2 (by rintro rfl; exact hc (dvd_zero ℓ))
+  have hpow : ∀ j, ℓ ∣ 1 + (c - 1) ^ j → ((c : ZMod ℓ) - 1) ^ j = -1 := by
+    intro j hj
+    have := (ZMod.natCast_eq_zero_iff _ ℓ).2 hj
+    rw [Nat.cast_add, Nat.cast_one, Nat.cast_pow, Nat.cast_sub hc1, Nat.cast_one] at this
+    linear_combination this
+  have hx : (c : ZMod ℓ) - 1 ≠ -1 := by
+    intro hx
+    apply hc
+    rw [← ZMod.natCast_eq_zero_iff]
+    linear_combination hx
+  have e₁ := orderOf_eq_two_mul hℓ2 hx hj₁ (hpow j₁ h₁)
+  have e₂ := orderOf_eq_two_mul hℓ2 hx hj₂ (hpow j₂ h₂)
+  omega
+
+/-- **Theorem 4(a)(i).** Let `Q` be odd and `c` coprime to `Q`. If `c mod Q` blocks every size
+in a set `S` of key sizes, then `S` has at most `ω(Q)` elements. -/
+theorem card_le_of_blocks {Q c : ℕ} (hQ : Odd Q) (hc : Nat.Coprime c Q) {S : Finset ℕ}
+    (hS : ∀ j ∈ S, IsKeySize j) (hb : ∀ j ∈ S, Blocks Q c j) :
+    S.card ≤ Q.primeFactors.card := by
+  simp only [Blocks] at hb
+  choose! f hfp hfQ hfd using hb
+  refine Finset.card_le_card_of_injOn f (fun j hj => ?_) (fun j₁ hj₁ j₂ hj₂ he => ?_)
+  · exact Nat.mem_primeFactors.2 ⟨hfp j hj, hfQ j hj, hQ.pos.ne'⟩
+  · have hℓ := hfp j₁ hj₁
+    have hℓ2 : f j₁ ≠ 2 := fun h2 =>
+      (Nat.not_even_iff_odd.2 hQ) (even_iff_two_dvd.2 (by rw [← h2]; exact hfQ j₁ hj₁))
+    have hcℓ : ¬ f j₁ ∣ c := fun hd =>
+      hℓ.one_lt.ne' (Nat.eq_one_of_dvd_coprimes hc hd (hfQ j₁ hj₁))
+    exact eq_of_dvd_one_add_pow hℓ hℓ2 hcℓ (hS j₁ hj₁) (hS j₂ hj₂) (hfd j₁ hj₁)
+      (by rw [he]; exact hfd j₂ hj₂)
+
+/-- The key sizes up to `k`: the powers `2 ^ i ≤ k` with `i ≥ 1`, and the odd primes `p ≤ k`. -/
+def keySizes (k : ℕ) : Finset ℕ :=
+  (Finset.Icc 1 (Nat.log 2 k)).image (2 ^ ·) ∪ (Finset.Icc 3 k).filter Nat.Prime
+
+theorem mem_keySizes {k j : ℕ} (hj : j ∈ keySizes k) : IsKeySize j ∧ 2 ≤ j ∧ j ≤ k := by
+  rcases Finset.mem_union.1 hj with h | h
+  · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 h
+    obtain ⟨hi1, hi2⟩ := Finset.mem_Icc.1 hi
+    have hk : k ≠ 0 := by
+      rintro rfl
+      rw [Nat.log_zero_right] at hi2
+      omega
+    refine ⟨Or.inl ⟨i, hi1, rfl⟩, ?_, ?_⟩
+    · calc 2 = 2 ^ 1 := by norm_num
+        _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) hi1
+    · exact (Nat.pow_le_pow_right (by norm_num) hi2).trans (Nat.pow_log_le_self 2 hk)
+  · obtain ⟨h1, hp⟩ := Finset.mem_filter.1 h
+    obtain ⟨h3, hk⟩ := Finset.mem_Icc.1 h1
+    exact ⟨Or.inr ⟨hp, by omega⟩, by omega, hk⟩
+
+/-- There are `N(k) = ⌊log₂ k⌋ + π(k) - 1` key sizes up to `k`. -/
+theorem card_keySizes {k : ℕ} (hk : 2 ≤ k) :
+    (keySizes k).card = Nat.log 2 k + Nat.primeCounting k - 1 := by
+  have hdisj : Disjoint ((Finset.Icc 1 (Nat.log 2 k)).image (2 ^ ·))
+      ((Finset.Icc 3 k).filter Nat.Prime) := by
+    rw [Finset.disjoint_left]
+    intro j hj1 hj2
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hj1
+    obtain ⟨h1, hp⟩ := Finset.mem_filter.1 hj2
+    have hi1 := (Finset.mem_Icc.1 hi).1
+    have h2 : 2 ∣ 2 ^ i := dvd_pow_self 2 (by omega)
+    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h2
+    have h3 := (Finset.mem_Icc.1 h1).1
+    omega
+  have himg : ((Finset.Icc 1 (Nat.log 2 k)).image (2 ^ ·)).card = Nat.log 2 k := by
+    rw [Finset.card_image_of_injective _ (Nat.pow_right_injective le_rfl), Nat.card_Icc]
+    omega
+  have hprime : ((Finset.Icc 3 k).filter Nat.Prime).card + 1 = Nat.primeCounting k := by
+    rw [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
+    have : (Finset.range (k + 1)).filter Nat.Prime =
+        insert 2 ((Finset.Icc 3 k).filter Nat.Prime) := by
+      ext p
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
+      constructor
+      · rintro ⟨hp1, hp⟩
+        by_cases h2 : p = 2
+        · exact Or.inl h2
+        · exact Or.inr ⟨⟨by have := hp.two_le; omega, by omega⟩, hp⟩
+      · rintro (rfl | ⟨⟨h3, hpk⟩, hp⟩)
+        · exact ⟨by omega, Nat.prime_two⟩
+        · exact ⟨by omega, hp⟩
+    rw [this, Finset.card_insert_of_notMem (by simp)]
+  rw [keySizes, Finset.card_union_of_disjoint hdisj, himg]
+  have : 1 ≤ Nat.log 2 k := Nat.log_pos (by norm_num) hk
+  omega
+
+/-- **Theorem 4(a)(i), counting form.** If `c mod Q` blocks every size `2 ≤ j ≤ k`, then `Q` has
+at least `N(k) = ⌊log₂ k⌋ + π(k) - 1` prime factors. -/
+theorem le_card_primeFactors_of_blocks {Q c k : ℕ} (hQ : Odd Q) (hc : Nat.Coprime c Q)
+    (hk : 2 ≤ k) (hb : ∀ j, 2 ≤ j → j ≤ k → Blocks Q c j) :
+    Nat.log 2 k + Nat.primeCounting k - 1 ≤ Q.primeFactors.card := by
+  rw [← card_keySizes hk]
+  exact card_le_of_blocks hQ hc (fun j hj => (mem_keySizes hj).1)
+    (fun j hj => hb j (mem_keySizes hj).2.1 (mem_keySizes hj).2.2)
+
+/-- **Theorem 4(a)(i): no class blocks every size.** -/
+theorem not_forall_blocks {Q c : ℕ} (hQ : Odd Q) (hc : Nat.Coprime c Q) :
+    ¬ ∀ j, 2 ≤ j → Blocks Q c j := by
+  intro h
+  have hS : ∀ j ∈ (Finset.Icc 1 (Q.primeFactors.card + 1)).image (2 ^ ·),
+      IsKeySize j ∧ 2 ≤ j := by
+    intro j hj
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hj
+    have hi1 := (Finset.mem_Icc.1 hi).1
+    refine ⟨Or.inl ⟨i, hi1, rfl⟩, ?_⟩
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) hi1
+  have := card_le_of_blocks hQ hc (fun j hj => (hS j hj).1) (fun j hj => h j (hS j hj).2)
+  rw [Finset.card_image_of_injective _ (Nat.pow_right_injective le_rfl), Nat.card_Icc] at this
+  omega
+
+/-- Every size `2 ≤ j ≤ k` is an odd multiple of a key size up to `k`. -/
+theorem exists_keySize_dvd {k j : ℕ} (hj2 : 2 ≤ j) (hjk : j ≤ k) :
+    ∃ s ∈ keySizes k, ∃ m, Odd m ∧ j = s * m := by
+  obtain ⟨a, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd (show j ≠ 0 by omega)
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · rw [pow_zero, one_mul] at hj2 hjk ⊢
+    have hp := Nat.minFac_prime (show m ≠ 1 by omega)
+    obtain ⟨t, ht⟩ := Nat.minFac_dvd m
+    refine ⟨m.minFac, ?_, t, ?_, ht⟩
+    · have h2 : m.minFac ≠ 2 := fun h => (Nat.not_even_iff_odd.2 hm)
+        (even_iff_two_dvd.2 (by rw [← h]; exact Nat.minFac_dvd m))
+      have hle : m.minFac ≤ m := Nat.minFac_le (by omega)
+      have h3 : 3 ≤ m.minFac := by have := hp.two_le; omega
+      exact Finset.mem_union_right _
+        (Finset.mem_filter.2 ⟨Finset.mem_Icc.2 ⟨h3, hle.trans hjk⟩, hp⟩)
+    · rw [ht] at hm
+      exact (Nat.odd_mul.1 hm).2
+  · refine ⟨2 ^ a, ?_, m, hm, rfl⟩
+    apply Finset.mem_union_left
+    refine Finset.mem_image.2 ⟨a, Finset.mem_Icc.2 ⟨ha, ?_⟩, rfl⟩
+    exact Nat.le_log_of_pow_le (by norm_num) (le_trans (Nat.le_mul_of_pos_right _ hm.pos) hjk)
+
+/-- For a prime `ℓ` and `d ∣ ℓ - 1`, some element of `ZMod ℓ` has order `d`. -/
+theorem exists_orderOf_eq {ℓ : ℕ} [Fact ℓ.Prime] {d : ℕ} (hd : d ∣ ℓ - 1) :
+    ∃ x : ZMod ℓ, orderOf x = d := by
+  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := (ZMod ℓ)ˣ)
+  rw [Nat.card_eq_fintype_card, ZMod.card_units] at hg
+  obtain ⟨e, he⟩ := hd
+  have hℓ1 : ℓ - 1 ≠ 0 := by have := (Fact.out : ℓ.Prime).two_le; omega
+  have he0 : e ≠ 0 := by rintro rfl; rw [mul_zero] at he; exact hℓ1 he
+  refine ⟨((g ^ e : (ZMod ℓ)ˣ) : ZMod ℓ), ?_⟩
+  rw [orderOf_units, orderOf_pow_of_dvd he0 (by rw [hg, he]; exact dvd_mul_left e d), hg, he,
+    Nat.mul_div_cancel d (Nat.pos_of_ne_zero he0)]
+
+/-- An element of order `2 * s` of `ZMod ℓ` satisfies `x ^ s = -1`. -/
+theorem pow_eq_neg_one_of_orderOf {ℓ : ℕ} [Fact ℓ.Prime] {x : ZMod ℓ} {s : ℕ} (hs : 0 < s)
+    (hx : orderOf x = 2 * s) : x ^ s = -1 := by
+  have h1 : (x ^ s) ^ 2 = 1 := by rw [← pow_mul, mul_comm, ← hx, pow_orderOf_eq_one]
+  rcases sq_eq_one_iff.1 h1 with h | h
+  · have := orderOf_dvd_of_pow_eq_one h
+    rw [hx] at this
+    have := Nat.le_of_dvd hs this
+    omega
+  · exact h
+
+theorem two_mem_keySizes {k : ℕ} (hk : 2 ≤ k) : 2 ∈ keySizes k :=
+  Finset.mem_union_left _ (Finset.mem_image.2 ⟨1, Finset.mem_Icc.2 ⟨le_rfl,
+    Nat.le_log_of_pow_le (by norm_num) (by rw [pow_one]; exact hk)⟩, by norm_num⟩)
+
+/-- **Theorem 4(a)(ii).** For every `k ≥ 2` there are an odd squarefree `Q` with exactly
+`N(k) = ⌊log₂ k⌋ + π(k) - 1` prime factors and a class `c mod Q` that blocks every size
+`2 ≤ j ≤ k`. The primes of `Q` are taken `≡ 1 (mod 2 * k!)`, which needs no Dirichlet theorem. -/
+theorem exists_blocks {k : ℕ} (hk : 2 ≤ k) :
+    ∃ Q c : ℕ, Odd Q ∧ Squarefree Q ∧ Nat.Coprime c Q ∧
+      Q.primeFactors.card = Nat.log 2 k + Nat.primeCounting k - 1 ∧
+      ∀ j, 2 ≤ j → j ≤ k → Blocks Q c j := by
+  have hM : 2 * k ! ≠ 0 := by positivity
+  have hA := Nat.infinite_setOfPred_prime_modEq_one hM
+  set e := hA.natEmbedding
+  set ℓ : ℕ → ℕ := fun s => ((e s : {p | p.Prime ∧ p ≡ 1 [MOD 2 * k !]}) : ℕ) with hℓdef
+  have hℓp : ∀ s, (ℓ s).Prime := fun s => (e s).2.1
+  have hℓinj : Function.Injective ℓ := fun a b h => e.injective (Subtype.ext h)
+  have hℓdvd : ∀ s, 2 * k ! ∣ ℓ s - 1 := fun s =>
+    (Nat.modEq_iff_dvd' (hℓp s).one_lt.le).1 (e s).2.2.symm
+  have hℓ2 : ∀ s, ℓ s ≠ 2 := by
+    intro s h
+    have h1 := hℓdvd s
+    rw [h] at h1
+    have h2 : 2 * k ! ≤ 1 := Nat.le_of_dvd (by norm_num) h1
+    have h3 : 1 ≤ k ! := Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero k)
+    omega
+  have hx : ∀ s ∈ keySizes k, ∃ r : ℕ,
+      (r : ZMod (ℓ s)) ^ s = -1 ∧ (r : ZMod (ℓ s)) ≠ -1 := by
+    intro s hs
+    have := Fact.mk (hℓp s)
+    obtain ⟨-, hs2, hsk⟩ := mem_keySizes hs
+    have hd : 2 * s ∣ ℓ s - 1 :=
+      (Nat.mul_dvd_mul_left 2 (Nat.dvd_factorial (by omega) hsk)).trans (hℓdvd s)
+    obtain ⟨x, hxo⟩ := exists_orderOf_eq hd
+    refine ⟨x.val, ?_, ?_⟩
+    · rw [ZMod.natCast_zmod_val]
+      exact pow_eq_neg_one_of_orderOf (by omega) hxo
+    · rw [ZMod.natCast_zmod_val]
+      intro h
+      have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [h, neg_one_sq])
+      rw [hxo] at h2
+      have := Nat.le_of_dvd (by norm_num) h2
+      omega
+  choose! r hr1 hr2 using hx
+  obtain ⟨c, hc⟩ := Nat.chineseRemainderOfFinset (fun s => 1 + r s) ℓ (keySizes k)
+    (fun s _ => (hℓp s).ne_zero)
+    (fun a _ b _ hab => (Nat.coprime_primes (hℓp a) (hℓp b)).2 fun h => hab (hℓinj h))
+  have hcz : ∀ s ∈ keySizes k, (c : ZMod (ℓ s)) = 1 + (r s : ZMod (ℓ s)) := by
+    intro s hs
+    rw [(ZMod.natCast_eq_natCast_iff c (1 + r s) (ℓ s)).2 (hc s hs)]
+    push_cast
+    ring
+  have hcd : ∀ s ∈ keySizes k, ¬ ℓ s ∣ c := by
+    intro s hs hd
+    apply hr2 s hs
+    have := (ZMod.natCast_eq_zero_iff c (ℓ s)).2 hd
+    rw [hcz s hs] at this
+    linear_combination this
+  have hc1 : 1 ≤ c :=
+    Nat.one_le_iff_ne_zero.2 fun h => hcd 2 (two_mem_keySizes hk) (by rw [h]; exact dvd_zero _)
+  set T := (keySizes k).image ℓ with hT
+  have hTp : ∀ p ∈ T, p.Prime := by
+    intro p hp
+    obtain ⟨s, -, rfl⟩ := Finset.mem_image.1 hp
+    exact hℓp s
+  refine ⟨∏ p ∈ T, p, c, ?_, squarefree_prod_primes hTp, ?_, ?_, ?_⟩
+  · rw [← Nat.coprime_two_left]
+    refine Nat.Coprime.prod_right fun p hp => ?_
+    obtain ⟨s, -, rfl⟩ := Finset.mem_image.1 hp
+    exact (Nat.coprime_primes Nat.prime_two (hℓp s)).2 (hℓ2 s).symm
+  · refine Nat.Coprime.prod_right fun p hp => ?_
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.1 hp
+    exact ((Nat.Prime.coprime_iff_not_dvd (hℓp s)).2 (hcd s hs)).symm
+  · rw [Nat.primeFactors_prod hTp, Finset.card_image_of_injective _ hℓinj, card_keySizes hk]
+  · intro j hj2 hjk
+    obtain ⟨s, hs, m, hm, rfl⟩ := exists_keySize_dvd hj2 hjk
+    refine ⟨ℓ s, hℓp s, Finset.dvd_prod_of_mem _ (Finset.mem_image_of_mem ℓ hs), ?_⟩
+    have := Fact.mk (hℓp s)
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_one, Nat.cast_pow, Nat.cast_sub hc1,
+      Nat.cast_one, hcz s hs, add_sub_cancel_left, pow_mul, hr1 s hs, hm.neg_one_pow]
+    ring
+
+/-- The class `88 mod 595` blocks the sizes `2`, `3`, `4` and `6`, through the primes `5`, `7`,
+`17` and `5`. With `N 4 = 3 = ω(595)` it is an example for `exists_blocks` with `k = 4`. -/
+theorem blocks_88_595 :
+    Blocks 595 88 2 ∧ Blocks 595 88 3 ∧ Blocks 595 88 4 ∧ Blocks 595 88 6 :=
+  ⟨⟨5, by norm_num, by norm_num, by norm_num⟩, ⟨7, by norm_num, by norm_num, by norm_num⟩,
+    ⟨17, by norm_num, by norm_num, by norm_num⟩, ⟨5, by norm_num, by norm_num, by norm_num⟩⟩
+
+/-- **Blocked groups give composite candidates.** If `c mod Q` blocks the size `j ≥ 1` and `G`
+is a set of `j` numbers `d ≡ c (mod Q)` with `d > Q`, then `1 + ∏ d ∈ G, (d - 1)` is not
+prime. -/
+theorem not_prime_of_blocks {Q c j : ℕ} (hb : Blocks Q c j) (hQ : Q ≠ 0) (hj : 1 ≤ j)
+    {G : Finset ℕ} (hG : G.card = j) (hGc : ∀ d ∈ G, d ≡ c [MOD Q]) (hGQ : ∀ d ∈ G, Q < d) :
+    ¬ (∏ d ∈ G, (d - 1) + 1).Prime := by
+  obtain ⟨ℓ, hℓ, hℓQ, hℓd⟩ := hb
+  have := Fact.mk hℓ
+  have hc1 : 1 ≤ c := by
+    refine Nat.one_le_iff_ne_zero.2 fun h => ?_
+    rw [h, Nat.zero_sub, zero_pow (by omega), add_zero] at hℓd
+    exact hℓ.one_lt.ne' (Nat.dvd_one.1 hℓd)
+  have hdvd : ℓ ∣ ∏ d ∈ G, (d - 1) + 1 := by
+    rw [← ZMod.natCast_eq_zero_iff] at hℓd ⊢
+    have hd : ∀ d ∈ G, ((d - 1 : ℕ) : ZMod ℓ) = (c : ZMod ℓ) - 1 := by
+      intro d hd
+      have h1 : 1 ≤ d := by have := hGQ d hd; omega
+      rw [Nat.cast_sub h1, Nat.cast_one,
+        (ZMod.natCast_eq_natCast_iff d c ℓ).2 ((hGc d hd).of_dvd hℓQ)]
+    rw [Nat.cast_add, Nat.cast_one, Nat.cast_prod, Finset.prod_congr rfl hd,
+      Finset.prod_const, hG]
+    rw [Nat.cast_add, Nat.cast_one, Nat.cast_pow, Nat.cast_sub hc1, Nat.cast_one] at hℓd
+    linear_combination hℓd
+  intro hp
+  have heq := (Nat.prime_dvd_prime_iff_eq hℓ hp).1 hdvd
+  obtain ⟨d₀, hd₀⟩ := Finset.card_pos.1 (by omega : 0 < G.card)
+  have h1 : d₀ - 1 ≤ ∏ d ∈ G, (d - 1) :=
+    Finset.single_le_prod (f := fun d => d - 1) (fun d hd => by have := hGQ d hd; omega) hd₀
+  have h2 : ℓ ≤ Q := Nat.le_of_dvd (Nat.pos_of_ne_zero hQ) hℓQ
+  have h3 := hGQ d₀ hd₀
+  omega
+
+/-- `n` has no merge whose blocks have at most `k` prime factors each. -/
+def MergeFreeUpTo (k n : ℕ) : Prop :=
+  ∀ u v : ℕ, ∀ B : Finset ℕ, ∀ s : ℕ → ℕ, IsMerge u v B s → n = u * ∏ g ∈ B, g →
+    (∀ g ∈ B, g.primeFactors.card ≤ k) → B = ∅
+
+theorem MergeFree.mergeFreeUpTo {n : ℕ} (h : MergeFree n) (k : ℕ) : MergeFreeUpTo k n :=
+  fun u v B s hM hn _ => h u v B s hM hn
+
+/-- A block of a merge of a product of distinct primes is a product of at least two of them, and
+its new prime is `1 + ∏ (d - 1)` over them. -/
+theorem IsMerge.block_of_prod_primes {D : Finset ℕ} (hD : ∀ d ∈ D, d.Prime) {u v : ℕ}
+    {B : Finset ℕ} {s : ℕ → ℕ} (hM : IsMerge u v B s) (hn : ∏ d ∈ D, d = u * ∏ g ∈ B, g)
+    {g : ℕ} (hg : g ∈ B) :
+    g.primeFactors ⊆ D ∧ 2 ≤ g.primeFactors.card ∧
+      (∏ d ∈ g.primeFactors, (d - 1) + 1).Prime := by
+  have hsq := squarefree_prod_primes hD
+  have hgn : g ∣ ∏ d ∈ D, d := by
+    rw [hn]
+    exact Dvd.dvd.mul_left (Finset.dvd_prod_of_mem _ hg) u
+  have hun : u ∣ ∏ d ∈ D, d := by
+    rw [hn]
+    exact Dvd.intro _ rfl
+  have hgsq : Squarefree g := hsq.squarefree_of_dvd hgn
+  have hs : s g = 1 := (hM.pure_of_squarefree (hsq.squarefree_of_dvd hun)).2 g hg
+  have hg1 := hM.one_lt g hg
+  have hgnp : ¬ g.Prime := fun hp => by have := hM.prime_block g hg hp; omega
+  have hprod : ∏ p ∈ g.primeFactors, p = g := Nat.prod_primeFactors_of_squarefree hgsq
+  have hφ : φ g = ∏ p ∈ g.primeFactors, (p - 1) := by
+    have := Nat.totient_mul_prod_primeFactors g
+    rw [hprod, mul_comm] at this
+    exact Nat.eq_of_mul_eq_mul_left (by omega) this
+  have hsub : g.primeFactors ⊆ D := by
+    have := Nat.primeFactors_mono hgn (Finset.prod_ne_zero_iff.2 fun d hd => (hD d hd).ne_zero)
+    rwa [Nat.primeFactors_prod hD] at this
+  have hcard : 2 ≤ g.primeFactors.card := by
+    by_contra hc
+    have hc' := not_le.1 hc
+    interval_cases hk : g.primeFactors.card
+    · rw [Finset.card_eq_zero.1 hk, Finset.prod_empty] at hprod
+      omega
+    · obtain ⟨p, hp⟩ := Finset.card_eq_one.1 hk
+      rw [hp, Finset.prod_singleton] at hprod
+      have : p ∈ g.primeFactors := by rw [hp]; exact Finset.mem_singleton_self p
+      exact hgnp (hprod ▸ Nat.prime_of_mem_primeFactors this)
+  have hq := hM.prime_q g hg
+  rw [hs, mul_one, hφ] at hq
+  exact ⟨hsub, hcard, hq⟩
+
+/-- **Bounded merges stop on a blocked class.** If `c mod Q` blocks every size `2 ≤ j ≤ k`,
+then the product of any finite set of primes `d ≡ c (mod Q)` with `d > Q` has no merge whose
+blocks have at most `k` prime factors. -/
+theorem mergeFreeUpTo_prod {Q c k : ℕ} (hQ : Q ≠ 0) (hb : ∀ j, 2 ≤ j → j ≤ k → Blocks Q c j)
+    {D : Finset ℕ} (hD : ∀ d ∈ D, d.Prime) (hDc : ∀ d ∈ D, d ≡ c [MOD Q])
+    (hDQ : ∀ d ∈ D, Q < d) : MergeFreeUpTo k (∏ d ∈ D, d) := by
+  intro u v B s hM hn hk
+  by_contra hB
+  obtain ⟨g, hg⟩ := Finset.nonempty_iff_ne_empty.2 hB
+  obtain ⟨hsub, hcard, hq⟩ := hM.block_of_prod_primes hD hn hg
+  exact not_prime_of_blocks (hb _ hcard (hk g hg)) hQ (by omega) rfl
+    (fun d hd => hDc d (hsub hd)) (fun d hd => hDQ d (hsub hd)) hq
+
+/-! ### Primes in a progression -/
+
+open ArithmeticFunction in
+/-- **The primes of a progression have a divergent reciprocal sum.** Let `a` be a unit modulo
+`q`. Mathlib proves that `Λ n / n` over the primes `n ≡ a (mod q)` is not summable
+(`ArithmeticFunction.vonMangoldt.not_summable_residueClass_prime_div`). The same lower bound for
+the `L`-series near `1` (`ArithmeticFunction.vonMangoldt.LSeries_residueClass_lower_bound`) gives
+this sharper form, because `log p / p ^ x ≤ 1 / ((x - 1) p)`. -/
+theorem not_summable_one_div_prime_residueClass {q : ℕ} [NeZero q] {a : ZMod q}
+    (ha : IsUnit a) :
+    ¬ Summable fun n : ℕ => if n.Prime ∧ (n : ZMod q) = a then (1 : ℝ) / n else 0 := by
+  intro H
+  set f : ℕ → ℝ := fun n => if n.Prime ∧ (n : ZMod q) = a then (1 : ℝ) / n else 0 with hf
+  have hf0 : ∀ n, 0 ≤ f n := fun n => by
+    simp only [hf]
+    split_ifs
+    · positivity
+    · exact le_rfl
+  have hnp0 : ∀ n : ℕ, 0 ≤ (if n.Prime then 0 else vonMangoldt.residueClass a n) / (n : ℝ) := by
+    intro n
+    split_ifs
+    · simp
+    · exact div_nonneg (vonMangoldt.residueClass_nonneg a n) (Nat.cast_nonneg n)
+  obtain ⟨C', hC'⟩ := vonMangoldt.LSeries_residueClass_lower_bound ha
+  have hsnp := vonMangoldt.summable_residueClass_non_primes_div a
+  set C₁ := ∑' n : ℕ, (if n.Prime then 0 else vonMangoldt.residueClass a n) / (n : ℝ) with hC₁
+  set ι := (q.totient : ℝ)⁻¹ with hι
+  have hq : 0 < ι :=
+    inv_pos.2 (by exact_mod_cast Nat.totient_pos.2 (Nat.pos_of_ne_zero (NeZero.ne q)))
+  obtain ⟨N, hN⟩ : ∃ N, ∑' i, f (i + N) < ι / 2 :=
+    ((tendsto_sum_nat_add f).eventually (gt_mem_nhds (half_pos hq))).exists
+  set T := ∑' i, f (i + N) with hT
+  set F := ∑ n ∈ Finset.range N, Real.log n with hF
+  have hT0 : 0 ≤ T := tsum_nonneg fun i => hf0 _
+  have hF0 : 0 ≤ F := Finset.sum_nonneg fun n _ => Real.log_natCast_nonneg n
+  have hC₁0 : 0 ≤ C₁ := tsum_nonneg hnp0
+  -- a finite part of the tail of `f` is at most `T`
+  have htail : ∀ u : Finset ℕ, ∑ n ∈ u.filter (N ≤ ·), f n ≤ T := by
+    intro u
+    have hdisj : Disjoint (u.filter (N ≤ ·)) (Finset.range N) := by
+      rw [Finset.disjoint_left]
+      intro n hn hn'
+      have h1 := (Finset.mem_filter.1 hn).2
+      have h2 := Finset.mem_range.1 hn'
+      omega
+    have h1 := H.sum_le_tsum (u.filter (N ≤ ·) ∪ Finset.range N) (fun i _ => hf0 i)
+    rw [Finset.sum_union hdisj, ← H.sum_add_tsum_nat_add N] at h1
+    linarith
+  -- an upper bound for the `L`-series of the class
+  have hup : ∀ x : ℝ, 1 < x →
+      ∑' n, vonMangoldt.residueClass a n / (n : ℝ) ^ x ≤ C₁ + F + T / (x - 1) := by
+    intro x hx
+    have hx1 : 0 < x - 1 := sub_pos.2 hx
+    have hpt : ∀ n : ℕ, vonMangoldt.residueClass a n / (n : ℝ) ^ x ≤
+        (if n.Prime then 0 else vonMangoldt.residueClass a n) / (n : ℝ) +
+          (if n < N then Real.log n else 0) + (if N ≤ n then f n / (x - 1) else 0) := by
+      intro n
+      have hB : 0 ≤ (if n < N then Real.log n else 0) := by
+        split_ifs
+        · exact Real.log_natCast_nonneg n
+        · exact le_rfl
+      have hC : 0 ≤ (if N ≤ n then f n / (x - 1) else 0) := by
+        split_ifs
+        · exact div_nonneg (hf0 n) hx1.le
+        · exact le_rfl
+      by_cases hp : n.Prime
+      · rw [ite_eq_left hp, zero_div, zero_add]
+        have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hp.one_lt.le
+        have hn0 : (0 : ℝ) < n := by linarith
+        by_cases hna : (n : ZMod q) = a
+        · have hr : vonMangoldt.residueClass a n = Real.log n := by
+            rw [vonMangoldt.residueClass,
+              Set.indicator_of_mem (show n ∈ {n : ℕ | (n : ZMod q) = a} from hna),
+              vonMangoldt_apply_prime hp]
+          rw [hr]
+          by_cases hnN : n < N
+          · rw [ite_eq_left hnN, ite_eq_right (by omega), add_zero]
+            exact div_le_self (Real.log_natCast_nonneg n) (Real.one_le_rpow hn1 (by linarith))
+          · rw [ite_eq_right hnN, ite_eq_left (by omega), zero_add]
+            have hfn : f n = 1 / n := by simp only [hf]; rw [ite_eq_left ⟨hp, hna⟩]
+            rw [hfn]
+            have hP : 0 < (n : ℝ) ^ (x - 1) := Real.rpow_pos_of_pos hn0 _
+            have hnx : (n : ℝ) ^ x = (n : ℝ) ^ (x - 1) * n := by
+              conv_lhs => rw [show x = (x - 1) + 1 by ring]
+              exact Real.rpow_add_one hn0.ne' (x - 1)
+            have hlog : Real.log n ≤ (n : ℝ) ^ (x - 1) / (x - 1) :=
+              Real.log_le_rpow_div hn0.le hx1
+            calc Real.log n / (n : ℝ) ^ x = Real.log n / ((n : ℝ) ^ (x - 1) * n) := by rw [hnx]
+              _ ≤ ((n : ℝ) ^ (x - 1) / (x - 1)) / ((n : ℝ) ^ (x - 1) * n) :=
+                  div_le_div_of_nonneg_right hlog (by positivity)
+              _ = 1 / n / (x - 1) := by field_simp
+        · have hr : vonMangoldt.residueClass a n = 0 := by
+            rw [vonMangoldt.residueClass,
+              Set.indicator_of_notMem (show n ∉ {n : ℕ | (n : ZMod q) = a} from hna)]
+          rw [hr, zero_div]
+          exact add_nonneg hB hC
+      · rw [ite_eq_right hp]
+        have hle : vonMangoldt.residueClass a n / (n : ℝ) ^ x ≤
+            vonMangoldt.residueClass a n / n := by
+          rcases Nat.eq_zero_or_pos n with rfl | hnpos
+          · simp
+          · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hnpos
+            apply div_le_div_of_nonneg_left (vonMangoldt.residueClass_nonneg a n) (by linarith)
+            calc (n : ℝ) = (n : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
+              _ ≤ (n : ℝ) ^ x := Real.rpow_le_rpow_of_exponent_le hn1 hx.le
+        linarith
+    refine Real.tsum_le_of_sum_le (fun n => div_nonneg (vonMangoldt.residueClass_nonneg a n)
+      (Real.rpow_nonneg (Nat.cast_nonneg n) x)) fun u => ?_
+    calc ∑ n ∈ u, vonMangoldt.residueClass a n / (n : ℝ) ^ x
+        ≤ ∑ n ∈ u, ((if n.Prime then 0 else vonMangoldt.residueClass a n) / (n : ℝ) +
+          (if n < N then Real.log n else 0) + (if N ≤ n then f n / (x - 1) else 0)) :=
+          Finset.sum_le_sum fun n _ => hpt n
+      _ = ∑ n ∈ u, (if n.Prime then 0 else vonMangoldt.residueClass a n) / (n : ℝ) +
+          ∑ n ∈ u.filter (· < N), Real.log n + (∑ n ∈ u.filter (N ≤ ·), f n) / (x - 1) := by
+          rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_filter,
+            Finset.sum_filter, Finset.sum_div]
+          congr 1
+          refine Finset.sum_congr rfl fun n _ => ?_
+          split_ifs <;> simp
+      _ ≤ C₁ + F + T / (x - 1) := by
+          gcongr
+          · exact hsnp.sum_le_tsum u fun n _ => hnp0 n
+          · exact Finset.sum_le_sum_of_subset_of_nonneg
+              (fun n hn => Finset.mem_range.2 (Finset.mem_filter.1 hn).2)
+              fun n _ _ => Real.log_natCast_nonneg n
+          · exact htail u
+  -- compare the two bounds at `x = 1 + δ`
+  set K := |C'| + C₁ + F + 1 with hK
+  have hKpos : 0 < K := by positivity
+  set δ := min 1 (ι / (4 * K)) with hδ
+  have hδpos : 0 < δ := lt_min one_pos (by positivity)
+  have hδ1 : δ ≤ 1 := min_le_left _ _
+  have hδK : δ * K ≤ ι / 4 := by
+    have h := min_le_right 1 (ι / (4 * K))
+    calc δ * K ≤ ι / (4 * K) * K := by gcongr
+      _ = ι / 4 := by field_simp
+  have hx : 1 + δ ∈ Set.Ioc (1 : ℝ) 2 := ⟨by linarith, by linarith⟩
+  have hlow := hC' hx
+  have hupx := hup (1 + δ) (by linarith)
+  rw [add_sub_cancel_left] at hlow hupx
+  have e : ∀ y : ℝ, δ * (y / δ) = y := fun y => by
+    rw [← mul_div_assoc, mul_div_cancel_left₀ y hδpos.ne']
+  have key := mul_le_mul_of_nonneg_left (hlow.trans hupx) hδpos.le
+  rw [mul_sub, e, mul_add, e] at key
+  have hC'K : δ * (C' + (C₁ + F)) ≤ δ * K := by
+    apply mul_le_mul_of_nonneg_left _ hδpos.le
+    have := le_abs_self C'
+    linarith
+  nlinarith
+
+/-- `1 + ∑ x ≤ ∏ (1 + x)` for nonnegative `x`. -/
+theorem one_add_sum_le_prod {s : Finset ℕ} {x : ℕ → ℝ} (hx : ∀ i ∈ s, 0 ≤ x i) :
+    1 + ∑ i ∈ s, x i ≤ ∏ i ∈ s, (1 + x i) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s has ih =>
+    rw [Finset.sum_insert has, Finset.prod_insert has]
+    have ih' := ih fun i hi => hx i (Finset.mem_insert_of_mem hi)
+    have hxa := hx a (Finset.mem_insert_self a s)
+    have hs0 : 0 ≤ ∑ i ∈ s, x i :=
+      Finset.sum_nonneg fun i hi => hx i (Finset.mem_insert_of_mem hi)
+    nlinarith [mul_nonneg (by linarith : 0 ≤ 1 + x a)
+      (by linarith : 0 ≤ ∏ i ∈ s, (1 + x i) - (1 + ∑ i ∈ s, x i)), mul_nonneg hxa hs0]
+
+theorem one_add_inv_le_ratio {d : ℕ} (hd : d.Prime) : 1 + 1 / (d : ℝ) ≤ ratio d := by
+  rw [ratio, Nat.totient_prime hd, Nat.cast_sub hd.one_lt.le, Nat.cast_one]
+  have h2 : (2 : ℝ) ≤ d := by exact_mod_cast hd.two_le
+  rw [le_div_iff₀ (by linarith)]
+  have h : (1 + 1 / (d : ℝ)) * (d - 1) = d - 1 / d := by field_simp; ring
+  rw [h]
+  have : 0 < 1 / (d : ℝ) := one_div_pos.2 (by linarith)
+  linarith
+
+/-- **Theorem 4(a), last claim.** For every `k` and `C`, some odd squarefree `n` with
+`ratio n > C` has no merge whose blocks have at most `k` prime factors: take the primes above
+`Q` in a class `c mod Q` that blocks every size up to `k`, enough of them for their reciprocal
+sum to exceed `C`. -/
+theorem exists_mergeFreeUpTo (k : ℕ) (C : ℝ) :
+    ∃ n, Odd n ∧ Squarefree n ∧ MergeFreeUpTo k n ∧ C < ratio n := by
+  obtain ⟨Q, c, hQ, -, hc, -, hb⟩ := exists_blocks (le_max_right k 2)
+  have hQ0 : Q ≠ 0 := hQ.pos.ne'
+  have hQ3 : 3 ≤ Q := by
+    obtain ⟨ℓ, hℓ, hℓQ, -⟩ := hb 2 le_rfl (le_max_right k 2)
+    have h1 := Nat.le_of_dvd hQ.pos hℓQ
+    have h2 := hℓ.two_le
+    have h3 : Q ≠ 2 := by
+      rintro rfl
+      exact (Nat.not_even_iff_odd.2 hQ) even_two
+    omega
+  have : NeZero Q := ⟨hQ0⟩
+  have ha : IsUnit (c : ZMod Q) := (ZMod.isUnit_iff_coprime c Q).2 hc
+  have hns := not_summable_one_div_prime_residueClass ha
+  set g : ℕ → ℝ := fun n =>
+    if n.Prime ∧ (n : ZMod Q) = c ∧ Q < n then (1 : ℝ) / n else 0 with hg
+  have hg0 : ∀ n, 0 ≤ g n := fun n => by
+    simp only [hg]
+    split_ifs
+    · positivity
+    · exact le_rfl
+  have hgns : ¬ Summable g := by
+    intro hgs
+    apply hns
+    refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_)
+      (hgs.add (summable_of_ne_finset_zero (s := Finset.range (Q + 1))
+        (f := fun n => if n ≤ Q then (1 : ℝ) else 0) fun n hn => ?_))
+    · split_ifs
+      · positivity
+      · exact le_rfl
+    · by_cases hnQ : n ≤ Q
+      · have h1 : (if n.Prime ∧ (n : ZMod Q) = c then (1 : ℝ) / n else 0) ≤ 1 := by
+          split_ifs with h
+          · have : (1 : ℝ) ≤ n := by exact_mod_cast h.1.one_lt.le
+            exact div_le_one_of_le₀ this (by linarith)
+          · exact zero_le_one
+        rw [ite_eq_left hnQ]
+        linarith [hg0 n]
+      · rw [ite_eq_right hnQ, add_zero]
+        simp only [hg]
+        by_cases h : n.Prime ∧ (n : ZMod Q) = c
+        · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2, by omega⟩]
+        · rw [ite_eq_right h, ite_eq_right fun h' => h ⟨h'.1, h'.2.1⟩]
+    · have : ¬ n ≤ Q := fun h => hn (Finset.mem_range.2 (by omega))
+      simp [this]
+  obtain ⟨M, hM⟩ := (((not_summable_iff_tendsto_nat_atTop_of_nonneg hg0).1 hgns).eventually_ge_atTop
+    C).exists
+  set D := (Finset.range M).filter fun n : ℕ => n.Prime ∧ (n : ZMod Q) = c ∧ Q < n with hDdef
+  have hD : ∀ d ∈ D, d.Prime := fun d hd => (Finset.mem_filter.1 hd).2.1
+  have hDc : ∀ d ∈ D, d ≡ c [MOD Q] := fun d hd =>
+    (ZMod.natCast_eq_natCast_iff d c Q).1 (Finset.mem_filter.1 hd).2.2.1
+  have hDQ : ∀ d ∈ D, Q < d := fun d hd => (Finset.mem_filter.1 hd).2.2.2
+  have hsum : ∑ i ∈ Finset.range M, g i = ∑ d ∈ D, 1 / (d : ℝ) := by
+    rw [hDdef, Finset.sum_filter]
+  refine ⟨∏ d ∈ D, d, ?_, squarefree_prod_primes hD,
+    mergeFreeUpTo_prod hQ0 (fun j hj2 hjk => hb j hj2 (hjk.trans (le_max_left k 2))) hD hDc hDQ,
+    ?_⟩
+  · rw [← Nat.coprime_two_left]
+    refine Nat.Coprime.prod_right fun d hd => ?_
+    have := hDQ d hd
+    exact (Nat.coprime_primes Nat.prime_two (hD d hd)).2 (by omega)
+  · have hpw : (D : Set ℕ).Pairwise fun i j => Nat.Coprime i j :=
+      fun i hi j hj hij => (Nat.coprime_primes (hD i hi) (hD j hj)).2 hij
+    rw [ratio_prod D (fun d => d) hpw]
+    calc C ≤ ∑ d ∈ D, 1 / (d : ℝ) := hsum ▸ hM
+      _ < 1 + ∑ d ∈ D, 1 / (d : ℝ) := by linarith
+      _ ≤ ∏ d ∈ D, (1 + 1 / (d : ℝ)) := one_add_sum_le_prod fun d _ => by positivity
+      _ ≤ ∏ d ∈ D, ratio d :=
+          Finset.prod_le_prod₀ (fun d _ => by positivity) fun d hd => one_add_inv_le_ratio (hD d hd)
+
+/-- The hypothesis `H_sf(C)` for merges whose blocks have at most `k` prime factors. -/
+def MergeFreeHypSquarefreeUpTo (k : ℕ) (C : ℝ) : Prop :=
+  ∀ n : ℕ, Odd n → Squarefree n → MergeFreeUpTo k n → ratio n ≤ C
+
+/-- **Bounded blocks cannot carry the bridge.** For every `k` and `C`, the hypothesis
+`H_sf(C)` for merges whose blocks have at most `k` primes is false. -/
+theorem not_mergeFreeHypSquarefreeUpTo (k : ℕ) (C : ℝ) : ¬ MergeFreeHypSquarefreeUpTo k C := by
+  intro H
+  obtain ⟨n, hn, hsq, hmf, hC⟩ := exists_mergeFreeUpTo k C
+  exact absurd (H n hn hsq hmf) (not_le.2 hC)
+
+/-! ## A larger constant
+
+An exhaustive search over the sets `{3, 5} ∪ E`, with every prime of `E` congruent to `2`
+modulo `15` and at most `10 ^ 6`, finds exactly one strongly merge-free set with ratio above
+`ratio (∏ D*)`: `{3, 5, 17, 47, 347, 1187, 1367, 5387, 378977}`. Exactly one prime in
+`[10 ^ 7, 10 ^ 8]` extends it. -/
+
+/-- The set `D₁₀`. Its product is merge-free (`mergeFree_prod_recordSet10`), with ratio
+`2.0449808154…`, above `ratio (∏ D*) = 2.0449755486…`. It is not the least preimage of its
+totient, so it does not raise the lower bound for `sup R`. -/
+def recordSet10 : Finset ℕ := {3, 5, 17, 47, 347, 1187, 1367, 5387, 378977, 57998597}
+
+set_option maxRecDepth 4000 in
+theorem recordSet10_prime : ∀ d ∈ recordSet10, d.Prime := by
+  simp only [recordSet10, Finset.mem_insert, Finset.mem_singleton]
+  rintro d (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> norm_num
+
+/-- Prime factors for the certificates of `recordSet10_cert`. -/
+def recordFactors10 : List ℕ :=
+  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 73, 79, 83, 89, 97, 101,
+   103, 107, 109, 127, 149, 167, 179, 181, 211, 227, 233, 239, 241, 257, 263, 313, 331, 373, 389,
+   409, 419, 439, 457, 461, 503, 619, 659, 673, 691, 1049, 1063, 1229, 1307, 1319, 1607, 1783,
+   2029, 2179, 2621, 2753, 4373, 4513, 4909, 4957, 5351, 5639, 6173, 6971, 7027, 7193, 7283, 7369,
+   7879, 8263, 10037, 10337, 13267, 13697, 14369, 15359, 18287, 24593, 25673, 26693, 29501, 32251,
+   47251, 51859, 52963, 160141, 241511, 289721, 347951, 447701]
+
+/-- Each number `1 + ∏ d ∈ G, (d - 1)` with `G ⊆ D₁₀` and `|G| ≥ 2` has a certificate. The
+kernel checks all `1013` of them: `1000` have a factor in `recordFactors10`, and `13` have the
+Fermat witness `2`. -/
+theorem recordSet10_cert : ∀ G ∈ recordSet10.powerset, 2 ≤ G.card →
+    compositeCert recordFactors10 (∏ d ∈ G, (d - 1) + 1) = true := by
+  decide +kernel
+
+/-- **`∏ D₁₀` is merge-free.** -/
+theorem mergeFree_prod_recordSet10 : MergeFree (∏ d ∈ recordSet10, d) :=
+  mergeFree_prod_of_strongly recordSet10_prime fun _ hG h2 =>
+    not_prime_of_compositeCert (recordSet10_cert _ (Finset.mem_powerset.2 hG) h2)
+
+/-- `ratio (∏ D₁₀) > 2.0449808`. Its value is `2.0449808154…`. -/
+theorem lt_ratio_recordSet10 : (2.0449808 : ℝ) < ratio (∏ d ∈ recordSet10, d) := by
+  have hφ : φ (∏ d ∈ recordSet10, d) = ∏ d ∈ recordSet10, (d - 1) := by
+    rw [totient_prod _ _ fun d hd d' hd' hne =>
+      (Nat.coprime_primes (recordSet10_prime d hd) (recordSet10_prime d' hd')).2 hne]
+    exact Finset.prod_congr rfl fun d hd => Nat.totient_prime (recordSet10_prime d hd)
+  rw [ratio, hφ]
+  simp only [recordSet10]
+  norm_num
+
+/-- **A larger constant.** `MergeFreeHypSquarefree C` needs `C > 2.0449808`. -/
+theorem lt_of_mergeFreeHypSquarefree' {C : ℝ} (H : MergeFreeHypSquarefree C) :
+    2.0449808 < C := by
+  refine lt_ratio_recordSet10.trans_le (H _ ?_ (squarefree_prod_primes recordSet10_prime)
+    mergeFree_prod_recordSet10)
+  simp only [recordSet10]
+  decide
 
 end Erdos51Bridge

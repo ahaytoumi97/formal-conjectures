@@ -14,7 +14,8 @@ checked their statements, not their proofs. Two agent passes refereed `erdos51_b
 how each claim was checked.
 
 Main reference: [`erdos51_consolidated.pdf`](erdos51_consolidated.pdf) (source: `erdos51_consolidated.tex`).
-Later notes: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf) and [`erdos51_bridge.pdf`](erdos51_bridge.pdf).
+Later notes: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf), [`erdos51_bridge.pdf`](erdos51_bridge.pdf) and
+[`erdos51_moves.pdf`](erdos51_moves.pdf).
 
 ## Results
 
@@ -25,7 +26,8 @@ Later notes: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf) and [`erdos51_bridge
 | Two-stage hybrid | If $e_p=1$ for $p\le y^\lambda$ and $e_p\ge2$ above, then $\limsup R(\varphi(N))\le C(\lambda)<\infty$ for every $\lambda<\lambda^*=0.5501\ldots$. Here $\lambda^*$ is the root of $\lambda=e(1-\lambda)^2$. Examples: $C(0.4)=37.8$, $C(0.469)=32.3$. | Thm 3 |
 | Dead zone | For $\lambda^*\le\lambda\le 8/9$ the method fails, and we isolate why. The proof reduces to one density statement for primes $q\equiv1 \pmod{M_b}$. The dead zone $(y^{\lambda/2-\rho},y^\lambda]$ has logarithmic length close to $\log 2$. The sieve input for it is missing. This is an obstruction to the method, not a counterexample. | Prop. 3, Sect. 6 |
 | Dead zone: published inputs | No published level-of-distribution theorem gives the needed asymptotic for the moduli $M_b\sigma$ with a prime $\sigma>y^{1/2}$. Averaged Brun–Titchmarsh bounds would extend Thm 3 to $\lambda<0.5969$, or $\lambda<0.6195$ with a 2025 preprint; this part is a sketch. To close the gap, the union bound needs level $0.8180$ in Lemma 13(i), or $0.6039$ in Lemmas 9 and 13 together. No such level is known. | `erdos51_deadzone.pdf` |
-| Merges | A merge replaces a unitary divisor $g$ of an odd $n$ by the prime $\varphi(g)s+1$, where $s$ is taken out of the rest of $n$ ($s\ge2$ if $g$ is prime). It keeps $\varphi$ and makes $n$ smaller. If every odd merge-free $n$ has $n/\varphi(n)\le C$, then $R(a)\le 2C$ for every totient $a$. This hypothesis is stronger than a negative answer, so it is not a reduction. Being merge-free is a finite list of compositeness conditions. The hypothesis needs $C\ge2.0449755486$, and no odd merge-free $n\le10^8$ has a larger ratio. | `erdos51_bridge.pdf` (Lean) |
+| Merges | A merge replaces a unitary divisor $g$ of an odd $n$ by the prime $\varphi(g)s+1$, where $s$ is taken out of the rest of $n$ ($s\ge2$ if $g$ is prime). It keeps $\varphi$ and makes $n$ smaller. If every odd merge-free $n$ has $n/\varphi(n)\le C$, then $R(a)\le 2C$ for every totient $a$. This hypothesis is stronger than a negative answer, so it is not a reduction. Being merge-free is a finite list of compositeness conditions. The squarefree form of the hypothesis needs $C>2.0449808$, by a strongly merge-free set of ten primes checked in Lean. No odd merge-free $n\le10^8$ has ratio above $2.0413789$. | `erdos51_bridge.pdf`, `erdos51_moves.pdf` (Lean) |
+| Enlarged moves | For every family of moves that keep $\varphi$ and make odd numbers smaller, the analogue of the merge-free hypothesis still implies infinitely many primes $q$ with $q-1$ smooth. A residue class that blocks all merges of at most $k$ of its primes needs $\lfloor\log_2k\rfloor+\pi(k)-1$ primes in its modulus, and one with exactly that many exists; so the squarefree hypothesis fails for merges of bounded size. | `erdos51_moves.pdf` (Lean) |
 | Barrier theorem | Let $S$ be a finite prime set with every $p-1$ $S$-smooth, $a_K=\varphi(\prod_{p\in S}p^K)$, and $Q_S$ the primes $q\notin S$ with $q-1$ $S$-smooth. If $Q_S$ is finite, every preimage of $a_K$ is divisible by all of $S$ for large $K$, and $R(a_K)=\rho(S)$. If $Q_S$ is infinite, $R(a_K)\le\rho(S)(1-1/\max S)(1+2^{1-K})$ for infinitely many $K$. | Thm 4 (Lean) |
 | Forced 21 | Exact criterion for "21 divides every preimage of $4\cdot3^Y7^Z$". There are 144 such pairs with $Y,Z\le200$. | Thm 5 (Lean) |
 | OEIS A393265 | The next term is $575\,651\,577\,856=2^{17}\cdot23\cdot257\cdot743$. | Thm 6(a) |
@@ -56,7 +58,7 @@ All three files compile with no error, warning or `sorry` on Lean `v4.36.0` with
 |---|---|
 | [`test_erdos51_barrier.lean`](test_erdos51_barrier.lean) | Barrier theorem and its converse (Thm 4). |
 | [`erdos51_valuations.lean`](erdos51_valuations.lean) | Valuation balance (Prop. 2) and the forced-21 criterion (Thm 5). |
-| [`erdos51_bridge.lean`](erdos51_bridge.lean) | Merges, the merge-free criterion, the bound $R(a)\le2C$, and 1140 compositeness certificates for Theorem 4(b),(d) (`erdos51_bridge.pdf`, Section 7). |
+| [`erdos51_bridge.lean`](erdos51_bridge.lean) | Merges, the merge-free criterion, the bound $R(a)\le2C$, Theorem 4(a) in full, the barrier for every family of moves, and 2153 compositeness certificates (`erdos51_bridge.pdf`, Section 7; `erdos51_moves.pdf`, Section 6). |
 
 ```bash
 lake env lean test_erdos51_barrier.lean
@@ -64,7 +66,7 @@ lake env lean erdos51_valuations.lean
 lake env lean erdos51_bridge.lean
 ```
 
-Run these in a Lake project that depends on Mathlib, for example this repository. Each takes about 40 seconds.
+Run these in a Lake project that depends on Mathlib, for example this repository. Each takes under a minute.
 
 ## Reproduction
 
@@ -155,10 +157,15 @@ cc -O2 -o triples51 test_erdos51_triples.c && ./triples51 1300000000 6.5 3
 | `python3 test_erdos51_merge.py mergefree` | The record set $D^*$ is strongly merge-free (also proved in Lean); greedy merge-free searches (about 1 min). |
 | `python3 test_erdos51_merge.py mfmax` | All $2^{22}$ sets of odd primes $\le83$: 399 merge-free, largest ratio at $\{3,5,17,47\}$ (about 2.5 min). |
 | `python3 test_erdos51_merge.py scan` | Merge-free odd $n\le10^8$, with and without prime blocks, and a direct check of the definition for $n<10^5$ (about 20 s). |
+| `python3 test_erdos51_moves.py small 100000` | Census of the moves from merge-free $n$ to least odd preimages, Prop. 6(a) of `erdos51_moves.pdf` (under 1 s). `classify 100000000` gives Prop. 6(b). |
+| `python3 search_adversarial_sf.py exact 1000000 mod15` | Exact branch and bound for strongly merge-free sets $\{3,5\}\cup E$, $E\subset 2+15\mathbb Z$ (compiles `test_erdos51_sfsearch.c`, needs GMP; about 6 min). `exact 100000 all` searches all odd primes (about 8 min). |
+| `python3 search_adversarial_sf.py verify 3,5,17,47,347,1187,1367,5387,378977,57998597` | Certificates for the set $D_{10}$: a factor or a Fermat witness for each of the 1013 candidates. |
+| `python3 search_adversarial_sf.py extend 3,5,17,47,347,1187,1367,5387,378977 1e7 1e8` | The primes $p\equiv2\pmod{15}$ that extend $D_9$; every verdict has a proof (about 15 s; $[10^8,10^9]$ takes about 3 min). |
+| `python3 search_adversarial_sf.py decay 1e6` | Survival against the random model with local sieving (Sect. 5 of `erdos51_moves.pdf`). `budget 3,5,17,47,347,1187,1367,5387,378977 6 9 20000` gives expected extension counts. |
 
 Notes: all of these are tests of the mathematics, not of Mathlib. The files in `erdos51_leshner_audit.*`,
 `erdos51_squarefree.*` and `erdos51_sparse_note.*` are supporting notes, folded into the consolidated note.
-`erdos51_deadzone.*` and `erdos51_bridge.*` are later notes, not folded in.
+`erdos51_deadzone.*`, `erdos51_bridge.*` and `erdos51_moves.*` are later notes, not folded in.
 
 ## Files
 
@@ -169,8 +176,9 @@ Notes: all of these are tests of the mathematics, not of Mathlib. The files in `
 | `erdos51_squarefree.{tex,pdf}` | Squarefree primorials, forced 21, triple census. |
 | `erdos51_sparse_note.{tex,pdf}` | Mixed exponents and thinned supports. |
 | `erdos51_deadzone.{tex,pdf}` | What published results give for the dead zone of Prop. 3 (7 pages). |
-| `erdos51_bridge.{tex,pdf}` | Merges and merge-free numbers (8 pages). |
+| `erdos51_bridge.{tex,pdf}` | Merges and merge-free numbers (9 pages). |
+| `erdos51_moves.{tex,pdf}` | Enlarged moves, bounded blocks and a larger constant (6 pages). |
 | `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean` | Lean 4 files. |
-| `test_erdos51*.py`, `test_erdos51*.c` | Checks and exhaustive searches. |
+| `test_erdos51*.py`, `test_erdos51*.c`, `search_adversarial_sf.py` | Checks and exhaustive searches. |
 
 Build a note with `tectonic -X compile erdos51_consolidated.tex`.

@@ -52,8 +52,9 @@ Pure merges can fail for large exponents. $\Hm(C)$ implies an open case of the p
 primes, and it needs $C\ge2.0449755486$; Lean proves this bound and the failure of pure merges for large
 exponents with $1140$ compositeness certificates. Among all sets of odd primes up to $83$, the merge-free set with the
 largest ratio is $\{3,5,17,47\}$, and no odd merge-free $n\le10^8$ has ratio above $2.0413789$. Prime blocks are
-needed: without them, $5145=3\cdot5\cdot7^3$, with ratio $2.1875$, would be merge-free. Nothing here decides
-Problem~51.
+needed: without them, $5145=3\cdot5\cdot7^3$, with ratio $2.1875$, would be merge-free. A companion note
+\cite{S} proves Theorem~\ref{T4}(a) in Lean, shows that (c) holds for every family of moves, and raises the bound
+for $\Hsf(C)$ to $C>2.0449808$. Nothing here decides Problem~51.
 
 \section{Setting and results}\label{Sres}
 
@@ -177,8 +178,11 @@ also blocks $5$ but not $7$. In Table~\ref{tab}, greedy merging of these two cla
 and $7$ primes. In (c), the conclusion is open for every fixed bound on the prime factors of $q-1$
 (Section~\ref{Sstat2}), so any proof of $\Hm(C)$ must solve an open problem. A corollary of the barrier theorem
 of \cite{B} gives the same conclusion from the bound $R\le2C$ of Theorem~\ref{T3}(c); the proof of (c) shows which
-merge produces $q$. In (d), $\prod D^*$ is also the least preimage of the totient behind the best known lower
-bound $\sup R\ge\rho(D^*)$ \cite{L}, which gives a second proof that it is merge-free (Theorem~\ref{T3}(b)).
+merge produces $q$. The companion note \cite{S} shows that (c) holds for every family of moves that keep the
+totient and make odd numbers smaller. In (d), $\prod D^*$ is also the least preimage of the totient behind the
+best known lower bound $\sup R\ge\rho(D^*)$ \cite{L}, which gives a second proof that it is merge-free
+(Theorem~\ref{T3}(b)). A strongly merge-free set of ten primes with larger ratio, $2.0449808154$, is in \cite{S};
+it is not a least preimage, so it raises the bound for $\Hsf(C)$ but not for $\sup R$.
 
 \begin{proposition}[computations]\label{P5}
 \begin{tightlist}
@@ -196,7 +200,7 @@ prime blocks there would be $329$ such $n$, and $156$ of them, the least $5145$,
 \end{tightlist}
 \end{proposition}
 
-\noindent Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(b),(c),(d), the direction of
+\noindent Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}, the direction of
 Theorem~\ref{T2}(c) used in (d), and the merge of $5145$, are proved in Lean (Section~\ref{Slean}). Section~\ref{Sstat} lists how every claim was checked.
 
 \section{Proofs of Theorems~\ref{T1} and \ref{T2}}\label{Sp1}
@@ -428,11 +432,11 @@ and $27437=4\cdot19^3+1$ are proved by Lucas's test.
 
 \section{Formalisation}\label{Slean}
 
-{\sloppy\texttt{erdos51\_bridge.lean} (1186 lines) imports only Mathlib and builds with the repository toolchain
+{\sloppy\texttt{erdos51\_bridge.lean} (2143 lines) imports only Mathlib and builds with the repository toolchain
 (Lean v4.36.0) by \texttt{lake env lean erdos51\_bridge.lean}, with no error, warning or \texttt{sorry}. The main
 theorems depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The kernel
-checks the $1140$ compositeness certificates of Theorem~\ref{T4}(b),(d) by \lean{decide +kernel} in a few
-seconds, which adds no axiom. The file defines:
+checks the $1140$ compositeness certificates of Theorem~\ref{T4}(b),(d), and the $1013$ for the set $D_{10}$
+of \cite{S}, by \lean{decide +kernel} in a few seconds, which adds no axiom. The file defines:
 \begin{tightlist}
 \item[--] $R$, with $R(a)=0$ for non-totients, and \lean{ratio}, which is $\rho$;
 \item[--] the structure \lean{IsMerge u v B s}, the conditions of Definition~\ref{Dmerge}, and \lean{MergeFree n};
@@ -440,7 +444,12 @@ seconds, which adds no axiom. The file defines:
 \item[--] \lean{compositeCert ps x}, a certificate that $x$ is composite: a factor of $x$ in the list
 \lean{ps}, or the Fermat witness $2$, with $2^{x-1}\bmod x$ computed by binary powering (\lean{powMod}, proved
 correct). The factor lists come from trial division below $10^6$;
-\item[--] \lean{recordSet}, which is $D^*$, and \lean{oddPrimes19}, which is $\{3,5,\dots,19\}$;
+\item[--] \lean{recordSet}, which is $D^*$, \lean{recordSet10}, which is $D_{10}$, and \lean{oddPrimes19},
+which is $\{3,5,\dots,19\}$;
+\item[--] \lean{Blocks Q c j}, the blocking of Theorem~\ref{T4}(a), and \lean{MergeFreeUpTo k n}, merge-free for
+merges whose blocks have at most $k$ prime factors;
+\item[--] the structure \lean{MoveFamily}, any family of moves that keep the totient, keep the number odd and
+make it smaller;
 \item[--] \lean{Erdos51Statement}, a verbatim copy of the statement \lean{erdos\_51} of Formal
 Conjectures \cite{FC}. The two elaborate to the same proposition, but the file does not import Formal
 Conjectures, so the refutation is proved for the copy.
@@ -459,12 +468,19 @@ Strongly merge-free sets & \lean{mergeFree\_prod\_of\_strongly}\\
 The merge of $5145$ & \lean{not\_mergeFree\_5145}\\
 Theorem~\ref{T3} & \lean{exists\_mergeFree}, \lean{mergeFree\_of\_isLeast}, \lean{bridge\_odd}, \lean{bridge},\\
 & \lean{not\_erdos51\_of\_mergeFreeHyp}, \lean{bridge\_squarefree}\\
-Theorem~\ref{T4}(a), $c=88$, $Q=595$ & \lean{no\_merge\_of\_card\_le\_four} (only the compositeness for $j\le4$)\\
+Theorem~\ref{T4}(a)(i) & \lean{card\_le\_of\_blocks}, \lean{le\_card\_primeFactors\_of\_blocks},\\
+& \lean{not\_forall\_blocks}\\
+Theorem~\ref{T4}(a)(ii) & \lean{exists\_blocks}, \lean{not\_prime\_of\_blocks},\\
+& \lean{not\_mergeFreeHypSquarefreeUpTo};\\
+& for $88\bmod595$: \lean{blocks\_88\_595}, \lean{no\_merge\_of\_card\_le\_four}\\
 Theorem~\ref{T4}(b) & \lean{oddPrimes19\_cert}, \lean{not\_prime\_totient\_add\_one\_of\_unitary},\\
 & \lean{no\_pure\_merge\_pow300}\\
-Theorem~\ref{T4}(c) & \lean{infinite\_smooth\_shifted\_primes}\\
+Theorem~\ref{T4}(c) & \lean{infinite\_smooth\_shifted\_primes}; for every family of moves:\\
+& \lean{MoveFamily.infinite\_smooth\_shifted\_primes}\\
 Theorem~\ref{T4}(d) & \lean{recordSet\_cert}, \lean{recordSet\_strongly}, \lean{mergeFree\_prod\_recordSet},\\
 & \lean{ratio\_recordSet\_le}, \lean{lt\_of\_mergeFreeHypSquarefree}\\
+The set $D_{10}$ of \cite{S} & \lean{recordSet10\_cert}, \lean{mergeFree\_prod\_recordSet10},\\
+& \lean{lt\_of\_mergeFreeHypSquarefree'}\\
 Certificates & \lean{powMod\_eq}, \lean{not\_prime\_of\_compositeCert}\\
 Lemma~\ref{Lsplit} & \lean{ratio\_lt\_of\_totient\_eq}
 \end{tabular}
@@ -474,12 +490,13 @@ Lemma~\ref{Lsplit} & \lean{ratio\_lt\_of\_totient\_eq}
 \section{Status of each claim}\label{Sstat}
 
 \begin{tightlist}
-\item[--] \emph{Proved in Lean:} Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(b),(c),(d),
-Theorem~\ref{T2}(c) for strongly merge-free sets, the compositeness statement of Theorem~\ref{T4}(a) for $c=88$,
-$Q=595$, Lemma~\ref{Lsplit}, and the merge of $5145$. For Theorem~\ref{T4}(b),(d) the kernel checks $1140$
-compositeness certificates (prime factors and Fermat witnesses).
-\item[--] \emph{Proved on paper:} Theorem~\ref{T2}(c) in general, from (b) and Theorem~\ref{T1}(e);
-Theorem~\ref{T4}(a) in general, by elementary group theory, the Chinese remainder theorem and Dirichlet's theorem.
+\item[--] \emph{Proved in Lean:} Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4},
+Theorem~\ref{T2}(c) for strongly merge-free sets, Lemma~\ref{Lsplit}, and the merge of $5145$. For
+Theorem~\ref{T4}(b),(d) the kernel checks $1140$ compositeness certificates (prime factors and Fermat
+witnesses). For Theorem~\ref{T4}(a) the Lean proof uses primes $\equiv1\pmod{2\cdot k!}$ instead of
+Dirichlet's theorem, and derives the divergence of $\sum1/d$ over a residue class from Mathlib's bound for
+Dirichlet $L$-series.
+\item[--] \emph{Proved on paper:} Theorem~\ref{T2}(c) in general, from (b) and Theorem~\ref{T1}(e).
 \item[--] \emph{Proved by computation:} Proposition~\ref{P5}(b) (Lucas proofs and proved composite verdicts),
 Proposition~\ref{P5}(d) (a sieve), and the two examples without prime blocks (proved composite verdicts). The
 fibre in the second proof of Theorem~\ref{T4}(d) is from \cite{L}, recomputed by \texttt{test\_erdos51.py}.
@@ -511,6 +528,8 @@ next record}, consolidated note, 22 December 2026, \texttt{erdos51\_consolidated
 \rbib{L}{6}R. Leshner, \emph{The least integer with a prescribed totient}, research note, 28 November 2026,
 \url{https://github.com/rleshner/erdos-51}.
 \rbib{Li}{7}J. D. Lichtman, Primes in arithmetic progressions to large moduli, and shifted primes without
-large prime factors, arXiv:2211.09641.\par}
+large prime factors, arXiv:2211.09641.
+\rbib{S}{8}\emph{Enlarged moves, bounded blocks and a larger constant}, sprint note, 24 December 2026,
+\texttt{erdos51\_moves.tex}.\par}
 
 \end{document}
