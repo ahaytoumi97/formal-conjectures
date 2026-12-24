@@ -70,10 +70,28 @@ inserts the prime `q = φ g * s g + 1`. The factor `s g` is taken out of the kep
 * `mergeFree_prod_recordSet10`, `lt_of_mergeFreeHypSquarefree'`: for a set `D₁₀` of ten primes
   found by search, `∏ D₁₀` is merge-free, so `MergeFreeHypSquarefree C` needs
   `C > 2.0449808`.
+* `mergeFree_prod_smoothShifted`, `infinite_smoothShifted_of_squarefree`: the barrier also
+  holds for squarefree numbers. If only finitely many primes `q` have every prime factor of
+  `q - 1` at most `y`, the product of the odd ones is squarefree and merge-free. So under
+  `MergeFreeHypSquarefree C` there are infinitely many such primes once the odd primes up to `y`
+  have ratio above `C`.
+* `exists_infinite_smoothShifted_of_squarefree`, `infinite_smoothShifted_seven_of_squarefree`:
+  `MergeFreeHypSquarefree C` for any `C` gives infinitely many such primes for some fixed `y`,
+  and for `y = 7` when `C < 35 / 16`.
+* `prime_of_lucas`: Lucas's test, checked with `powMod`. It proves primes that are too large
+  for `norm_num`.
+* `mergeFree_prod_recordSet11`, `ratio_recordSet_lt_ratio_recordSet11`: the set
+  `D₁₁ = D* ∪ {1470399611987}` is strongly merge-free, with ratio above `2.044975548608` and so
+  above `ratio (∏ D*)`.
+* `lpCheck_spec`, `lpCover_spec`: verified searches that bound every preimage of a totient `a`
+  from below, given a list that contains every prime `p` with `p - 1 ∣ a`.
+* `isLeast_prod_recordSet11`, `lt_R_recordSet11`, `exists_lt_R`: `∏ D₁₁` is the least preimage
+  of its totient, so `R (φ (∏ D₁₁)) = ratio (∏ D₁₁) > 2.044975548609`. This raises the lower
+  bound for `sup R` above `ratio (∏ D*)`.
 
 The file imports only Mathlib and uses no axiom beyond `propext`, `Classical.choice` and
-`Quot.sound`. The kernel checks the `2153` compositeness certificates by `decide +kernel`, which
-adds no axiom.
+`Quot.sound`. The kernel checks `8241` compositeness certificates, the Lucas certificates and the
+least-preimage search by `decide +kernel`, which adds no axiom.
 -/
 
 open Finset Filter
@@ -2139,5 +2157,559 @@ theorem lt_of_mergeFreeHypSquarefree' {C : ℝ} (H : MergeFreeHypSquarefree C) :
     mergeFree_prod_recordSet10)
   simp only [recordSet10]
   decide
+
+
+/-! ## The barrier for squarefree numbers -/
+
+/-- The primes `q` such that every prime factor of `q - 1` is at most `y`. -/
+def smoothShifted (y : ℕ) : Set ℕ := {q : ℕ | q.Prime ∧ ∀ r : ℕ, r.Prime → r ∣ q - 1 → r ≤ y}
+
+/-- **Finitely many smooth shifted primes would give a merge-free number.** If only finitely
+many primes `q` have every prime factor of `q - 1` at most `y`, the product of the odd ones is
+merge-free. A merge of this squarefree number is pure, and its new prime `q = φ g + 1` has
+`q - 1 = ∏ (p - 1)` over the primes `p ∣ g`. So `q` is again an odd smooth shifted prime, and it
+divides the number. -/
+theorem mergeFree_prod_smoothShifted {y : ℕ} (hfin : (smoothShifted y).Finite) :
+    MergeFree (∏ q ∈ hfin.toFinset.filter Odd, q) := by
+  set D := hfin.toFinset.filter Odd with hD
+  have hmemD : ∀ d, d ∈ D ↔ d ∈ smoothShifted y ∧ Odd d := fun d => by
+    rw [hD, Finset.mem_filter, Set.Finite.mem_toFinset]
+  have hDprime : ∀ d ∈ D, d.Prime := fun d hd => ((hmemD d).1 hd).1.1
+  have hDodd : Odd (∏ q ∈ D, q) := by
+    rw [← Nat.coprime_two_left]
+    exact Nat.Coprime.prod_right fun d hd => Nat.coprime_two_left.2 ((hmemD d).1 hd).2
+  rw [mergeFree_iff hDodd]
+  intro u g v t hn _ hg _ hvt hsupp hq
+  have hsq := squarefree_prod_primes hDprime
+  have hn0 : ∏ q ∈ D, q ≠ 0 := Finset.prod_ne_zero_iff.2 fun d hd => (hDprime d hd).ne_zero
+  have hu0 : u ≠ 0 := by
+    rintro rfl
+    rw [zero_mul] at hn
+    exact hn0 hn
+  have husq : Squarefree u := hsq.squarefree_of_dvd (hn ▸ Dvd.intro _ rfl)
+  -- `u` is squarefree and `v` has the same prime factors, so nothing is absorbed
+  have ht : t = 1 := by
+    by_contra ht1
+    obtain ⟨r, hr, hrt⟩ := Nat.exists_prime_and_dvd ht1
+    have hru : r ∣ u := hrt.trans (Dvd.intro_left _ hvt)
+    have hrv : r ∣ v := by
+      have hmem : r ∈ u.primeFactors := Nat.mem_primeFactors.2 ⟨hr, hru, hu0⟩
+      rw [← hsupp] at hmem
+      exact Nat.dvd_of_mem_primeFactors hmem
+    have hrr : r * r ∣ u := hvt ▸ Nat.mul_dvd_mul hrv hrt
+    exact hr.one_lt.ne' (Nat.isUnit_iff.1 (husq r hrr))
+  subst ht
+  rw [mul_one] at hq ⊢
+  have hgdvd : g ∣ ∏ q ∈ D, q := hn ▸ Dvd.intro_left _ rfl
+  have hgsq : Squarefree g := hsq.squarefree_of_dvd hgdvd
+  have hprod : ∏ p ∈ g.primeFactors, p = g := Nat.prod_primeFactors_of_squarefree hgsq
+  have hφ : φ g = ∏ p ∈ g.primeFactors, (p - 1) := by
+    have := Nat.totient_mul_prod_primeFactors g
+    rw [hprod, mul_comm] at this
+    exact Nat.eq_of_mul_eq_mul_left (by omega) this
+  have hsub : g.primeFactors ⊆ D := by
+    have := Nat.primeFactors_mono hgdvd hn0
+    rwa [Nat.primeFactors_prod hDprime] at this
+  -- the new prime is an odd smooth shifted prime
+  have hqS : φ g + 1 ∈ smoothShifted y := by
+    refine ⟨hq, fun r hr hrq => ?_⟩
+    rw [Nat.add_sub_cancel, hφ] at hrq
+    obtain ⟨p, hp, hrp⟩ := (Prime.dvd_finsetProd_iff hr.prime _).1 hrq
+    exact ((hmemD p).1 (hsub hp)).1.2 r hr hrp
+  have hgodd : Odd g := hDodd.of_dvd_nat hgdvd
+  have hg2 : 2 < g := by
+    obtain ⟨k, hk⟩ := hgodd
+    omega
+  have hqodd : Odd (φ g + 1) := (Nat.totient_even hg2).add_one
+  exact Finset.dvd_prod_of_mem _ ((hmemD _).2 ⟨hqS, hqodd⟩)
+
+/-- **The squarefree hypothesis needs smooth shifted primes.** Under
+`MergeFreeHypSquarefree C`, if the odd primes up to `y` have ratio above `C`, then there are
+infinitely many primes `q` such that every prime factor of `q - 1` is at most `y`. Otherwise
+the product of the odd such primes is merge-free (`mergeFree_prod_smoothShifted`), and its
+ratio is at least that of the odd primes up to `y`, which are among them. -/
+theorem infinite_smoothShifted_of_squarefree {C : ℝ} (H : MergeFreeHypSquarefree C) {y : ℕ}
+    (hC : C < ratio (∏ p ∈ (Finset.range (y + 1)).filter (fun p => p.Prime ∧ Odd p), p)) :
+    (smoothShifted y).Infinite := by
+  intro hfin
+  set D := hfin.toFinset.filter Odd with hD
+  set P := (Finset.range (y + 1)).filter (fun p => p.Prime ∧ Odd p) with hPdef
+  have hmemD : ∀ d, d ∈ D ↔ d ∈ smoothShifted y ∧ Odd d := fun d => by
+    rw [hD, Finset.mem_filter, Set.Finite.mem_toFinset]
+  have hDprime : ∀ d ∈ D, d.Prime := fun d hd => ((hmemD d).1 hd).1.1
+  have hPprime : ∀ p ∈ P, p.Prime := fun p hp => (Finset.mem_filter.1 hp).2.1
+  have hDodd : Odd (∏ q ∈ D, q) := by
+    rw [← Nat.coprime_two_left]
+    exact Nat.Coprime.prod_right fun d hd => Nat.coprime_two_left.2 ((hmemD d).1 hd).2
+  have hsub : P ⊆ D := by
+    intro p hp
+    obtain ⟨hpy, hp, hpo⟩ := Finset.mem_filter.1 hp
+    rw [Finset.mem_range] at hpy
+    refine (hmemD p).2 ⟨⟨hp, fun r _ hrp => ?_⟩, hpo⟩
+    have := Nat.le_of_dvd (by have := hp.two_le; omega) hrp
+    omega
+  have hle : ratio (∏ p ∈ P, p) ≤ ratio (∏ q ∈ D, q) := by
+    apply ratio_le_ratio_of_primeFactors_subset
+      (Finset.prod_ne_zero_iff.2 fun p hp => (hPprime p hp).ne_zero)
+      (Finset.prod_ne_zero_iff.2 fun d hd => (hDprime d hd).ne_zero)
+    rw [Nat.primeFactors_prod hPprime, Nat.primeFactors_prod hDprime]
+    exact hsub
+  have := H _ hDodd (squarefree_prod_primes hDprime) (mergeFree_prod_smoothShifted hfin)
+  linarith
+
+/-- **The hypothesis `H_sf(C)` implies an open problem.** If `MergeFreeHypSquarefree C` holds
+for some `C`, then for some `y` there are infinitely many primes `q` such that every prime
+factor of `q - 1` is at most `y`. The reciprocals of the odd primes have a divergent sum, so
+the odd primes up to some `y` have ratio above `C`. -/
+theorem exists_infinite_smoothShifted_of_squarefree {C : ℝ} (H : MergeFreeHypSquarefree C) :
+    ∃ y, (smoothShifted y).Infinite := by
+  have hns := not_summable_one_div_prime_residueClass (q := 2) (a := 1) isUnit_one
+  set f : ℕ → ℝ := fun n => if n.Prime ∧ (n : ZMod 2) = 1 then (1 : ℝ) / n else 0 with hf
+  have hf0 : ∀ n, 0 ≤ f n := fun n => by
+    simp only [hf]
+    split_ifs
+    · positivity
+    · exact le_rfl
+  obtain ⟨M, hM⟩ :=
+    (((not_summable_iff_tendsto_nat_atTop_of_nonneg hf0).1 hns).eventually_ge_atTop C).exists
+  refine ⟨M, infinite_smoothShifted_of_squarefree H ?_⟩
+  set P := (Finset.range (M + 1)).filter (fun p => p.Prime ∧ Odd p) with hPdef
+  have hP : ∀ p ∈ P, p.Prime := fun p hp => (Finset.mem_filter.1 hp).2.1
+  have hsum : ∑ i ∈ Finset.range M, f i ≤ ∑ p ∈ P, 1 / (p : ℝ) := by
+    rw [hf, ← Finset.sum_filter]
+    refine Finset.sum_le_sum_of_subset_of_nonneg (fun n hn => ?_) fun _ _ _ => by positivity
+    obtain ⟨hnM, hn, hn2⟩ := Finset.mem_filter.1 hn
+    rw [Finset.mem_range] at hnM
+    exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (by omega), hn, ZMod.natCast_eq_one_iff_odd.1 hn2⟩
+  have hpw : (P : Set ℕ).Pairwise fun i j => Nat.Coprime i j :=
+    fun i hi j hj hij => (Nat.coprime_primes (hP i hi) (hP j hj)).2 hij
+  rw [ratio_prod P (fun p => p) hpw]
+  calc C ≤ ∑ p ∈ P, 1 / (p : ℝ) := hM.trans hsum
+    _ < 1 + ∑ p ∈ P, 1 / (p : ℝ) := by linarith
+    _ ≤ ∏ p ∈ P, (1 + 1 / (p : ℝ)) := one_add_sum_le_prod fun p _ => by positivity
+    _ ≤ ∏ p ∈ P, ratio p :=
+        Finset.prod_le_prod₀ (fun p _ => by positivity) fun p hp => one_add_inv_le_ratio (hP p hp)
+
+/-- **Primes `2 ^ a 3 ^ b 5 ^ c 7 ^ d + 1`.** `MergeFreeHypSquarefree C` with `C < 35 / 16`
+needs infinitely many primes `q` such that every prime factor of `q - 1` is at most `7`. The
+constant `35 / 16` is the ratio of `3 · 5 · 7`. -/
+theorem infinite_smoothShifted_seven_of_squarefree {C : ℝ} (H : MergeFreeHypSquarefree C)
+    (hC : C < 35 / 16) : (smoothShifted 7).Infinite := by
+  refine infinite_smoothShifted_of_squarefree H (hC.trans_le ?_)
+  set P := (Finset.range (7 + 1)).filter (fun p => p.Prime ∧ Odd p) with hPdef
+  set T : Finset ℕ := {3, 5, 7} with hTdef
+  have hP : ∀ p ∈ P, p.Prime := fun p hp => (Finset.mem_filter.1 hp).2.1
+  have hT : ∀ p ∈ T, p.Prime := by
+    intro p hp
+    simp only [hTdef, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl <;> norm_num
+  have hsub : T ⊆ P := by
+    intro p hp
+    have hpT := hp
+    simp only [hTdef, Finset.mem_insert, Finset.mem_singleton] at hp
+    refine Finset.mem_filter.2 ⟨Finset.mem_range.2 (by omega), hT p hpT, ?_⟩
+    rcases hp with rfl | rfl | rfl <;> decide
+  have hle := ratio_le_ratio_of_primeFactors_subset
+    (Finset.prod_ne_zero_iff.2 fun p hp => (hT p hp).ne_zero)
+    (Finset.prod_ne_zero_iff.2 fun p hp => (hP p hp).ne_zero)
+    (by rw [Nat.primeFactors_prod hT, Nat.primeFactors_prod hP]; exact hsub)
+  have hpwT : (T : Set ℕ).Pairwise fun i j => Nat.Coprime i j :=
+    fun i hi j hj hij => (Nat.coprime_primes (hT i hi) (hT j hj)).2 hij
+  rw [ratio_prod T (fun p => p) hpwT] at hle
+  have hr : ∀ p : ℕ, p.Prime → ratio p = p / (p - 1 : ℝ) := fun p hp => by
+    rw [ratio, Nat.totient_prime hp, Nat.cast_sub hp.one_lt.le, Nat.cast_one]
+  have h357 : ∏ p ∈ T, ratio p = 35 / 16 := by
+    rw [hTdef, Finset.prod_insert (by decide), Finset.prod_insert (by decide),
+      Finset.prod_singleton, hr 3 (by norm_num), hr 5 (by norm_num), hr 7 (by norm_num)]
+    norm_num
+  rw [← h357]
+  exact hle
+
+/-! ## Primality certificates -/
+
+/-- **Lucas's test, checked with `powMod`.** Let `p - 1 = ∏ f ^ e` over a list of pairs
+`(f, e)` with every `f` prime. If `a ^ (p - 1) % p = 1` and `a ^ ((p - 1) / f) % p ≠ 1` for every
+`f`, then `p` is prime (`lucas_primality`). -/
+theorem prime_of_lucas {p a : ℕ} (fs : List (ℕ × ℕ)) (hp : 2 ≤ p)
+    (hprod : (fs.map fun x => x.1 ^ x.2).prod = p - 1) (hfs : ∀ x ∈ fs, x.1.Prime)
+    (h1 : powMod a (p - 1) p = 1) (h2 : ∀ x ∈ fs, powMod a ((p - 1) / x.1) p ≠ 1) :
+    p.Prime := by
+  have key : ∀ e, (a : ZMod p) ^ e = 1 ↔ powMod a e p = 1 := by
+    intro e
+    have h := ZMod.natCast_eq_natCast_iff' (a ^ e) 1 p
+    rw [Nat.cast_pow, Nat.cast_one, Nat.mod_eq_of_lt (by omega : 1 < p)] at h
+    rw [h, powMod_eq]
+  refine lucas_primality p (a : ZMod p) ((key _).2 h1) fun q hq hqd => ?_
+  rw [Ne, key]
+  rw [← hprod] at hqd
+  obtain ⟨y, hy, hqy⟩ := (Prime.dvd_prod_iff hq.prime).1 hqd
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hy
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hfs x hx)).1 (hq.dvd_of_dvd_pow hqy)]
+  exact h2 x hx
+
+theorem prime_3168964681 : Nat.Prime 3168964681 :=
+  prime_of_lucas (a := 76) [(2, 3), (3, 1), (5, 1), (7, 1), (3772577, 1)]
+    (by norm_num) (by norm_num)
+    (by
+      intro x hx
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
+    (by decide +kernel) (by decide +kernel)
+
+theorem prime_735199805993 : Nat.Prime 735199805993 :=
+  prime_of_lucas (a := 3) [(2, 3), (29, 1), (3168964681, 1)] (by norm_num) (by norm_num)
+    (by
+      intro x hx
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl | rfl
+      exacts [by norm_num, by norm_num, prime_3168964681])
+    (by decide +kernel) (by decide +kernel)
+
+theorem prime_1470399611987 : Nat.Prime 1470399611987 :=
+  prime_of_lucas (a := 2) [(2, 1), (735199805993, 1)] (by norm_num) (by norm_num)
+    (by
+      intro x hx
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl
+      exacts [by norm_num, prime_735199805993])
+    (by decide +kernel) (by decide +kernel)
+
+/-! ## A record above `D*`
+
+A search over the safe primes `p ≡ 47 (mod 60)` up to `10 ^ 13` finds primes `p` such that
+`D* ∪ {p}` is strongly merge-free and its product is the least preimage of its totient. The
+smallest is `p = 1470399611987`. The next section proves in Lean that the product is the least
+preimage. -/
+
+/-- The set `D₁₁ = D* ∪ {1470399611987}`. -/
+def recordSet11 : Finset ℕ := insert 1470399611987 recordSet
+
+theorem recordSet11_prime : ∀ d ∈ recordSet11, d.Prime := by
+  intro d hd
+  rcases Finset.mem_insert.1 hd with rfl | hd
+  · exact prime_1470399611987
+  · exact recordSet_prime d hd
+
+/-- Prime factors for the certificates of `recordSet11_cert`. -/
+def recordFactors11 : List ℕ :=
+  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101,
+   103, 107, 109, 113, 127, 131, 137, 139, 149, 157, 163, 179, 181, 191, 193, 199, 211, 229, 233,
+   241, 263, 271, 277, 283, 293, 311, 313, 317, 389, 397, 401, 419, 421, 431, 443, 467, 487, 491,
+   547, 571, 577, 653, 709, 727, 739, 757, 761, 769, 797, 919, 953, 967, 1061, 1153, 1187, 1223,
+   1231, 1237, 1307, 1373, 1663, 1733, 1741, 1861, 1999, 2029, 2099, 2137, 2153, 2339, 2621, 2833,
+   2837, 3767, 3889, 4297, 4349, 4547, 4657, 4691, 4787, 4801, 4957, 5297, 5351, 5399, 5623, 6173,
+   6971, 7193, 7369, 8263, 8363, 8513, 8537, 9623, 9677, 10399, 10433, 11071, 11443, 12907, 18089,
+   18919, 22877, 25931, 28289, 32573, 34871, 47857, 57991, 63127, 64217, 83417, 99431, 108769,
+   116461, 150193, 194569, 207269, 223667, 241511, 326881, 407401, 445657, 560293, 567383, 847157]
+
+/-- Each number `1 + ∏ d ∈ G, (d - 1)` with `G ⊆ D₁₁` and `|G| ≥ 2` has a certificate. The
+kernel checks all `2036` of them: `1997` have a factor in `recordFactors11`, and `39` have the
+Fermat witness `2`. -/
+theorem recordSet11_cert : ∀ G ∈ recordSet11.powerset, 2 ≤ G.card →
+    compositeCert recordFactors11 (∏ d ∈ G, (d - 1) + 1) = true := by
+  decide +kernel
+
+/-- **`∏ D₁₁` is merge-free.** -/
+theorem mergeFree_prod_recordSet11 : MergeFree (∏ d ∈ recordSet11, d) :=
+  mergeFree_prod_of_strongly recordSet11_prime fun _ hG h2 =>
+    not_prime_of_compositeCert (recordSet11_cert _ (Finset.mem_powerset.2 hG) h2)
+
+/-- The totient of a product of distinct primes. -/
+theorem totient_prod_primes {D : Finset ℕ} (hD : ∀ d ∈ D, d.Prime) :
+    φ (∏ d ∈ D, d) = ∏ d ∈ D, (d - 1) := by
+  rw [totient_prod _ _ fun d hd d' hd' hne => (Nat.coprime_primes (hD d hd) (hD d' hd')).2 hne]
+  exact Finset.prod_congr rfl fun d hd => Nat.totient_prime (hD d hd)
+
+/-- `ratio (∏ D*) < 2.044975548608 < ratio (∏ D₁₁)`. The two ratios are `2.044975548607929…` and
+`2.044975548609320…`. -/
+theorem ratio_recordSet_lt_ratio_recordSet11 :
+    ratio (∏ d ∈ recordSet, d) < 2.044975548608 ∧
+      (2.044975548608 : ℝ) < ratio (∏ d ∈ recordSet11, d) := by
+  rw [ratio, ratio, totient_prod_primes recordSet_prime, totient_prod_primes recordSet11_prime]
+  simp only [recordSet11, recordSet]
+  norm_num
+
+/-! ## The least preimage of `φ (∏ D₁₁)`
+
+Every prime factor `r` of a preimage of `a` has `r - 1 ∣ a`. So let `L` be a list that contains
+every prime `p` with `p - 1 ∣ a`. A finite search over the factorisations with primes in `L`
+then bounds every preimage from below. A composite entry of `L` only adds branches, so `L` needs
+no primality proofs. The search `lpCover` branches on the odd prime factors `q` of `a`: each `q`
+divides `r - 1` for some prime factor `r` of the preimage. For `a = φ (∏ D₁₁)` the search has
+`124` nodes. -/
+
+/-- `powLoop f p m P fuel c q` checks `f (m / c) (P * q)`, then repeats with `c * p` and `q * p`,
+while `c ∣ m`. Started at `c = p - 1` and `q = p`, it checks
+`f (m / ((p - 1) * p ^ j)) (P * p ^ (j + 1))` for every `j` with `(p - 1) * p ^ j ∣ m`
+(`powLoop_spec`). It fails if the fuel runs out. -/
+def powLoop (f : ℕ → ℕ → Bool) (p m P : ℕ) : ℕ → ℕ → ℕ → Bool
+  | 0, _, _ => false
+  | fuel + 1, c, q =>
+    if m % c = 0 then f (m / c) (P * q) && powLoop f p m P fuel (c * p) (q * p) else true
+
+theorem powLoop_spec {f : ℕ → ℕ → Bool} {p m P : ℕ} :
+    ∀ fuel c q, powLoop f p m P fuel c q = true →
+      ∀ j, c * p ^ j ∣ m → f (m / (c * p ^ j)) (P * (q * p ^ j)) = true
+  | 0, _, _, h => by simp [powLoop] at h
+  | fuel + 1, c, q, h => by
+    intro j hj
+    have hc : m % c = 0 := Nat.mod_eq_zero_of_dvd ((Dvd.intro _ rfl).trans hj)
+    rw [powLoop, ite_eq_left hc, Bool.and_eq_true] at h
+    cases j with
+    | zero => simpa using h.1
+    | succ j =>
+      have e1 : c * p ^ (j + 1) = c * p * p ^ j := by ring
+      have e2 : q * p ^ (j + 1) = q * p * p ^ j := by ring
+      rw [e1, e2]
+      exact powLoop_spec fuel (c * p) (q * p) h.2 j (e1 ▸ hj)
+
+/-- **Splitting off a prime factor.** Let `p` be a prime factor of `n ≠ 0`, with `φ n = m`.
+Suppose that `N ≤ P * p ^ (j + 1) * n'` for every `j` with `(p - 1) * p ^ j ∣ m` and every
+`n' ≠ 0` with `φ n' = m / ((p - 1) * p ^ j)` whose prime factors are prime factors of `n` other
+than `p`. Then `N ≤ P * n`. -/
+theorem le_mul_of_prime_dvd {N m P n p : ℕ} (hn : n ≠ 0) (hφ : φ n = m) (hp : p.Prime)
+    (hpn : p ∣ n)
+    (H : ∀ j, (p - 1) * p ^ j ∣ m → ∀ n', n' ≠ 0 → φ n' = m / ((p - 1) * p ^ j) →
+      (∀ r, r.Prime → r ∣ n' → r ∣ n ∧ r ≠ p) → N ≤ P * (p * p ^ j) * n') :
+    N ≤ P * n := by
+  obtain ⟨k, n', hpn', rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.one_lt.ne'
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := by
+    refine Nat.exists_eq_succ_of_ne_zero fun hk => hpn' ?_
+    rwa [hk, pow_zero, one_mul] at hpn
+  have hcop : Nat.Coprime (p ^ (j + 1)) n' :=
+    Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hpn')
+  rw [Nat.totient_mul hcop, Nat.totient_prime_pow_succ hp] at hφ
+  have hpos : 0 < (p - 1) * p ^ j :=
+    Nat.mul_pos (by have := hp.two_le; omega) (pow_pos hp.pos _)
+  have hm : m / ((p - 1) * p ^ j) = φ n' := by
+    rw [← hφ, show p ^ j * (p - 1) * φ n' = (p - 1) * p ^ j * φ n' by ring,
+      Nat.mul_div_cancel_left _ hpos]
+  have hn' : n' ≠ 0 := by
+    rintro rfl
+    exact hn (mul_zero _)
+  have := H j ⟨φ n', by rw [← hφ]; ring⟩ n' hn' hm.symm fun r hr hrn' =>
+    ⟨Dvd.dvd.mul_left hrn' _, by rintro rfl; exact hpn' hrn'⟩
+  calc N ≤ P * (p * p ^ j) * n' := this
+    _ = P * (p ^ (j + 1) * n') := by ring
+
+/-- `lpCheck N T m P = true` certifies that `N ≤ P * n` for every `n ≠ 0` with `φ n = m` whose
+prime factors all lie in `T` (`lpCheck_spec`). It branches on the exponent in `n` of the first
+element of `T`, and it stops early when `N ≤ P * m`, since `m ≤ n`. -/
+def lpCheck (N : ℕ) : List ℕ → ℕ → ℕ → Bool
+  | [], m, P => m != 1 || decide (N ≤ P)
+  | p :: T, m, P => decide (N ≤ P * m) ||
+      (lpCheck N T m P && powLoop (fun m' P' => lpCheck N T m' P') p m P (m + 1) (p - 1) p)
+
+theorem lpCheck_spec {N : ℕ} : ∀ (T : List ℕ) (m P : ℕ), lpCheck N T m P = true →
+    ∀ n, n ≠ 0 → φ n = m → (∀ r, r.Prime → r ∣ n → r ∈ T) → N ≤ P * n
+  | [], m, P, h, n, hn, hφ, hT => by
+    obtain rfl : n = 1 := by
+      by_contra hne
+      obtain ⟨r, hr, hrn⟩ := Nat.exists_prime_and_dvd hne
+      exact List.not_mem_nil (hT r hr hrn)
+    rw [Nat.totient_one] at hφ
+    subst hφ
+    simpa [lpCheck] using h
+  | p :: T, m, P, h, n, hn, hφ, hT => by
+    simp only [lpCheck, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    rcases h with h | ⟨h1, h2⟩
+    · exact h.trans (Nat.mul_le_mul_left _ (hφ ▸ Nat.totient_le n))
+    by_cases hpn : p.Prime ∧ p ∣ n
+    · refine le_mul_of_prime_dvd hn hφ hpn.1 hpn.2 fun j hj n' hn' hφ' hsub => ?_
+      refine lpCheck_spec T _ _ (powLoop_spec _ _ _ h2 j hj) n' hn' hφ' fun r hr hrn' => ?_
+      obtain ⟨hrn, hrp⟩ := hsub r hr hrn'
+      exact (List.mem_cons.1 (hT r hr hrn)).resolve_left hrp
+    · refine lpCheck_spec T m P h1 n hn hφ fun r hr hrn => ?_
+      refine (List.mem_cons.1 (hT r hr hrn)).resolve_left ?_
+      rintro rfl
+      exact hpn ⟨hr, hrn⟩
+
+/-- A prime `q` that divides `φ n` divides `n` or `r - 1` for some prime factor `r` of `n`. -/
+theorem exists_dvd_sub_one_of_dvd_totient {q n : ℕ} (hq : q.Prime) (h : q ∣ φ n) :
+    q ∣ n ∨ ∃ r, r.Prime ∧ r ∣ n ∧ q ∣ r - 1 := by
+  have h1 : q ∣ n * ∏ r ∈ n.primeFactors, (r - 1) := by
+    rw [← Nat.totient_mul_prod_primeFactors]
+    exact Dvd.dvd.mul_right h _
+  rcases (Nat.Prime.dvd_mul hq).1 h1 with h2 | h2
+  · exact Or.inl h2
+  · obtain ⟨r, hr, hqr⟩ := (Prime.dvd_finsetProd_iff hq.prime _).1 h2
+    exact Or.inr ⟨r, Nat.prime_of_mem_primeFactors hr, Nat.dvd_of_mem_primeFactors hr, hqr⟩
+
+/-- `lpCover N L Q m P = true` certifies that `N ≤ P * n` for every `n ≠ 0` with `φ n = m` whose
+prime factors all lie in `L`, if every element of `Q` is prime (`lpCover_spec`). Let `q` be the
+first element of `Q`. If `q ∣ m` and `q ∉ L`, then some prime factor `r` of `n` has `q ∣ r - 1`
+(`exists_dvd_sub_one_of_dvd_totient`), so the search branches on `r` and its exponent. When `Q`
+is exhausted, it runs `lpCheck` on the elements `r` of `L` with `r - 1 ∣ m`. -/
+def lpCover (N : ℕ) (L : List ℕ) : List ℕ → ℕ → ℕ → Bool
+  | [], m, P => lpCheck N (L.filter fun r => m % (r - 1) == 0) m P
+  | q :: Q, m, P => decide (N ≤ P * m) ||
+      if m % q = 0 then
+        !L.contains q && L.all fun p =>
+          (p - 1) % q != 0 || powLoop (fun m' P' => lpCover N L Q m' P') p m P (m + 1) (p - 1) p
+      else lpCover N L Q m P
+
+theorem lpCover_spec {N : ℕ} {L : List ℕ} : ∀ (Q : List ℕ), (∀ q ∈ Q, q.Prime) →
+    ∀ (m P : ℕ), lpCover N L Q m P = true →
+      ∀ n, n ≠ 0 → φ n = m → (∀ r, r.Prime → r ∣ n → r ∈ L) → N ≤ P * n
+  | [], _, m, P, h, n, hn, hφ, hL => by
+    refine lpCheck_spec _ m P h n hn hφ fun r hr hrn => List.mem_filter.2 ⟨hL r hr hrn, ?_⟩
+    have hdvd : r - 1 ∣ m := by
+      rw [← hφ, ← Nat.totient_prime hr]
+      exact Nat.totient_dvd_of_dvd hrn
+    simp [Nat.mod_eq_zero_of_dvd hdvd]
+  | q :: Q, hQ, m, P, h, n, hn, hφ, hL => by
+    have hQ' : ∀ q ∈ Q, q.Prime := fun q' hq' => hQ q' (List.mem_cons_of_mem _ hq')
+    have hq : q.Prime := hQ q List.mem_cons_self
+    simp only [lpCover, Bool.or_eq_true, decide_eq_true_eq] at h
+    rcases h with h | h
+    · exact h.trans (Nat.mul_le_mul_left _ (hφ ▸ Nat.totient_le n))
+    split_ifs at h with hmq
+    · simp only [Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true, Bool.or_eq_true,
+        bne_iff_ne, ne_eq] at h
+      obtain ⟨hqL, hall⟩ := h
+      obtain hqn | ⟨r, hr, hrn, hqr⟩ :=
+        exists_dvd_sub_one_of_dvd_totient hq (hφ ▸ Nat.dvd_of_mod_eq_zero hmq)
+      · simp [hL q hq hqn] at hqL
+      have h2 := (hall r (hL r hr hrn)).resolve_left (not_not.2 (Nat.mod_eq_zero_of_dvd hqr))
+      refine le_mul_of_prime_dvd hn hφ hr hrn fun j hj n' hn' hφ' hsub => ?_
+      exact lpCover_spec Q hQ' _ _ (powLoop_spec _ _ _ h2 j hj) n' hn' hφ'
+        fun r' hr' hr'n' => hL r' hr' (hsub r' hr' hr'n').1
+    · exact lpCover_spec Q hQ' m P h n hn hφ hL
+
+/-- The divisors of `∏ p ^ e` over a list of pairs `(p, e)`: the products `∏ p ^ i` with
+`i ≤ e`. -/
+def divisorsOfFactors : List (ℕ × ℕ) → List ℕ
+  | [] => [1]
+  | (p, e) :: fs => (List.range (e + 1)).flatMap fun i => (divisorsOfFactors fs).map (p ^ i * ·)
+
+/-- If every `p` is prime, `divisorsOfFactors` lists every divisor of `∏ p ^ e`. -/
+theorem mem_divisorsOfFactors : ∀ (fs : List (ℕ × ℕ)), (∀ x ∈ fs, x.1.Prime) →
+    ∀ d, d ∣ (fs.map fun x => x.1 ^ x.2).prod → d ∈ divisorsOfFactors fs
+  | [], _, d, hd => by simp_all [divisorsOfFactors]
+  | (p, e) :: fs, hfs, d, hd => by
+    rw [List.map_cons, List.prod_cons] at hd
+    obtain ⟨y, z, hy, hz, rfl⟩ := exists_dvd_and_dvd_of_dvd_mul hd
+    obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (hfs _ List.mem_cons_self)).1 hy
+    simp only [divisorsOfFactors, List.mem_flatMap, List.mem_range, List.mem_map]
+    exact ⟨i, by omega, z, mem_divisorsOfFactors fs
+      (fun x hx => hfs x (List.mem_cons_of_mem _ hx)) z hz, rfl⟩
+
+/-- The factorisation of `φ (∏ D₁₁) = ∏ d ∈ D₁₁, (d - 1)`. -/
+def recordTotientFactors11 : List (ℕ × ℕ) :=
+  [(2, 15), (23, 1), (173, 1), (593, 1), (683, 1), (2693, 1), (6329483, 1), (343915433, 1),
+   (735199805993, 1)]
+
+/-- The odd prime factors of `φ (∏ D₁₁)`, in decreasing order. -/
+def recordOddPrimes11 : List ℕ := [735199805993, 343915433, 6329483, 2693, 683, 593, 173, 23]
+
+/-- The `44` numbers `d + 1` with `d ∣ φ (∏ D₁₁)` that are prime. Lean does not need their
+primality. -/
+def recordCandidates11 : List ℕ :=
+  [2, 3, 5, 17, 47, 257, 347, 1187, 1367, 5387, 11777, 188417, 303617, 349697, 1417217,
+   12658967, 16086017, 120994817, 223461377, 257376257, 687830867, 1014808577, 6635831297,
+   21945235457, 176084701697, 1470399611987, 6600993181697, 8099896278017, 26027049250817,
+   51578906331137, 43626041353394177, 241507942928674817, 277046813291954177,
+   1124793153154902017, 1295503749755140097, 3323841037061533697, 329475531546405216257,
+   4142638032807503298052097, 4153959971210759936290817, 299420898460253357436399617,
+   52441514007617068794929349492737, 2259221138206110123045620357718017,
+   24114168275744054839705164044907421697, 333227018521388330101679652747696469344257]
+
+/-- The primes below `100`, for the certificates of `recordDivisors11_cert`. -/
+def primesBelow100 : List ℕ :=
+  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
+
+theorem prod_recordSet11 :
+    ∏ d ∈ recordSet11, d = 465424274723349253258619971398321582910648755 := by
+  simp only [recordSet11, recordSet]
+  norm_num
+
+theorem totient_prod_recordSet11 :
+    φ (∏ d ∈ recordSet11, d) = 227594053650108229459447202826676688562126848 := by
+  rw [totient_prod_primes recordSet11_prime]
+  simp only [recordSet11, recordSet]
+  norm_num
+
+theorem recordTotientFactors11_prod :
+    (recordTotientFactors11.map fun x => x.1 ^ x.2).prod =
+      227594053650108229459447202826676688562126848 := by
+  decide +kernel
+
+set_option maxRecDepth 4000 in
+theorem recordOddPrimes11_prime : ∀ q ∈ recordOddPrimes11, q.Prime := by
+  simp only [recordOddPrimes11, List.mem_cons, List.not_mem_nil, or_false]
+  rintro q (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+  exacts [prime_735199805993, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num]
+
+theorem recordTotientFactors11_prime : ∀ x ∈ recordTotientFactors11, x.1.Prime := by
+  intro x hx
+  simp only [recordTotientFactors11, List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | hx
+  · exact Nat.prime_two
+  · refine recordOddPrimes11_prime _ ?_
+    simp only [recordOddPrimes11, List.mem_cons, List.not_mem_nil, or_false]
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
+
+/-- For each of the `4096` divisors `d` of `φ (∏ D₁₁)`, the number `d + 1` is a candidate or has
+a compositeness certificate. The kernel checks `4052` certificates: `3696` prime factors below
+`100` and `356` Fermat witnesses `2`. -/
+theorem recordDivisors11_cert : (divisorsOfFactors recordTotientFactors11).all
+    (fun d => compositeCert primesBelow100 (d + 1) || recordCandidates11.contains (d + 1)) =
+      true := by
+  decide +kernel
+
+/-- The search for `D₁₁`. -/
+theorem recordCover11_cert :
+    lpCover 465424274723349253258619971398321582910648755 recordCandidates11 recordOddPrimes11
+      227594053650108229459447202826676688562126848 1 = true := by
+  decide +kernel
+
+/-- Every prime factor of a preimage of `φ (∏ D₁₁)` is a candidate. -/
+theorem mem_recordCandidates11 {n r : ℕ} (hn : φ n = φ (∏ d ∈ recordSet11, d)) (hr : r.Prime)
+    (hrn : r ∣ n) : r ∈ recordCandidates11 := by
+  have hd : r - 1 ∣ (recordTotientFactors11.map fun x => x.1 ^ x.2).prod := by
+    rw [recordTotientFactors11_prod, ← totient_prod_recordSet11, ← hn, ← Nat.totient_prime hr]
+    exact Nat.totient_dvd_of_dvd hrn
+  have := List.all_eq_true.1 recordDivisors11_cert _
+    (mem_divisorsOfFactors _ recordTotientFactors11_prime _ hd)
+  rw [Nat.sub_add_cancel hr.one_lt.le, Bool.or_eq_true] at this
+  rcases this with h | h
+  · exact absurd hr (not_prime_of_compositeCert h)
+  · exact List.contains_iff_mem.1 h
+
+/-- **`∏ D₁₁` is the least preimage of its totient.** -/
+theorem isLeast_prod_recordSet11 :
+    IsLeast {n : ℕ | φ n = φ (∏ d ∈ recordSet11, d)} (∏ d ∈ recordSet11, d) := by
+  refine ⟨rfl, fun n (hn : φ n = _) => ?_⟩
+  have hn0 : n ≠ 0 := by
+    rintro rfl
+    rw [Nat.totient_zero, totient_prod_recordSet11] at hn
+    exact absurd hn (by decide)
+  have h := lpCover_spec _ recordOddPrimes11_prime _ _ recordCover11_cert n hn0
+    (hn.trans totient_prod_recordSet11) fun r hr hrn => mem_recordCandidates11 hn hr hrn
+  rw [one_mul] at h
+  rwa [prod_recordSet11]
+
+theorem R_totient_prod_recordSet11 :
+    R (φ (∏ d ∈ recordSet11, d)) = ratio (∏ d ∈ recordSet11, d) := by
+  rw [← ratio_sInf ⟨_, rfl⟩, isLeast_prod_recordSet11.csInf_eq]
+
+/-- `ratio (∏ D₁₁) > 2.044975548609`. Its value is `2.0449755486093207…`. -/
+theorem lt_ratio_recordSet11 :
+    (2044975548609 / 1000000000000 : ℝ) < ratio (∏ d ∈ recordSet11, d) := by
+  rw [ratio, totient_prod_primes recordSet11_prime]
+  simp only [recordSet11, recordSet]
+  norm_num
+
+/-- **A lower bound for `sup R`.** `R (φ (∏ D₁₁)) = ratio (∏ D₁₁) > 2.044975548609`, which is
+above `ratio (∏ D*)` (`ratio_recordSet_lt_ratio_recordSet11`). -/
+theorem lt_R_recordSet11 :
+    (2044975548609 / 1000000000000 : ℝ) < R (φ (∏ d ∈ recordSet11, d)) := by
+  rw [R_totient_prod_recordSet11]
+  exact lt_ratio_recordSet11
+
+/-- **`sup R > 2.044975548609`.** -/
+theorem exists_lt_R : ∃ a : ℕ, (2044975548609 / 1000000000000 : ℝ) < R a :=
+  ⟨_, lt_R_recordSet11⟩
 
 end Erdos51Bridge
