@@ -38,11 +38,22 @@ inserts the prime `q = φ g * s g + 1`. The factor `s g` is taken out of the kep
   `q - 1` is at most an element of `P`.
 * `no_merge_of_card_le_four`: for two, three or four primes `d ≡ 88 (mod 595)`, the number
   `1 + ∏ (d - 1)` is composite.
+* `compositeCert`, `not_prime_of_compositeCert`: a certificate of compositeness is a factor
+  or the Fermat witness `2`.
+* `mergeFree_prod_of_strongly`: if `1 + ∏ d ∈ G, (d - 1)` is composite for every `G ⊆ D` with
+  at least two elements, then `∏ D` is merge-free.
+* `mergeFree_prod_recordSet`, `ratio_recordSet_le`, `lt_of_mergeFreeHypSquarefree`: for the set
+  `D*` of ten primes, `∏ D*` is merge-free, so `MergeFreeHypSquarefree C` needs
+  `C ≥ ratio (∏ D*) > 2.0449755`.
+* `not_prime_totient_add_one_of_unitary`, `no_pure_merge_pow300`: for
+  `n = ∏ p ∈ {3, 5, …, 19}, p ^ 300`, every `φ g + 1` with `g > 1` a unitary divisor of `n` is
+  composite, so `n` has no pure merge.
 * `ratio_lt_of_totient_eq`: a prime `d ≥ 3` has a smaller ratio than every other number with
   totient `d - 1`.
 
 The file imports only Mathlib and uses no axiom beyond `propext`, `Classical.choice` and
-`Quot.sound`.
+`Quot.sound`. The kernel checks the `1140` compositeness certificates by `decide +kernel`, which
+adds no axiom.
 -/
 
 open Finset Filter
@@ -921,6 +932,238 @@ theorem no_merge_of_card_le_four {G : Finset ℕ} (hG : ∀ d ∈ G, d % 595 = 8
     simpa only [Finset.mem_insert, Finset.mem_singleton] using hr
   have := (Nat.prime_dvd_prime_iff_eq (by rcases hr' with rfl | rfl | rfl <;> norm_num) hp).1 hrd
   omega
+
+/-! ## Certified compositeness -/
+
+/-- Binary powering modulo `m` with fuel `k`: `powModAux m k b e r = r * b ^ e % m`
+(`powModAux_eq`). If `e < 2 ^ k`, it uses about `2 * log₂ e` multiplications. -/
+def powModAux (m : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ
+  | 0, b, e, r => r * b ^ e % m
+  | k + 1, b, e, r =>
+    if e = 0 then r % m
+    else powModAux m k (b * b % m) (e / 2) (if e % 2 = 1 then r * b % m else r)
+
+/-- `powMod b e m = b ^ e % m` (`powMod_eq`), computed by binary powering. The fuel `e` is
+enough, since `e < 2 ^ e`. -/
+def powMod (b e m : ℕ) : ℕ := powModAux m e b e 1
+
+theorem powModAux_eq (m : ℕ) : ∀ k b e r, powModAux m k b e r = r * b ^ e % m
+  | 0, _, _, _ => rfl
+  | k + 1, b, e, r => by
+    have key : b ^ e = b ^ (e % 2) * (b * b) ^ (e / 2) := by
+      rw [← pow_two, ← pow_mul, ← pow_add, Nat.mod_add_div]
+    rw [powModAux]
+    split_ifs with he ho
+    · simp [he]
+    · rw [powModAux_eq m k, key, ho, pow_one, ← mul_assoc]
+      exact (Nat.mod_modEq (r * b) m).mul ((Nat.mod_modEq (b * b) m).pow (e / 2))
+    · rw [powModAux_eq m k, key, show e % 2 = 0 by omega, pow_zero, one_mul]
+      exact (Nat.ModEq.refl r).mul ((Nat.mod_modEq (b * b) m).pow (e / 2))
+
+theorem powMod_eq (b e m : ℕ) : powMod b e m = b ^ e % m := by
+  rw [powMod, powModAux_eq, one_mul]
+
+/-- A compositeness certificate for `x`: a divisor `p` of `x` in the list `ps` with
+`1 < p < x`, or the Fermat witness `2`, that is, `x > 2` and `2 ^ (x - 1) % x ≠ 1`. -/
+def compositeCert (ps : List ℕ) (x : ℕ) : Bool :=
+  ps.any (fun p => decide (1 < p) && decide (p < x) && x % p == 0) ||
+    (decide (2 < x) && powMod 2 (x - 1) x != 1)
+
+/-- **A certified number is not prime.** The second case is Fermat's little theorem. -/
+theorem not_prime_of_compositeCert {ps : List ℕ} {x : ℕ} (h : compositeCert ps x = true) :
+    ¬ x.Prime := by
+  simp only [compositeCert, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true,
+    decide_eq_true_eq, beq_iff_eq, bne_iff_ne, ne_eq] at h
+  rcases h with ⟨p, -, ⟨h1, h2⟩, h3⟩ | ⟨h2, h3⟩
+  · exact Nat.not_prime_of_dvd_of_lt (Nat.dvd_of_mod_eq_zero h3) h1 h2
+  · intro hx
+    have hf := Nat.ModEq.pow_totient ((Nat.coprime_primes Nat.prime_two hx).2 (by omega))
+    rw [Nat.totient_prime hx] at hf
+    unfold Nat.ModEq at hf
+    rw [powMod_eq, hf, Nat.mod_eq_of_lt (by omega : 1 < x)] at h3
+    exact h3 rfl
+
+/-- The product of a finite set of primes is squarefree. -/
+theorem squarefree_prod_primes {D : Finset ℕ} (hD : ∀ d ∈ D, d.Prime) :
+    Squarefree (∏ d ∈ D, d) := by
+  have := Nat.squarefree_prod_primeFactors (∏ d ∈ D, d)
+  rwa [Nat.primeFactors_prod hD] at this
+
+/-- **Strongly merge-free sets.** Let `D` be a finite set of primes such that
+`1 + ∏ d ∈ G, (d - 1)` is composite for every `G ⊆ D` with at least two elements. Then `∏ D`
+is merge-free. -/
+theorem mergeFree_prod_of_strongly {D : Finset ℕ} (hD : ∀ d ∈ D, d.Prime)
+    (h : ∀ G ⊆ D, 2 ≤ G.card → ¬ (∏ d ∈ G, (d - 1) + 1).Prime) : MergeFree (∏ d ∈ D, d) := by
+  intro u v B s hM hn
+  by_contra hB
+  obtain ⟨g, hg⟩ := Finset.nonempty_iff_ne_empty.2 hB
+  have hsq := squarefree_prod_primes hD
+  have hgn : g ∣ ∏ d ∈ D, d := by
+    rw [hn]
+    exact Dvd.dvd.mul_left (Finset.dvd_prod_of_mem _ hg) u
+  have hun : u ∣ ∏ d ∈ D, d := by
+    rw [hn]
+    exact Dvd.intro _ rfl
+  have hgsq : Squarefree g := hsq.squarefree_of_dvd hgn
+  have hs : s g = 1 := (hM.pure_of_squarefree (hsq.squarefree_of_dvd hun)).2 g hg
+  have hg1 := hM.one_lt g hg
+  have hgnp : ¬ g.Prime := fun hp => by have := hM.prime_block g hg hp; omega
+  have hprod : ∏ p ∈ g.primeFactors, p = g := Nat.prod_primeFactors_of_squarefree hgsq
+  have hφ : φ g = ∏ p ∈ g.primeFactors, (p - 1) := by
+    have := Nat.totient_mul_prod_primeFactors g
+    rw [hprod, mul_comm] at this
+    exact Nat.eq_of_mul_eq_mul_left (by omega) this
+  have hsub : g.primeFactors ⊆ D := by
+    have := Nat.primeFactors_mono hgn (Finset.prod_ne_zero_iff.2 fun d hd => (hD d hd).ne_zero)
+    rwa [Nat.primeFactors_prod hD] at this
+  have hcard : 2 ≤ g.primeFactors.card := by
+    by_contra hc
+    have hc' := not_le.1 hc
+    interval_cases hk : g.primeFactors.card
+    · rw [Finset.card_eq_zero.1 hk, Finset.prod_empty] at hprod
+      omega
+    · obtain ⟨p, hp⟩ := Finset.card_eq_one.1 hk
+      rw [hp, Finset.prod_singleton] at hprod
+      have : p ∈ g.primeFactors := by rw [hp]; exact Finset.mem_singleton_self p
+      exact hgnp (hprod ▸ Nat.prime_of_mem_primeFactors this)
+  have hq := hM.prime_q g hg
+  rw [hs, mul_one, hφ] at hq
+  exact h _ hsub hcard hq
+
+/-! ### The constant -/
+
+/-- The set `D*`. Its product is merge-free (`mergeFree_prod_recordSet`), with ratio
+`2.0449755486…`. -/
+def recordSet : Finset ℕ := {3, 5, 17, 47, 347, 1187, 1367, 5387, 12658967, 687830867}
+
+set_option maxRecDepth 4000 in
+theorem recordSet_prime : ∀ d ∈ recordSet, d.Prime := by
+  simp only [recordSet, Finset.mem_insert, Finset.mem_singleton]
+  rintro d (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> norm_num
+
+/-- Prime factors for the certificates of `recordSet_cert`. -/
+def recordFactors : List ℕ :=
+  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 59, 61, 67, 73, 79, 83, 89, 97, 101, 109,
+   113, 127, 131, 137, 139, 157, 163, 179, 191, 193, 199, 229, 241, 263, 271, 277, 313, 389, 397,
+   401, 443, 727, 761, 769, 919, 1061, 1223, 1373, 1741, 1861, 2029, 2621, 2833, 3767, 3889, 4787,
+   4957, 5351, 6173, 7193, 7369, 8263, 8363, 10433, 11443, 12907, 18089, 18919, 22877, 25931, 32573,
+   34871, 47857, 64217, 99431, 108769, 150193, 194569, 207269, 223667, 241511, 326881, 407401,
+   560293, 847157]
+
+/-- Each number `1 + ∏ d ∈ G, (d - 1)` with `G ⊆ D*` and `|G| ≥ 2` has a certificate: a factor
+in `recordFactors` or the Fermat witness `2`. The kernel checks all `1013` of them. -/
+theorem recordSet_cert : ∀ G ∈ recordSet.powerset, 2 ≤ G.card →
+    compositeCert recordFactors (∏ d ∈ G, (d - 1) + 1) = true := by
+  decide +kernel
+
+/-- **`D*` is strongly merge-free.** For every `G ⊆ D*` with at least two elements, the number
+`1 + ∏ d ∈ G, (d - 1)` is composite. -/
+theorem recordSet_strongly {G : Finset ℕ} (hG : G ⊆ recordSet) (h2 : 2 ≤ G.card) :
+    ¬ (∏ d ∈ G, (d - 1) + 1).Prime :=
+  not_prime_of_compositeCert (recordSet_cert G (Finset.mem_powerset.2 hG) h2)
+
+/-- **`∏ D*` is merge-free.** -/
+theorem mergeFree_prod_recordSet : MergeFree (∏ d ∈ recordSet, d) :=
+  mergeFree_prod_of_strongly recordSet_prime fun _ hG h2 => recordSet_strongly hG h2
+
+/-- `ratio (∏ D*) > 2.0449755`. Its value is `2.0449755486…`. -/
+theorem lt_ratio_recordSet : (2.0449755 : ℝ) < ratio (∏ d ∈ recordSet, d) := by
+  have hφ : φ (∏ d ∈ recordSet, d) = ∏ d ∈ recordSet, (d - 1) := by
+    rw [totient_prod _ _ fun d hd d' hd' hne =>
+      (Nat.coprime_primes (recordSet_prime d hd) (recordSet_prime d' hd')).2 hne]
+    exact Finset.prod_congr rfl fun d hd => Nat.totient_prime (recordSet_prime d hd)
+  rw [ratio, hφ]
+  simp only [recordSet]
+  norm_num
+
+/-- **The constant.** `MergeFreeHypSquarefree C` needs `C ≥ ratio (∏ D*)`, since `∏ D*` is
+odd, squarefree and merge-free. -/
+theorem ratio_recordSet_le {C : ℝ} (H : MergeFreeHypSquarefree C) :
+    ratio (∏ d ∈ recordSet, d) ≤ C := by
+  refine H _ ?_ (squarefree_prod_primes recordSet_prime) mergeFree_prod_recordSet
+  simp only [recordSet]
+  decide
+
+/-- `MergeFreeHypSquarefree C` needs `C > 2.0449755`. -/
+theorem lt_of_mergeFreeHypSquarefree {C : ℝ} (H : MergeFreeHypSquarefree C) : 2.0449755 < C :=
+  lt_ratio_recordSet.trans_le (ratio_recordSet_le H)
+
+/-! ### Large exponents -/
+
+/-- The odd primes up to `19`. -/
+def oddPrimes19 : Finset ℕ := {3, 5, 7, 11, 13, 17, 19}
+
+/-- Prime factors for the certificates of `oddPrimes19_cert`. -/
+def oddPrimes19Factors : List ℕ :=
+  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 61, 67, 71, 89, 101, 151, 163, 191, 193,
+   199, 229, 281, 307, 311, 337, 349, 379, 383, 389, 479, 499, 619, 823, 1193, 1213, 1319, 2089,
+   2131, 2309, 2857, 3203, 3631, 4799, 5821, 5987, 10753, 12613, 17359, 22273, 26693, 34981, 104971,
+   120763, 162229, 223009, 265091]
+
+/-- Each number `1 + ∏ p ∈ G, p ^ 299 * (p - 1)` with `G ⊆ {3, 5, …, 19}` nonempty has a
+certificate: a factor in `oddPrimes19Factors` or the Fermat witness `2`. The kernel checks all
+`127` of them. -/
+theorem oddPrimes19_cert : ∀ G ∈ oddPrimes19.powerset, G.Nonempty →
+    compositeCert oddPrimes19Factors (∏ p ∈ G, p ^ 299 * (p - 1) + 1) = true := by
+  decide +kernel
+
+/-- A unitary divisor `g` of `∏ p ∈ S, p ^ k`, for a set `S` of primes, has all its prime
+factors in `S`, each with exponent `k`. -/
+theorem factorization_of_unitary {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) {k g w : ℕ}
+    (hn : g * w = ∏ p ∈ S, p ^ k) (hcop : Nat.Coprime g w) :
+    g.primeFactors ⊆ S ∧ ∀ p ∈ g.primeFactors, g.factorization p = k := by
+  have hne : ∀ p ∈ S, p ^ k ≠ 0 := fun p hp => pow_ne_zero _ (hS p hp).ne_zero
+  have hn0 : g * w ≠ 0 := by rw [hn]; exact Finset.prod_ne_zero_iff.2 hne
+  have hsub : g.primeFactors ⊆ S := by
+    intro p hp
+    have hp' := Nat.prime_of_mem_primeFactors hp
+    have hpn : p ∣ ∏ q ∈ S, q ^ k := hn ▸ (Nat.dvd_of_mem_primeFactors hp).mul_right w
+    obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp'.prime _).1 hpn
+    rwa [(Nat.prime_dvd_prime_iff_eq hp' (hS q hq)).1 (hp'.dvd_of_dvd_pow hpq)]
+  refine ⟨hsub, fun p hp => ?_⟩
+  have hp' := Nat.prime_of_mem_primeFactors hp
+  have hpS := hsub hp
+  have hw : w.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd fun hpw =>
+    hp'.one_lt.ne' (Nat.eq_one_of_dvd_coprimes hcop (Nat.dvd_of_mem_primeFactors hp) hpw)
+  have h : (g * w).factorization p = (∏ q ∈ S, q ^ k).factorization p := by rw [hn]
+  rw [Nat.factorization_mul (left_ne_zero_of_mul hn0) (right_ne_zero_of_mul hn0),
+    Finsupp.add_apply, hw, add_zero, Nat.factorization_prod hne, Finset.sum_apply',
+    Finset.sum_eq_single p] at h
+  · rw [h, (hS p hpS).factorization_pow, Finsupp.single_eq_same]
+  · intro q hq hqp
+    rw [(hS q hq).factorization_pow, Finsupp.single_eq_of_ne hqp.symm]
+  · exact fun h' => absurd hpS h'
+
+/-- **Large exponents.** Let `n = ∏ p ∈ {3, 5, …, 19}, p ^ 300`. For every unitary divisor
+`g > 1` of `n`, the number `φ g + 1` is composite. -/
+theorem not_prime_totient_add_one_of_unitary {g w : ℕ}
+    (hn : g * w = ∏ p ∈ oddPrimes19, p ^ 300) (hcop : Nat.Coprime g w) (hg : 1 < g) :
+    ¬ (φ g + 1).Prime := by
+  have hS : ∀ p ∈ oddPrimes19, p.Prime := by
+    simp only [oddPrimes19, Finset.mem_insert, Finset.mem_singleton]
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> norm_num
+  obtain ⟨hsub, hfac⟩ := factorization_of_unitary hS hn hcop
+  have hφ : φ g = ∏ p ∈ g.primeFactors, p ^ 299 * (p - 1) := by
+    rw [Nat.totient_eq_prod_factorization (by omega), Finsupp.prod, Nat.support_factorization]
+    exact Finset.prod_congr rfl fun p hp => by rw [hfac p hp]
+  rw [hφ]
+  exact not_prime_of_compositeCert
+    (oddPrimes19_cert _ (Finset.mem_powerset.2 hsub) (Nat.nonempty_primeFactors.2 hg))
+
+/-- **`∏ p ∈ {3, 5, …, 19}, p ^ 300` has no pure merge**, by
+`not_prime_totient_add_one_of_unitary`. -/
+theorem no_pure_merge_pow300 {u v : ℕ} {B : Finset ℕ} {s : ℕ → ℕ} (hM : IsMerge u v B s)
+    (hn : u * ∏ g ∈ B, g = ∏ p ∈ oddPrimes19, p ^ 300) (hs : ∀ g ∈ B, s g = 1) : B = ∅ := by
+  by_contra hB
+  obtain ⟨g, hg⟩ := Finset.nonempty_iff_ne_empty.2 hB
+  have hq := hM.prime_q g hg
+  rw [hs g hg, mul_one] at hq
+  refine not_prime_totient_add_one_of_unitary (w := u * ∏ g' ∈ B.erase g, g') ?_ ?_
+    (hM.one_lt g hg) hq
+  · rw [← hn, ← Finset.mul_prod_erase B (fun g => g) hg]
+    ring
+  · exact Nat.Coprime.mul_right (hM.coprime_u g hg).symm (Nat.Coprime.prod_right fun g' hg' =>
+      hM.pairwise hg (Finset.mem_of_mem_erase hg') (Finset.ne_of_mem_erase hg').symm)
 
 /-! ## A prime cannot leave alone -/
 

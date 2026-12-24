@@ -49,7 +49,8 @@ of compositeness conditions. These results are formalised in Lean~4 with Mathlib
 then show where merges stop. A residue class can block all groups of at most $k$ of its primes by congruences
 modulo $\lfloor\log_2k\rfloor+\pi(k)-1$ primes, and not with fewer; no class blocks every group size.
 Pure merges can fail for large exponents. $\Hm(C)$ implies an open case of the problem of smooth shifted
-primes, and it needs $C\ge2.0449755486$. Among all sets of odd primes up to $83$, the merge-free set with the
+primes, and it needs $C\ge2.0449755486$; Lean proves this bound and the failure of pure merges for large
+exponents with $1140$ compositeness certificates. Among all sets of odd primes up to $83$, the merge-free set with the
 largest ratio is $\{3,5,17,47\}$, and no odd merge-free $n\le10^8$ has ratio above $2.0413789$. Prime blocks are
 needed: without them, $5145=3\cdot5\cdot7^3$, with ratio $2.1875$, would be merge-free. Nothing here decides
 Problem~51.
@@ -195,8 +196,8 @@ prime blocks there would be $329$ such $n$, and $156$ of them, the least $5145$,
 \end{tightlist}
 \end{proposition}
 
-\noindent Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(c), and the merge of $5145$, are proved in
-Lean (Section~\ref{Slean}). Section~\ref{Sstat} lists how every claim was checked.
+\noindent Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(b),(c),(d), the direction of
+Theorem~\ref{T2}(c) used in (d), and the merge of $5145$, are proved in Lean (Section~\ref{Slean}). Section~\ref{Sstat} lists how every claim was checked.
 
 \section{Proofs of Theorems~\ref{T1} and \ref{T2}}\label{Sp1}
 
@@ -301,8 +302,10 @@ blocks are products over sets $G$ with $|G|\ge2$, and a block needs $1+\prod_G(d
 \end{proof}
 
 \begin{proof}[Proof of (b)]
-The $127$ numbers $\ph(g)+1$ each fail a Miller--Rabin test to one of the bases $2,3,5,7,11$, which proves them
-composite. A pure merge system of $n$ therefore has no block.
+The unitary divisors $g>1$ of $n$ are the numbers $\prod_{p\in G}p^{300}$ with $\emptyset\ne
+G\subseteq\{3,\dots,19\}$, so the candidates are the $127$ numbers $x=1+\prod_{p\in G}p^{299}(p-1)$. Of these,
+$110$ have a prime factor below $3\cdot10^5$. For the other $17$, base $2$ is a Fermat witness:
+$2^{x-1}\not\equiv1\pmod x$. So all of them are composite, and a pure merge system of $n$ has no block.
 \end{proof}
 
 \noindent \emph{Heuristic.} For a fixed set $D$ and $n=\prod_{d\in D}d^K$, the candidates $\ph(g)+1$ are the
@@ -319,8 +322,8 @@ of $g$. As $g$ is a unitary divisor of $M^K$, $p^K\mid g$, so $q>\ph(g)\ge\ph(p^
 \end{proof}
 
 \begin{proof}[Proof of (d)]
-Base $2$ is a Miller--Rabin witness for each of the $2^{10}-11=1013$ numbers $1+\prod_{d\in G}(d-1)$ with
-$G\subseteq D^*$, $|G|\ge2$. So $D^*$ is strongly merge-free, $\prod D^*$ is merge-free by Theorem~\ref{T2}(c),
+Of the $2^{10}-11=1013$ numbers $1+\prod_{d\in G}(d-1)$ with $G\subseteq D^*$ and $|G|\ge2$, $1001$ have a
+prime factor below $10^6$, and base $2$ is a Fermat witness for the other $12$. So $D^*$ is strongly merge-free, $\prod D^*$ is merge-free by Theorem~\ref{T2}(c),
 and $\Hsf(C)$ gives $\rho(D^*)\le C$. For the second proof, the fibre of the totient $a=2^{12}\cdot23\cdot173\cdot593\cdot683\cdot2693\cdot(12\,658\,967-1)(687\,830\,867-1)$
 is $\{M\,b:\ph(b)=128\}$ with $M=\prod(D^*\setminus\{3,5,17\})$, and its least element is $255M=\prod D^*$
 (\cite{L}; recomputed in \texttt{test\_erdos51.py}, check~3). As $\prod D^*$ is odd, it is merge-free by
@@ -425,19 +428,26 @@ and $27437=4\cdot19^3+1$ are proved by Lucas's test.
 
 \section{Formalisation}\label{Slean}
 
-{\sloppy\texttt{erdos51\_bridge.lean} (943 lines) imports only Mathlib and builds with the repository toolchain
+{\sloppy\texttt{erdos51\_bridge.lean} (1186 lines) imports only Mathlib and builds with the repository toolchain
 (Lean v4.36.0) by \texttt{lake env lean erdos51\_bridge.lean}, with no error, warning or \texttt{sorry}. The main
-theorems depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The file defines:
+theorems depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The kernel
+checks the $1140$ compositeness certificates of Theorem~\ref{T4}(b),(d) by \lean{decide +kernel} in a few
+seconds, which adds no axiom. The file defines:
 \begin{tightlist}
 \item[--] $R$, with $R(a)=0$ for non-totients, and \lean{ratio}, which is $\rho$;
 \item[--] the structure \lean{IsMerge u v B s}, the conditions of Definition~\ref{Dmerge}, and \lean{MergeFree n};
 \item[--] \lean{MergeFreeHyp C}, which is $\Hm(C)$, and \lean{MergeFreeHypSquarefree C}, which is $\Hsf(C)$;
+\item[--] \lean{compositeCert ps x}, a certificate that $x$ is composite: a factor of $x$ in the list
+\lean{ps}, or the Fermat witness $2$, with $2^{x-1}\bmod x$ computed by binary powering (\lean{powMod}, proved
+correct). The factor lists come from trial division below $10^6$;
+\item[--] \lean{recordSet}, which is $D^*$, and \lean{oddPrimes19}, which is $\{3,5,\dots,19\}$;
 \item[--] \lean{Erdos51Statement}, a verbatim copy of the statement \lean{erdos\_51} of Formal
 Conjectures \cite{FC}. The two elaborate to the same proposition, but the file does not import Formal
 Conjectures, so the refutation is proved for the copy.
-\end{tightlist}
-It proves:\par}
+\end{tightlist}\par}
 
+\noindent\begin{minipage}{\textwidth}
+It proves:
 \begin{center}\small
 \begin{tabular}{ll}
 Theorem~\ref{T1} & \lean{totient\_merge}, \lean{ratio\_merge}, \lean{IsMerge.lt}, \lean{IsMerge.odd\_merged},\\
@@ -445,26 +455,34 @@ Theorem~\ref{T1} & \lean{totient\_merge}, \lean{ratio\_merge}, \lean{IsMerge.lt}
 & \lean{sum\_inv\_totient\_le}, \lean{ratio\_merge\_le}\\
 Theorem~\ref{T2}(a),(b) & \lean{IsMerge.prime\_lt\_q}, \lean{IsMerge.exists\_single},\\
 & \lean{mergeFree\_iff\_single}, \lean{mergeFree\_iff}\\
+Strongly merge-free sets & \lean{mergeFree\_prod\_of\_strongly}\\
 The merge of $5145$ & \lean{not\_mergeFree\_5145}\\
 Theorem~\ref{T3} & \lean{exists\_mergeFree}, \lean{mergeFree\_of\_isLeast}, \lean{bridge\_odd}, \lean{bridge},\\
 & \lean{not\_erdos51\_of\_mergeFreeHyp}, \lean{bridge\_squarefree}\\
-Theorem~\ref{T4}(c) & \lean{infinite\_smooth\_shifted\_primes}\\
 Theorem~\ref{T4}(a), $c=88$, $Q=595$ & \lean{no\_merge\_of\_card\_le\_four} (only the compositeness for $j\le4$)\\
+Theorem~\ref{T4}(b) & \lean{oddPrimes19\_cert}, \lean{not\_prime\_totient\_add\_one\_of\_unitary},\\
+& \lean{no\_pure\_merge\_pow300}\\
+Theorem~\ref{T4}(c) & \lean{infinite\_smooth\_shifted\_primes}\\
+Theorem~\ref{T4}(d) & \lean{recordSet\_cert}, \lean{recordSet\_strongly}, \lean{mergeFree\_prod\_recordSet},\\
+& \lean{ratio\_recordSet\_le}, \lean{lt\_of\_mergeFreeHypSquarefree}\\
+Certificates & \lean{powMod\_eq}, \lean{not\_prime\_of\_compositeCert}\\
 Lemma~\ref{Lsplit} & \lean{ratio\_lt\_of\_totient\_eq}
 \end{tabular}
 \end{center}
+\end{minipage}
 
 \section{Status of each claim}\label{Sstat}
 
 \begin{tightlist}
-\item[--] \emph{Proved in Lean:} Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(c), the compositeness
-statement of Theorem~\ref{T4}(a) for $c=88$, $Q=595$, Lemma~\ref{Lsplit}, and the merge of $5145$.
-\item[--] \emph{Proved on paper:} Theorem~\ref{T2}(c), from (b) and Theorem~\ref{T1}(e); Theorem~\ref{T4}(a) in
-general, by elementary group theory, the Chinese remainder theorem and Dirichlet's theorem.
-\item[--] \emph{Proved by computation:} Theorem~\ref{T4}(b) (Miller--Rabin witnesses), the strong merge-freeness of
-$D^*$ in Theorem~\ref{T4}(d) (base-$2$ witnesses), Proposition~\ref{P5}(b) (Lucas proofs and proved composite
-verdicts), Proposition~\ref{P5}(d) (a sieve), and the two examples without prime blocks (proved composite
-verdicts). The fibre in Theorem~\ref{T4}(d) is from \cite{L}, recomputed by \texttt{test\_erdos51.py}.
+\item[--] \emph{Proved in Lean:} Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(b),(c),(d),
+Theorem~\ref{T2}(c) for strongly merge-free sets, the compositeness statement of Theorem~\ref{T4}(a) for $c=88$,
+$Q=595$, Lemma~\ref{Lsplit}, and the merge of $5145$. For Theorem~\ref{T4}(b),(d) the kernel checks $1140$
+compositeness certificates (prime factors and Fermat witnesses).
+\item[--] \emph{Proved on paper:} Theorem~\ref{T2}(c) in general, from (b) and Theorem~\ref{T1}(e);
+Theorem~\ref{T4}(a) in general, by elementary group theory, the Chinese remainder theorem and Dirichlet's theorem.
+\item[--] \emph{Proved by computation:} Proposition~\ref{P5}(b) (Lucas proofs and proved composite verdicts),
+Proposition~\ref{P5}(d) (a sieve), and the two examples without prime blocks (proved composite verdicts). The
+fibre in the second proof of Theorem~\ref{T4}(d) is from \cite{L}, recomputed by \texttt{test\_erdos51.py}.
 \item[--] \emph{Computed:} Proposition~\ref{P5}(a),(c), Table~\ref{tab} and the absorption example. Every prime
 found there is proved by Lucas's test. The equality $\ph(m)=\ph(n)$ follows from Theorem~\ref{T1}(a); in the
 absorption example it is also checked exactly. These are examples, not exhaustive searches.

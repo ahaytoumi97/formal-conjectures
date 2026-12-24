@@ -56,7 +56,7 @@ All three files compile with no error, warning or `sorry` on Lean `v4.36.0` with
 |---|---|
 | [`test_erdos51_barrier.lean`](test_erdos51_barrier.lean) | Barrier theorem and its converse (Thm 4). |
 | [`erdos51_valuations.lean`](erdos51_valuations.lean) | Valuation balance (Prop. 2) and the forced-21 criterion (Thm 5). |
-| [`erdos51_bridge.lean`](erdos51_bridge.lean) | Merges, the merge-free criterion and the bound $R(a)\le2C$ (`erdos51_bridge.pdf`, Section 7). |
+| [`erdos51_bridge.lean`](erdos51_bridge.lean) | Merges, the merge-free criterion, the bound $R(a)\le2C$, and 1140 compositeness certificates for Theorem 4(b),(d) (`erdos51_bridge.pdf`, Section 7). |
 
 ```bash
 lake env lean test_erdos51_barrier.lean
@@ -151,8 +151,8 @@ cc -O2 -o triples51 test_erdos51_triples.c && ./triples51 1300000000 6.5 3
 | `cc -O2 -o rigid51 test_erdos51_rigid.c -lm` | Exhaustive search over $a=2^Xm$, $m$ odd. Run `./rigid51 lo hi step res U thr maxD`; see the header for an example. |
 | `python3 test_erdos51_deadzone.py` | Union-bound thresholds of `erdos51_deadzone.pdf` (about 1 min). |
 | `python3 test_erdos51_merge.py merges` | Greedy pure merges, Table 1 of `erdos51_bridge.pdf`; every new prime is proved by Lucas's test (a few minutes). `big` runs all odd primes below $10^5$. |
-| `python3 test_erdos51_merge.py absorb` | $\prod_{3\le p\le19}p^{300}$ has no pure merge, but a merge with absorption (about 20 s). |
-| `python3 test_erdos51_merge.py mergefree` | The record set $D^*$ is strongly merge-free; greedy merge-free searches (about 1 min). |
+| `python3 test_erdos51_merge.py absorb` | $\prod_{3\le p\le19}p^{300}$ has no pure merge (also proved in Lean), but a merge with absorption (about 20 s). |
+| `python3 test_erdos51_merge.py mergefree` | The record set $D^*$ is strongly merge-free (also proved in Lean); greedy merge-free searches (about 1 min). |
 | `python3 test_erdos51_merge.py mfmax` | All $2^{22}$ sets of odd primes $\le83$: 399 merge-free, largest ratio at $\{3,5,17,47\}$ (about 2.5 min). |
 | `python3 test_erdos51_merge.py scan` | Merge-free odd $n\le10^8$, with and without prime blocks, and a direct check of the definition for $n<10^5$ (about 20 s). |
 
