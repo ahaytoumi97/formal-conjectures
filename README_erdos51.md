@@ -4,14 +4,17 @@
 Here $a$ is a totient and $\ell(a)=\min\{n:\varphi(n)=a\}$.
 
 This directory holds our results on the seeds $N=\prod_{p\le y}p^{e_p}$, whose totients $a=\varphi(N)$
-are natural candidates for large $R$. **Nothing here decides Problem 51.**
+are natural candidates for large $R$. The note `erdos51_bridge.pdf` treats all totients, through merges.
+**Nothing here decides Problem 51.**
 
 **Status.** The work is AI-assisted. No part has been read by a human expert. Agents with fresh
 context refereed the proofs and the two C programs; see "Status, checks and gaps" in the consolidated note. The
 analytic theorems depend on published sieve and prime-number-theorem inputs (E1–E8 in the note). We
-checked their statements, not their proofs.
+checked their statements, not their proofs. Two agent passes refereed `erdos51_bridge.pdf`; its Section 8 says
+how each claim was checked.
 
 Main reference: [`erdos51_consolidated.pdf`](erdos51_consolidated.pdf) (source: `erdos51_consolidated.tex`).
+Later notes: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf) and [`erdos51_bridge.pdf`](erdos51_bridge.pdf).
 
 ## Results
 
@@ -21,13 +24,16 @@ Main reference: [`erdos51_consolidated.pdf`](erdos51_consolidated.pdf) (source: 
 | Bound 36 | $\limsup R(\varphi(N_y))\le 36$ for the squarefree primorial $N_y=\prod_{p\le y}p$. More generally $36/(9\lambda-8)$ if exponent 1 holds only on a window at height $y^\lambda$, $\lambda>8/9$. The proof uses carrier primes. | Thm 2 |
 | Two-stage hybrid | If $e_p=1$ for $p\le y^\lambda$ and $e_p\ge2$ above, then $\limsup R(\varphi(N))\le C(\lambda)<\infty$ for every $\lambda<\lambda^*=0.5501\ldots$. Here $\lambda^*$ is the root of $\lambda=e(1-\lambda)^2$. Examples: $C(0.4)=37.8$, $C(0.469)=32.3$. | Thm 3 |
 | Dead zone | For $\lambda^*\le\lambda\le 8/9$ the method fails, and we isolate why. The proof reduces to one density statement for primes $q\equiv1 \pmod{M_b}$. The dead zone $(y^{\lambda/2-\rho},y^\lambda]$ has logarithmic length close to $\log 2$. The sieve input for it is missing. This is an obstruction to the method, not a counterexample. | Prop. 3, Sect. 6 |
+| Dead zone: published inputs | No published level-of-distribution theorem gives the needed asymptotic for the moduli $M_b\sigma$ with a prime $\sigma>y^{1/2}$. Averaged Brun–Titchmarsh bounds would extend Thm 3 to $\lambda<0.5969$, or $\lambda<0.6195$ with a 2025 preprint; this part is a sketch. To close the gap, the union bound needs level $0.8180$ in Lemma 13(i), or $0.6039$ in Lemmas 9 and 13 together. No such level is known. | `erdos51_deadzone.pdf` |
+| Merges | A merge replaces a unitary divisor $g$ of an odd $n$ by the prime $\varphi(g)s+1$, where $s$ is taken out of the rest of $n$ ($s\ge2$ if $g$ is prime). It keeps $\varphi$ and makes $n$ smaller. If every odd merge-free $n$ has $n/\varphi(n)\le C$, then $R(a)\le 2C$ for every totient $a$. This hypothesis is stronger than a negative answer, so it is not a reduction. Being merge-free is a finite list of compositeness conditions. The hypothesis needs $C\ge2.0449755486$, and no odd merge-free $n\le10^8$ has a larger ratio. | `erdos51_bridge.pdf` (Lean) |
 | Barrier theorem | Let $S$ be a finite prime set with every $p-1$ $S$-smooth, $a_K=\varphi(\prod_{p\in S}p^K)$, and $Q_S$ the primes $q\notin S$ with $q-1$ $S$-smooth. If $Q_S$ is finite, every preimage of $a_K$ is divisible by all of $S$ for large $K$, and $R(a_K)=\rho(S)$. If $Q_S$ is infinite, $R(a_K)\le\rho(S)(1-1/\max S)(1+2^{1-K})$ for infinitely many $K$. | Thm 4 (Lean) |
 | Forced 21 | Exact criterion for "21 divides every preimage of $4\cdot3^Y7^Z$". There are 144 such pairs with $Y,Z\le200$. | Thm 5 (Lean) |
 | OEIS A393265 | The next term is $575\,651\,577\,856=2^{17}\cdot23\cdot257\cdot743$. | Thm 6(a) |
 | Forced odd triple | The least totient all of whose preimages are divisible by three fixed odd primes is $103\,240=2^3\cdot5\cdot29\cdot89$. Its preimages are $n$ and $2n$ with $n=11\cdot59\cdot179=116\,171$. | Thm 6(b) |
 
-Not proved: Problem 51 itself, the range $\lambda^*\le\lambda\le 8/9$, and
-"$\limsup\le 36$ for all $1\le e_p\le o(\log y)$". See the "Not proved" list in the note.
+Not proved: Problem 51 itself, the range $\lambda^*\le\lambda\le 8/9$,
+"$\limsup\le 36$ for all $1\le e_p\le o(\log y)$", and the merge-free hypothesis for any $C$. See the
+"Not proved" list in the consolidated note and Section 8 of `erdos51_bridge.pdf`.
 
 ### A393265
 
@@ -43,24 +49,27 @@ $49\,348\,720$, which forces $11\cdot59\cdot179\cdot479$. The census is in `erdo
 
 ## Lean 4 formalisations
 
-Both files compile with no error, warning or `sorry` on Lean `v4.34.1` with Mathlib. They are standalone
+All three files compile with no error, warning or `sorry` on Lean `v4.36.0` with Mathlib. They are standalone
 (`import Mathlib`).
 
 | File | Content |
 |---|---|
 | [`test_erdos51_barrier.lean`](test_erdos51_barrier.lean) | Barrier theorem and its converse (Thm 4). |
 | [`erdos51_valuations.lean`](erdos51_valuations.lean) | Valuation balance (Prop. 2) and the forced-21 criterion (Thm 5). |
+| [`erdos51_bridge.lean`](erdos51_bridge.lean) | Merges, the merge-free criterion and the bound $R(a)\le2C$ (`erdos51_bridge.pdf`, Section 7). |
 
 ```bash
 lake env lean test_erdos51_barrier.lean
 lake env lean erdos51_valuations.lean
+lake env lean erdos51_bridge.lean
 ```
 
 Run these in a Lake project that depends on Mathlib, for example this repository. Each takes about 40 seconds.
 
 ## Reproduction
 
-All programs run from the repository root. The Python scripts need `sympy`.
+All programs run from the repository root. The Python scripts need `sympy`. `test_erdos51_merge.py` also needs
+`numpy`, and `test_erdos51_deadzone.py` needs `numpy` and `scipy`.
 
 ### Exhaustive computation for A393265 (Thm 6(a))
 
@@ -140,9 +149,16 @@ cc -O2 -o triples51 test_erdos51_triples.c && ./triples51 1300000000 6.5 3
 | `python3 test_erdos51_cover.py` | No covering congruence certifies the forced-21 criterion (about 1 min). |
 | `cc -O2 -o sieve51 test_erdos51_sieve.c && ./sieve51 1300000000 6.5` | Brute-force least preimages up to $2\cdot10^8$ (6.5 GB, 25 s). |
 | `cc -O2 -o rigid51 test_erdos51_rigid.c -lm` | Exhaustive search over $a=2^Xm$, $m$ odd. Run `./rigid51 lo hi step res U thr maxD`; see the header for an example. |
+| `python3 test_erdos51_deadzone.py` | Union-bound thresholds of `erdos51_deadzone.pdf` (about 1 min). |
+| `python3 test_erdos51_merge.py merges` | Greedy pure merges, Table 1 of `erdos51_bridge.pdf`; every new prime is proved by Lucas's test (a few minutes). `big` runs all odd primes below $10^5$. |
+| `python3 test_erdos51_merge.py absorb` | $\prod_{3\le p\le19}p^{300}$ has no pure merge, but a merge with absorption (about 20 s). |
+| `python3 test_erdos51_merge.py mergefree` | The record set $D^*$ is strongly merge-free; greedy merge-free searches (about 1 min). |
+| `python3 test_erdos51_merge.py mfmax` | All $2^{22}$ sets of odd primes $\le83$: 399 merge-free, largest ratio at $\{3,5,17,47\}$ (about 2.5 min). |
+| `python3 test_erdos51_merge.py scan` | Merge-free odd $n\le10^8$, with and without prime blocks, and a direct check of the definition for $n<10^5$ (about 20 s). |
 
 Notes: all of these are tests of the mathematics, not of Mathlib. The files in `erdos51_leshner_audit.*`,
 `erdos51_squarefree.*` and `erdos51_sparse_note.*` are supporting notes, folded into the consolidated note.
+`erdos51_deadzone.*` and `erdos51_bridge.*` are later notes, not folded in.
 
 ## Files
 
@@ -152,7 +168,9 @@ Notes: all of these are tests of the mathematics, not of Mathlib. The files in `
 | `erdos51_leshner_audit.{tex,pdf}` | Audit of Leshner's $\limsup\le5$ bound. |
 | `erdos51_squarefree.{tex,pdf}` | Squarefree primorials, forced 21, triple census. |
 | `erdos51_sparse_note.{tex,pdf}` | Mixed exponents and thinned supports. |
-| `erdos51_valuations.lean`, `test_erdos51_barrier.lean` | Lean 4 files. |
+| `erdos51_deadzone.{tex,pdf}` | What published results give for the dead zone of Prop. 3 (7 pages). |
+| `erdos51_bridge.{tex,pdf}` | Merges and merge-free numbers (8 pages). |
+| `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean` | Lean 4 files. |
 | `test_erdos51*.py`, `test_erdos51*.c` | Checks and exhaustive searches. |
 
 Build a note with `tectonic -X compile erdos51_consolidated.tex`.

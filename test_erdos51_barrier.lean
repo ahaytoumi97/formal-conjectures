@@ -244,7 +244,7 @@ theorem forced {S : Finset ℕ} (hS : PhiClosed S) {K : ℕ}
   rw [Finset.sum_union hdisj] at h3
   have h4 : ∑ q ∈ QK S K, (q - 1).factorization p =
       ∑ q ∈ QK S K, padicValNat p (q - 1) :=
-    Finset.sum_congr rfl fun q _ => Nat.factorization_def _ hpp
+    Finset.sum_congr rfl fun q _ => (Nat.factorization_def _ hpp).trans Nat.padicValNat_def.symm
   omega
 
 /-- The prime factors of the seed are the elements of `S`. -/
@@ -360,7 +360,8 @@ private theorem competitor_aux_prod_pow {T : Finset ℕ} {n : ℕ} (hn : n ≠ 0
     exact hT r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
   conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
   rw [Finsupp.prod_of_support_subset _ hsub _ (fun r _ => pow_zero r)]
-  exact Finset.prod_congr rfl fun r hr => by rw [Nat.factorization_def n (hTp r hr)]
+  exact Finset.prod_congr rfl fun r hr => by
+    rw [Nat.factorization_def n (hTp r hr), Nat.padicValNat_def]
 
 /-- The exponent bookkeeping behind `totient_competitor`, for abstract exponents `c` and `v`. -/
 private theorem competitor_aux_combine {S : Finset ℕ} {p : ℕ} (hp : p ∈ S) (c v : ℕ → ℕ)
@@ -488,7 +489,9 @@ theorem competitor_ratio_le {S : Finset ℕ} (hS : PhiClosed S) (hne : S.Nonempt
       one_div_le_one_div_of_le (by linarith) hmaxle
     linarith
   have hpow : (2 : ℚ) ^ padicValNat p (q - 1) ≤ (q : ℚ) - 1 := by
-    have hdvd : p ^ padicValNat p (q - 1) ∣ q - 1 := pow_padicValNat_dvd
+    have hdvd : p ^ padicValNat p (q - 1) ∣ q - 1 := by
+      rw [Nat.padicValNat_def]
+      exact pow_multiplicity_dvd p (q - 1)
     have hle : p ^ padicValNat p (q - 1) ≤ q - 1 :=
       Nat.le_of_dvd (Nat.sub_pos_of_lt hqp.one_lt) hdvd
     have h2 : 2 ^ padicValNat p (q - 1) ≤ p ^ padicValNat p (q - 1) :=
@@ -530,7 +533,7 @@ theorem exists_large_valuation {S : Finset ℕ} (hS : PhiClosed S) (hne : S.None
     conv_rhs => rw [← Nat.prod_factorization_pow_eq_self hq1]
     rw [Finsupp.prod_of_support_subset (s := S)]
     · exact Finset.prod_congr rfl fun r hr => by
-        rw [Nat.factorization_def _ (hS.prime r hr)]
+        rw [Nat.factorization_def _ (hS.prime r hr), Nat.padicValNat_def]
     · intro r hr
       rw [Nat.support_factorization] at hr
       exact hq.2.2 r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
@@ -700,7 +703,7 @@ theorem barrier_hyp_two :
     rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
       e1, e2, e4, e8, e16]
-    simp only [padicValNat.prime_pow]
+    simp only [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
   calc (∑ q ∈ QK {2} 33, padicValNat 2 (q - 1)) + 1
       ≤ (∑ q ∈ ({3, 5, 17, 257, 65537} : Finset ℕ), padicValNat 2 (q - 1)) + 1 :=

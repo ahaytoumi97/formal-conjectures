@@ -1,0 +1,498 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheoremstyle{tight}{3pt plus 1pt}{2pt plus 1pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{tight}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheoremstyle{tightrm}{3pt plus 1pt}{2pt plus 1pt}{\normalfont}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{tightrm}
+\newtheorem{definition}{Definition}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\ph}{\varphi}
+\newcommand{\hd}[1]{\par\vspace{2pt}\noindent\textbf{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\Hm}{\mathsf H}
+\newcommand{\Hsf}{\mathsf H_{\mathrm{sf}}}
+\linespread{0.98}
+\setlength{\parskip}{0pt plus 1pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{7pt plus 2pt minus 1pt}{3pt}{\normalfont\large\bfseries}}
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep2pt\relax
+\trivlist\item[\hskip\labelsep\itshape#1\@addpunct{.}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\newcommand{\rbib}[2]{\if@filesw\immediate\write\@auxout{\string\bibcite{#1}{#2}}\fi
+\par\noindent\hypertarget{cite.#1}{\textbf{[#2]}}~}
+\makeatother
+\newenvironment{tightlist}{\begin{list}{}{\setlength{\topsep}{1pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\leftmargin}{2.1em}\setlength{\labelwidth}{1.6em}}}{\end{list}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Merge-free integers and Erd\H{o}s Problem 51}\\[5pt]
+Note on Erd\H{o}s Problem 51 \quad$\cdot$\quad 24 December 2026
+\end{center}
+
+\noindent\textbf{Abstract.}
+For a totient $a$ let $R(a)=\min\{n:\ph(n)=a\}/a$. Erd\H{o}s Problem~51 asks whether $R$ is unbounded. A
+\emph{merge} replaces a unitary divisor $g$ of an odd $n$ by the prime $q=\ph(g)s+1$, where the factor $s$ is
+taken out of the rest of $n$, and $s\ge2$ if $g$ is prime. A merge preserves $\ph$ and makes $n$ smaller, so repeated merging ends at a
+\emph{merge-free} number with the same totient. We prove that an odd $n$ is merge-free exactly when every such
+candidate $q$ is composite or divides $n$. The hypothesis $\Hm(C)$, that every odd merge-free $n$ has
+$n/\ph(n)\le C$, gives $R(a)\le2C$ for every totient $a$. So $\Hm(C)$ would refute the Formal Conjectures
+statement of Problem~51. $\Hm(C)$ is stronger than a negative answer, because the odd part of every least preimage is
+merge-free. Its interest is that it replaces a least preimage, a minimum over a whole fibre, by a finite list
+of compositeness conditions. These results are formalised in Lean~4 with Mathlib, without \texttt{sorry}. We
+then show where merges stop. A residue class can block all groups of at most $k$ of its primes by congruences
+modulo $\lfloor\log_2k\rfloor+\pi(k)-1$ primes, and not with fewer; no class blocks every group size.
+Pure merges can fail for large exponents. $\Hm(C)$ implies an open case of the problem of smooth shifted
+primes, and it needs $C\ge2.0449755486$. Among all sets of odd primes up to $83$, the merge-free set with the
+largest ratio is $\{3,5,17,47\}$, and no odd merge-free $n\le10^8$ has ratio above $2.0413789$. Prime blocks are
+needed: without them, $5145=3\cdot5\cdot7^3$, with ratio $2.1875$, would be merge-free. Nothing here decides
+Problem~51.
+
+\section{Setting and results}\label{Sres}
+
+Throughout, $p,q,r,d,\ell$ are primes and $\ph$ is Euler's function. For a totient $a$ let
+$n_a=\min\{n:\ph(n)=a\}$ and $R(a)=n_a/a$; Erd\H{o}s Problem~51 \cite{E} asks whether $R$ is unbounded. For
+$n\ge1$ put $\rho(n)=n/\ph(n)=\prod_{r\mid n}r/(r-1)$, and for a
+finite set $S$ of primes put $\rho(S)=\prod_{r\in S}r/(r-1)$. So $\rho(n)$ depends only on the primes of $n$, and
+$\rho$ is multiplicative on coprime factors. If $\ph(m)=a$ then $R(a)\le\rho(m)$. A divisor $g$ of $n$ is
+\emph{unitary} if $\gcd(g,n/g)=1$.
+
+\begin{definition}[merges]\label{Dmerge}
+Let $u\ge1$, and let $B$ be a finite set of integers $g>1$ such that $u$ and the elements of $B$ are pairwise
+coprime. Let $s:B\to\mathbb Z_{\ge1}$ with $s(g)\ge2$ for every prime $g\in B$, and let $v\ge1$ have the same prime
+factors as $u$ and satisfy $v\prod_{g\in B}s(g)=u$. Put $q(g)=\ph(g)s(g)+1$. The data $(u,v,B,s)$ form a \emph{merge system} if the
+$q(g)$ are distinct primes and none of them divides $v$. The system \emph{merges} $n=u\prod_{g\in B}g$ into
+$m=v\prod_{g\in B}q(g)$. We call the $g$ \emph{blocks}, $u$ the \emph{kept part}, and say that $s(g)$ is
+\emph{absorbed}. The system is \emph{pure} if $s\equiv1$; then $v=u$ and $q(g)=\ph(g)+1$. A number $n$ is
+\emph{merge-free} if no merge system with $B\ne\emptyset$ merges $n$.
+\end{definition}
+
+\noindent Each block is a unitary divisor of $n$. Absorption lowers the exponents of kept primes but keeps every
+kept prime. A prime block must absorb something: with $s(g)=1$ it would give $q(g)=g$.
+
+\begin{theorem}[merges]\label{T1}
+Let $(u,v,B,s)$ merge $n$ into $m$.
+\begin{tightlist}
+\item[\textup{(a)}] $\ph(m)=\ph(n)$.
+\item[\textup{(b)}] $\rho(m)=\rho(u)\prod_{g\in B}\bigl(1+1/(\ph(g)s(g))\bigr)$.
+\item[\textup{(c)}] If $B\ne\emptyset$, then $m<n$.
+\item[\textup{(d)}] If $n$ is odd, so is $m$. If $n$ is squarefree, so is $m$.
+\item[\textup{(e)}] If $u$ is squarefree, the system is pure and has no prime block.
+\item[\textup{(f)}] If every block is odd and not prime, then $\sum_{g\in B}1/\ph(g)\le\frac12$, so
+$\rho(m)\le e^{1/2}\rho(u)\le\frac53\rho(u)$.
+\end{tightlist}
+\end{theorem}
+
+\noindent Part (a) is a blockwise form of the case $C=1$, $A=\prod_gs(g)$ of the identity \cite[Lemma~1]{C}, in
+which the new primes lie outside the support of $n$; here $q(g)$ may also be a prime of another block. The proof
+is the same. When $1+\prod_{d\in G}(d-1)$ is prime, it has the same totient as $\prod_{d\in G}d$; this identity
+behind a pure merge is elementary, and we claim no novelty for it. The bound in (f) needs blocks that are not
+prime: over prime blocks, $\sum1/\ph(g)=\sum1/(p-1)$ is unbounded.
+
+\begin{theorem}[one block suffices]\label{T2}
+Let $n$ be odd.
+\begin{tightlist}
+\item[\textup{(a)}] If a merge system with $B\ne\emptyset$ merges $n$, so does a merge system with exactly one
+block: the block $g\in B$ with the largest $q(g)$, with kept part $n/g$.
+\item[\textup{(b)}] $n$ is merge-free if and only if the following holds. Whenever $n=ug$ with $\gcd(u,g)=1$ and
+$g>1$, and $vt=u$ with $v$ having the same prime factors as $u$ and with $t\ge2$ if $g$ is prime, the number
+$\ph(g)t+1$ is composite or divides $n$.
+\item[\textup{(c)}] If $n=\prod_{d\in D}d$ is squarefree, then $n$ is merge-free if and only if, for every
+$G\subseteq D$ with $|G|\ge2$, the number $1+\prod_{d\in G}(d-1)$ is composite or lies in $D$.
+\end{tightlist}
+\end{theorem}
+
+\noindent We call a finite set $D$ of odd primes \emph{merge-free} if $\prod D$ is, and \emph{strongly
+merge-free} if all the numbers in (c) are composite.
+
+\begin{definition}[the hypothesis]\label{DH}
+For $C>0$, $\Hm(C)$ states: every odd merge-free $n$ has $\rho(n)\le C$. $\Hsf(C)$ states the same for odd
+squarefree $n$, that is, $\rho(D)\le C$ for every merge-free set $D$ of odd primes.
+\end{definition}
+
+\begin{theorem}[descent and the bridge]\label{T3}
+\begin{tightlist}
+\item[\textup{(a)}] Repeated merging turns every odd $n$ into a merge-free odd $m\le n$ with $\ph(m)=\ph(n)$. If
+$n$ is squarefree, so is $m$.
+\item[\textup{(b)}] If $2^en$ is the least preimage of its totient and $n$ is odd, then $n$ is merge-free.
+\item[\textup{(c)}] If $\Hm(C)$ holds, then $R(\ph(n))\le C$ for every odd $n$, and $R(a)\le2C$ for every
+totient $a$. In particular the statement \lean{erdos\_51} of Formal Conjectures \cite{FC} is false.
+\item[\textup{(d)}] If $\Hsf(C)$ holds, then $R(\ph(n))\le C$ for every squarefree $n$.
+\end{tightlist}
+\end{theorem}
+
+\hd{How strong $\Hm$ is.} By (b), $\Hm(C)$ applied to least preimages says that the odd part of $n_a$ has ratio
+at most $C$ for every totient $a$. As $\rho(2^e)\le2$, this is the negative answer to Problem~51 up to a factor
+$2$. So $\Hm(C)$ strengthens the negative answer; it does not reduce it to something weaker. The two differ
+because a merge-free number need not be the odd part of a least preimage: $33$ is merge-free, since
+$\ph(33)+1=21$, but $\ph(25)=\ph(33)$. What $\Hm$ gains is locality. By Theorem~\ref{T2}, being merge-free is a
+finite list of compositeness conditions on explicit numbers, while being a least preimage is a condition on a
+whole fibre. The proof of (a)--(c) uses only that merges preserve $\ph$ and oddness and make $n$ smaller. Any
+larger family of such moves gives a weaker hypothesis with the same conclusion.
+
+\hd{Why prime blocks are allowed.} The number $5145=3\cdot5\cdot7^3$ has $\rho=35/16=2.1875$. Its seven candidates
+$\ph(g)t+1$ with $g$ not prime are $9$, $57$, $393$ (block $15$, $t=1,7,49$) and $295$, $589$, $1177$, $2353$
+(blocks $7^3$, $3\cdot7^3$, $5\cdot7^3$, $5145$), all composite. The prime block $5$ with $t=7$ gives the prime
+$29$, and $5145$ merges into $3\cdot7^2\cdot29=4263$. Without prime blocks, $5145$ would be merge-free. So would
+$3\cdot5\cdot7^{32}\cdot19^{25}$, with $\rho=665/288=2.3090$: every candidate $8t+1$ of its block $15$ is divisible
+by $3$, since $t$ is a product of primes $\equiv1\pmod3$, and a computation shows that no other candidate is a prime
+not dividing $n$. So without prime blocks $\Hm(C)$ would need $C\ge2.309$.
+
+\begin{theorem}[where merges stop]\label{T4}
+\begin{tightlist}
+\item[\textup{(a)}] \textup{(Bounded groups.)} Let $Q$ be odd, $\gcd(c,Q)=1$, and say that $c\bmod Q$
+\emph{blocks} the size $j$ if some prime $\ell\mid Q$ divides $1+(c-1)^j$. Let $k\ge2$ and
+$N(k)=\lfloor\log_2k\rfloor+\pi(k)-1$.
+\begin{tightlist}
+\item[\textup{(i)}] Each prime $\ell\mid Q$ blocks at most one of the sizes $2,4,8,\dots$ and $3,5,7,11,\dots$
+(the odd primes). So $c\bmod Q$ blocks all sizes $2,\dots,k$ only if $\omega(Q)\ge N(k)$, and it never blocks
+all sizes.
+\item[\textup{(ii)}] Some $c\bmod Q$ with $\omega(Q)=N(k)$ blocks all sizes $2,\dots,k$; for $k=4$, the class
+$88\bmod595$ does.
+\end{tightlist}
+If $c\bmod Q$ blocks $j$, then $1+\prod_{d\in G}(d-1)$ is composite for every set $G$ of $j$ primes
+$d\equiv c\pmod Q$ with $d>Q$. Hence, for every $k$ and $C$, $\Hsf(C)$ is false if blocks may contain at most
+$k$ primes.
+\item[\textup{(b)}] \textup{(Large exponents.)} For $n=\prod_{3\le p\le19}p^{300}$ every number $\ph(g)+1$, with
+$g>1$ a unitary divisor of $n$, is composite. So $n$ has no pure merge, although $\rho(n)=2.9236$. It has merges
+with absorption (Section~\ref{Snum}).
+\item[\textup{(c)}] \textup{(Smooth shifted primes.)} Assume $\Hm(C)$. If $P$ is a finite set of odd primes with
+$\rho(P)>C$, there are infinitely many primes $q$ such that every prime factor of $q-1$ is at most $\max P$.
+\item[\textup{(d)}] \textup{(The constant.)} Let
+\[D^*=\{3,\,5,\,17,\,47,\,347,\,1187,\,1367,\,5387,\,12\,658\,967,\,687\,830\,867\}.\]
+Then $D^*$ is strongly merge-free, so $\prod D^*$ is merge-free. Hence $\Hsf(C)$, and so $\Hm(C)$, needs
+$C\ge\rho(D^*)=2.0449755486\ldots$
+\end{tightlist}
+\end{theorem}
+
+\noindent In (a), the class $88\bmod595$ blocks the sizes $2,3,4,6$ but not $5$; its subclass $1873\bmod6545$
+also blocks $5$ but not $7$. In Table~\ref{tab}, greedy merging of these two classes uses groups of exactly $5$
+and $7$ primes. In (c), the conclusion is open for every fixed bound on the prime factors of $q-1$
+(Section~\ref{Sstat2}), so any proof of $\Hm(C)$ must solve an open problem. A corollary of the barrier theorem
+of \cite{B} gives the same conclusion from the bound $R\le2C$ of Theorem~\ref{T3}(c); the proof of (c) shows which
+merge produces $q$. In (d), $\prod D^*$ is also the least preimage of the totient behind the best known lower
+bound $\sup R\ge\rho(D^*)$ \cite{L}, which gives a second proof that it is merge-free (Theorem~\ref{T3}(b)).
+
+\begin{proposition}[computations]\label{P5}
+\begin{tightlist}
+\item[\textup{(a)}] For every row of Table~\ref{tab}, one round of greedy merging turns $n=\prod_{d\in D}d^{e_d}$,
+with $e_d=1$ unless the row says otherwise, into a preimage $m$ of $\ph(n)$ with $\rho(m)<1.0007$. For the $9591$ odd primes below $10^5$ it gives
+$\rho(D)=10.256$ and $\rho(m)=1.0001$.
+\item[\textup{(b)}] Of the $2^{22}$ sets of odd primes $\le83$, exactly $399$ are merge-free, and all of them are
+strongly merge-free. The largest ratio among them is $\rho(\{3,5,17,47\})=11985/5888=2.0354959$, and the next is
+$\rho(\{3,5,17,83\})=2.0164825$.
+\item[\textup{(c)}] Adding primes below $10^5$ while the set stays strongly merge-free, in $39$ randomised
+orders, gives at best the first eight primes of $D^*$, with $\rho=2.0449753841$.
+\item[\textup{(d)}] Among the odd $n\le10^8$, exactly $166$ merge-free ones have $\rho(n)>2$, and none has
+$\rho(n)>\rho(D^*)$. The largest ratio among them is $\rho(3\cdot5\cdot17\cdot47\cdot347)=2.0413789$. Without
+prime blocks there would be $329$ such $n$, and $156$ of them, the least $5145$, would have $\rho(n)>\rho(D^*)$.
+\end{tightlist}
+\end{proposition}
+
+\noindent Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(c), and the merge of $5145$, are proved in
+Lean (Section~\ref{Slean}). Section~\ref{Sstat} lists how every claim was checked.
+
+\section{Proofs of Theorems~\ref{T1} and \ref{T2}}\label{Sp1}
+
+\begin{proof}[Proof of Theorem~\ref{T1}]
+(a) As $u$ and $v$ have the same primes, $\ph(u)/u=\ph(v)/v$. Hence $\ph(u)=\ph(v)\prod_gs(g)$. The factors
+$v$ and $q(g)$ of $m$ are pairwise coprime, since the $q(g)$ are distinct primes that do not divide $v$. So
+\[\ph(m)=\ph(v)\prod_{g\in B}(q(g)-1)=\ph(v)\prod_{g\in B}s(g)\prod_{g\in B}\ph(g)=\ph(u)\prod_{g\in B}\ph(g)=\ph(n).\]
+(b) By multiplicativity, $\rho(m)=\rho(v)\prod_g q(g)/(q(g)-1)$, and $\rho(v)=\rho(u)$.
+
+(c) Let $g$ be a block. If $g$ is not prime, then $\ph(g)\le g-2$, since $\ph(g)<g$ and $\ph(g)=g-1$ only for
+primes; so $q(g)<g\,s(g)$. If $g$ is prime, then $s(g)\ge2$ and $q(g)=(g-1)s(g)+1<g\,s(g)$. Hence
+$m=v\prod_gq(g)<v\prod_gs(g)\prod_gg=n$.
+
+(d) If $n$ is odd, then $v\mid n$ is odd, and $q(g)$ is odd because $g>2$ makes $\ph(g)$ even. If $n$ is
+squarefree, so is $v\mid n$, and the $q(g)$ are distinct primes that do not divide $v$.
+
+(e) If a prime $r$ divides $S=\prod_gs(g)$, then $r\mid u$, so $r\mid v$, and $r^2\mid vS=u$. So $S=1$, hence
+$s\equiv1$, and no block is prime.
+
+(f) Let $g$ be an odd block with least prime factor $p$. As $g$ is not prime, $g=pg'$ with $g'>1$, and the least
+prime factor $p'$ of $g'$ is at least $p$. Since $\ph$ is supermultiplicative and $\ph(p')\mid\ph(g')$,
+$\ph(g)\ge(p-1)\ph(g')\ge(p-1)(p'-1)\ge(p-1)^2$. Distinct blocks are coprime, so their least prime factors are
+distinct odd primes $2i+1$ with distinct $i\ge1$. Hence $\sum_g1/\ph(g)\le\sum_{i\ge1}1/(4i^2)=\pi^2/24<\frac12$.
+Now $1+x\le e^x$ and $1/(\ph(g)s(g))\le1/\ph(g)$ give $\prod_g(1+1/(\ph(g)s(g)))\le e^{1/2}$, and
+$e^{1/2}\le(2+\frac12)/(2-\frac12)=\frac53$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{T2}]
+(a) First, every prime factor $p$ of an odd block $g$ satisfies $p<q(g)$. If $g$ is not prime, then $g=pg'$ with
+$g'>1$ odd, so $g'\ge3$ and $\ph(g')\ge2$, and $\ph(g)\ge(p-1)\ph(g')\ge2(p-1)\ge p$; hence $q(g)>p$. If $g$ is
+prime, then $p=g$ and $q(g)=(g-1)s(g)+1\ge2g-1>g$.
+
+Let $g\in B$ have the largest $q=q(g)$. Put $u'=u\prod_{g'\ne g}g'$ and $v'=v\prod_{g'\ne g}s(g')g'$, the products
+over $g'\in B\setminus\{g\}$. Then $v's(g)=u'$, and $v'$ has the same primes as $u'$, because the primes of each
+$s(g')$ divide $u$. The block $g$ is coprime to $u'$, and $s(g)$ is unchanged. It remains to show $q\nmid v'$. First, $q\nmid v$. Next,
+$q\nmid s(g')$, since the primes of $s(g')$ divide $u$ and hence $v$. Finally, if $q\mid g'$ for some $g'\ne g$,
+then $q<q(g')\le q$ by the first step, which is impossible. So $(u',v',\{g\},s)$ merges $n=u'g$.
+
+(b) By (a), $n$ is merge-free if and only if no merge system with one block merges it. Such a system is
+$(u,v,\{g\},s)$ with $n=ug$. With $t=s(g)$, it exists exactly when the conditions in (b) hold and
+$q=\ph(g)t+1$ is a prime that does not divide $v$. A prime divides $v$ if and only if it divides $u$, and
+$q\nmid g$ by the first step. So $q\nmid v$ if and only if $q\nmid n$.
+
+(c) Every divisor of a squarefree $n$ is unitary, and the divisors $g>1$ that are not prime are the products
+$\prod_{d\in G}d$ with $|G|\ge2$, with $\ph(g)=\prod_{d\in G}(d-1)$. As $u$ is squarefree, $v=u$ and $t=1$, as
+in the proof of Theorem~\ref{T1}(e), so $g$ is not prime. A prime divides $n$ if and only if it lies in $D$.
+\end{proof}
+
+\begin{lemma}[no splitting]\label{Lsplit}
+Let $d\ge3$ be prime and $m\ne d$ with $\ph(m)=d-1$. Then $\rho(m)>\rho(d)$.
+\end{lemma}
+
+\begin{proof}
+As $\ph(m)=d-1\ge2$, $m\ge3$, so $\ph(m)\le m-1$ and $m\ge d$. Hence $m>d$ and $\rho(m)=m/(d-1)>d/(d-1)$.
+\end{proof}
+
+\noindent So a prime of exponent $1$ cannot be replaced, on its own, by a number with the same totient and a
+smaller ratio. It must leave together with other material, as in a merge.
+
+\section{Proof of Theorem~\ref{T3}}\label{Sp2}
+
+\begin{proof}
+(a) By induction on $n$. If $n$ is merge-free, take $m=n$. Otherwise some merge system with $B\ne\emptyset$ merges
+$n$ into an odd $m_1<n$ with $\ph(m_1)=\ph(n)$, squarefree if $n$ is (Theorem~\ref{T1}(a),(c),(d)). Apply the
+induction hypothesis to $m_1$.
+
+(b) Otherwise a merge turns $n$ into an odd $m<n$ with $\ph(m)=\ph(n)$. Then $\ph(2^em)=\ph(2^e)\ph(m)=\ph(2^en)$
+and $2^em<2^en$.
+
+(c) For odd $n$ take $m$ as in (a): $R(\ph(n))=R(\ph(m))\le\rho(m)\le C$. A totient $a$ is $\ph(2^en)$ with $n$
+odd. With $m$ as in (a), $\ph(2^em)=\ph(2^e)\ph(m)=a$, so $R(a)\le\rho(2^e)\rho(m)\le2C$. The statement
+\lean{erdos\_51} asserts an infinite set $A$ of totients with $R(a)\to\infty$ as $a\to\infty$ in $A$; a uniform
+bound contradicts it.
+
+(d) A squarefree $n$ is $n'$ or $2n'$ with $n'$ odd and squarefree, and $\ph(n)=\ph(n')$. Take $m$ for $n'$ as
+in (a). It is squarefree, so $R(\ph(n))\le\rho(m)\le C$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{T4}}\label{Sp3}
+
+\begin{proof}[Proof of (a)]
+(i) Let $x=c-1$ and $\ell\mid Q$. If $\ell\mid x$, then $1+x^j\equiv1\pmod\ell$ for all $j$. Otherwise let $o$ be
+the order of $x$ modulo $\ell$. As $\ell$ is odd, $x^j\equiv-1\pmod\ell$ if and only if $o$ is even and $j$ is
+an odd multiple of $o/2$. Here $o\ne2$, since $x\equiv-1$ would give $\ell\mid c$. If $2^i$ is an odd multiple of
+$o/2$, then $o/2=2^i$. If an odd prime $p'$ is an odd multiple of $o/2$, then $o/2=p'$. So $\ell$ blocks at most
+one of these sizes. There are $N(k)$ of them in $[2,k]$, and infinitely many in all.
+
+(ii) For each $i\ge1$ with $2^i\le k$ choose a prime $\ell\equiv1\pmod{2^{i+1}}$ and $x$ of order $2^{i+1}$
+modulo $\ell$. For each odd prime $p'\le k$ choose a prime $\ell\equiv1\pmod{2p'}$ and $x$ of order $2p'$ modulo
+$\ell$. Take the $N(k)$ primes distinct (Dirichlet's theorem), let $Q$ be their product, and choose $c$ with
+$c\equiv1+x$ modulo each of them. Then $\ell\nmid c$, since $x$ has order at least $4$. Let $2\le j\le k$. If $j$
+is even, then $j$ is an odd multiple of some $2^i\le k$, and $x^j\equiv-1$ modulo the prime chosen for $2^i$,
+since $x^{2^i}\equiv-1$ there. If $j$ is odd, it has an odd prime factor $p'\le k$, and $x^j\equiv-1$ modulo the
+prime chosen for $p'$. For $c=88$, $Q=595$: $87\equiv2$, $3$, $2$ modulo $5$, $7$, $17$, of orders $4$, $6$, $8$.
+
+If every $d\in G$ is $\equiv c\pmod Q$ and $|G|=j$ is blocked by $\ell$, then
+$1+\prod_G(d-1)\equiv1+x^j\equiv0\pmod\ell$, and $1+\prod_G(d-1)>Q^2>\ell$ when every $d>Q$. For $c=88$,
+$Q=595$ the condition $d>Q$ is not needed, since $1+\prod_G(d-1)\ge1+87^2>17$. For the last claim, the primes
+$d\equiv c\pmod Q$ have a divergent reciprocal sum, so $D_x=\{d\equiv c\pmod Q:Q<d\le x\}$ has
+$\rho(D_x)\to\infty$. As $\prod D_x$ is squarefree, every merge of it is pure and has no prime block (Theorem~\ref{T1}(e)). So its
+blocks are products over sets $G$ with $|G|\ge2$, and a block needs $1+\prod_G(d-1)$ prime. So a merge of $\prod D_x$ whose blocks have at most $k$ primes has no block.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+The $127$ numbers $\ph(g)+1$ each fail a Miller--Rabin test to one of the bases $2,3,5,7,11$, which proves them
+composite. A pure merge system of $n$ therefore has no block.
+\end{proof}
+
+\noindent \emph{Heuristic.} For a fixed set $D$ and $n=\prod_{d\in D}d^K$, the candidates $\ph(g)+1$ are the
+$2^{|D|}-1$ numbers $1+\prod_{d\in G}(d-1)d^{K-1}$, each prime with probability of order $1/K$. So for most $K$
+there is no pure merge. With two kept primes of exponent $K$, absorption offers of order $K^2$ values of $s$ for
+each block. This is why $\Hm$ allows absorption.
+
+\begin{proof}[Proof of (c)]
+Let $M=\prod_{p\in P}p$, let $N$ be large, and put $K=N+2$ and $n=M^K$, which is odd. As $\rho(n)=\rho(P)>C$,
+$\Hm(C)$ shows that $n$ is not merge-free. So some merge system with $B\ne\emptyset$ merges $n$. Take $g\in B$ and
+$q=\ph(g)s(g)+1$. The prime factors of $s(g)$ divide $u\mid n$, so they lie in $P$. A prime factor of $\ph(g)$
+divides $g$ or $p-1$ for a prime $p\mid g$, so it is at most an element of $P$. Finally let $p$ be a prime factor
+of $g$. As $g$ is a unitary divisor of $M^K$, $p^K\mid g$, so $q>\ph(g)\ge\ph(p^K)\ge p^{N+1}>N$.
+\end{proof}
+
+\begin{proof}[Proof of (d)]
+Base $2$ is a Miller--Rabin witness for each of the $2^{10}-11=1013$ numbers $1+\prod_{d\in G}(d-1)$ with
+$G\subseteq D^*$, $|G|\ge2$. So $D^*$ is strongly merge-free, $\prod D^*$ is merge-free by Theorem~\ref{T2}(c),
+and $\Hsf(C)$ gives $\rho(D^*)\le C$. For the second proof, the fibre of the totient $a=2^{12}\cdot23\cdot173\cdot593\cdot683\cdot2693\cdot(12\,658\,967-1)(687\,830\,867-1)$
+is $\{M\,b:\ph(b)=128\}$ with $M=\prod(D^*\setminus\{3,5,17\})$, and its least element is $255M=\prod D^*$
+(\cite{L}; recomputed in \texttt{test\_erdos51.py}, check~3). As $\prod D^*$ is odd, it is merge-free by
+Theorem~\ref{T3}(b).
+\end{proof}
+
+\noindent The Fermat primes $3,5,17,257,65537$ also form a strongly merge-free set: a block gives $2^E+1$, where
+$E$ is a sum of at least two distinct powers of $2$, so $E$ has an odd factor $k>1$ and $2^{E/k}+1$ divides
+$2^E+1$. Their ratio is $\prod_{i=0}^4(1+2^{-2^i})=2-2^{-31}$. The same argument shows that a set of primes
+$b^{2^i}+1$ with one even base $b$ is strongly merge-free, with ratio below $b/(b-1)$. The first eight primes of
+$D^*$, with ratio $2.0449753841$, come from \cite{B}; \cite{L} adds the last two. After $3,5,17$, every prime of $D^*$ is $\equiv3\pmod4$, and the last seven primes raise the ratio only
+by a factor $1.0265$.
+
+\section{The status of the hypothesis}\label{Sstat2}
+
+\hd{Why $\Hm$ might hold (heuristic).} For a set $D$ with $\rho(D)$ large, the number of candidate blocks grows
+exponentially with $|D|$, while each candidate is prime with probability of order $1/\log$ of its size. Two kinds
+of structure make candidates composite. \emph{Local} obstructions modulo $Q$ block at most $\omega(Q)$ of the
+sizes $2^i$ and $p'$ (Theorem~\ref{T4}(a)). \emph{Algebraic} obstructions come from factorisations such as $x^k+1$
+with $k$ odd, or $4y^4+1=(2y^2+2y+1)(2y^2-2y+1)$. For example, if every $d-1$ has the form $2^i3^j$, a block gives
+$1+2^I3^J$, and these two factorisations make it composite for a set of exponent pairs $(I,J)$ of density
+$1-15/(2\pi^2)\approx0.24$ (an elementary computation). We know no set of large ratio in which such obstructions
+block every candidate. The sets $\{b^{2^i}+1\}$ are blocked completely, but their ratio is below $b/(b-1)$.
+
+\hd{A heuristic for merge-free sets.} If the numbers $1+\prod_G(d-1)$ behave like random integers of their size,
+then adding a prime $d$ with $\log d=L$ to a merge-free set of $k$ smaller primes needs $2^k-1$ numbers larger than
+$d$ to be composite. This happens with probability about $\exp(-c\,2^k/L)$. So the primes that can be added have
+$L\gg2^{k/2}$, and they raise $\log\rho$ by $\exp(-c'2^{k/2})$, a summable amount. The model predicts that $\rho$
+is bounded on merge-free sets, and Theorem~\ref{T4}(d) with Proposition~\ref{P5}(b),(c) suggests that the bound is
+near $2.045$. For numbers that are not squarefree, absorption adds candidates, and Proposition~\ref{P5}(d) finds
+no merge-free $n\le10^8$ above $\rho(D^*)$. This is a heuristic, not a theorem.
+
+\hd{Why the standard conjectures do not give it (discussion).} For a given $D$ the candidates
+$1+\prod_{d\in G}(d-1)$ form a finite family with no free variable. Schinzel's Hypothesis~H, the Bateman--Horn
+conjecture and the Hardy--Littlewood conjectures concern values of fixed polynomials as their arguments run
+through the integers, and the Elliott--Halberstam conjecture concerns averages over moduli. They predict that a
+random-like $D$ has many merges, but they say nothing about one adversarial $D$. A deduction would need uniformity
+over all finite sets of primes, which no standard conjecture provides.
+
+\hd{Unconditional status.} We cannot prove $\Hm(C)$ or $\Hsf(C)$ for any $C$. By Theorem~\ref{T4}(c), $\Hm(C)$
+implies that for every $y$ with $\rho(\{3\le p\le y\})>C$ there are infinitely many primes $q$ with $q-1$
+$y$-smooth. As $C\ge2.045$ and $\rho(\{3,5\})=1.875$, this concerns $y\ge7$. It is open for every fixed $y$; for
+example, it is not known whether there are infinitely many primes $2^i3^j+1$. The best results allow the
+smoothness bound to be a fixed power of $q$ \cite{BH,Li}.
+
+\hd{The opposite direction.} If merge-free sets had unbounded ratio, $\Hsf(C)$ would fail for every $C$. This
+alone would not give a positive answer to Problem~51. A merge-free number need not be a least preimage, and the
+totient of a merge-free set may have preimages of other shapes, such as the carrier constructions of \cite{C}.
+
+\section{Computations}\label{Snum}
+
+\hd{Greedy merging} (\texttt{test\_erdos51\_merge.py merges}, \texttt{big}). For each element $d$ in increasing
+order that is still unmerged, try random groups of $d$ and $1,\dots,5$ unmerged partners (up to $8$ for the last
+row), drawn from the larger half, and accept the first group $G$ with $q=1+\prod_{G}\ph(d^{e_d})$ prime,
+$q\notin D$ and $q$ new. With exponents $e_d\ge2$ a single prime power is also a block. Every accepted system is a
+pure merge system, and every new prime $q$ is proved prime by Lucas's test, since $q-1$ is factored.
+Table~\ref{tab} lists the results for primes below $2\cdot10^4$. For all odd primes below $10^5$ the same
+procedure gives $\rho(D)=10.256$, $\rho(U)=1.0000$, cost $1.00003$ and $\rho(m)=1.0001$, with $4786$ pairs, $3$
+triples and $2$ quadruples.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrl}
+set $D$ & $|D|$ & $\rho(D)$ & $\rho(U)$ & cost & group sizes\\\hline
+all odd primes & 2261 & 8.824 & 1.0003 & 1.00016 & $2{:}1121,\ 3{:}4,\ 4{:}1$\\
+$p\equiv1\pmod4$ & 1125 & 2.437 & 1.0001 & 1.00006 & $2{:}557,\ 3{:}2,\ 4{:}1$\\
+$p\equiv3\pmod4$ & 1136 & 3.621 & 1.0002 & 1.00010 & $2{:}565,\ 3{:}1$\\
+$p\equiv3\pmod5$ (pairs blocked by $5$) & 569 & 2.201 & 1.0002 & 1.00000 & $3{:}188,\ 4{:}1$\\
+safe primes & 190 & 1.919 & 1.0004 & 1.00005 & $2{:}86,\ 3{:}5$\\
+a random half & 1130 & 3.786 & 1.0001 & 1.00010 & $2{:}558,\ 3{:}3,\ 4{:}1$\\
+all odd primes, $e_d=2$ & 2261 & 8.824 & 1.0004 & 1.00017 & $1{:}106,\ 2{:}929,\ 3{:}93,\ 4{:}2,\ 5{:}1$\\
+all odd primes, random $e_d\in[1,5]$ & 2261 & 8.824 & 1.0002 & 1.00007 & $1{:}81,\ 2{:}1063,\ 3{:}13,\ 4{:}2,\ 5{:}1$\\
+$88\bmod595$, primes $<8\cdot10^5$ & 164 & 1.004 & 1.0000 & 1.00000 & $5{:}32$\\
+$1873\bmod6545$, primes $<3\cdot10^7$ & 487 & 1.001 & 1.0000 & 1.00000 & $7{:}69$
+\end{tabular}
+\caption{Greedy merging. $U$ is the set of unmerged primes, the cost is $\prod q/(q-1)$ over the new primes, and
+$\rho(m)=\rho(U)\cdot\mathrm{cost}$. The last two classes have small $\rho(D)$; they test which group sizes occur,
+not the ratio.}\label{tab}
+\end{table}
+
+\hd{Absorption} (\texttt{absorb}). For $n=\prod_{3\le p\le19}p^{300}$ keep $u=17^{300}19^{300}$ and replace
+$p^{300}$, $p=3,\dots,13$, by $q_p=1+p^{299}(p-1)17^{a_p}19^{b_p}$ with $(a_p,b_p)=(5,17)$, $(27,3)$, $(34,21)$,
+$(35,19)$, $(28,23)$. The $q_p$ have $171$ to $399$ digits and are proved prime by Lucas's test. The factors
+$17^{129}19^{83}$ are absorbed, $v=17^{171}19^{217}$, $m=v\prod_pq_p$, and $\ph(m)=\ph(n)$ exactly. Then
+$\rho(u)=323/288=1.1215278$ and $\rho(m)=1.1215278$ to seven digits, against $\rho(n)=2.9236$.
+
+\hd{Merge-free sets} (\texttt{mergefree}, \texttt{mfmax}). Proposition~\ref{P5}(b) is an exhaustive computation
+over all subsets of the $22$ odd primes $\le83$. It lists the $603\,364$ sets $G$ with $|G|\ge2$ and
+$1+\prod_{d\in G}(d-1)$ prime, proves each of these primes by Lucas's test, and then finds the merge-free sets by
+a pass over all subsets (about $2$ minutes). Composite verdicts are always proved. Only $8$ blocks give a prime at
+most $83$ (the primes $13$, $37$, $41$, $61$, $73$), so only these can have their prime inside the set. In
+increasing order, the strongly merge-free
+search of Proposition~\ref{P5}(c) gives $\{3,5,17,47,347,1187,1277,91757\}$ with $\rho=2.0447235$; the randomised
+orders find the first eight primes of $D^*$.
+
+\hd{Odd numbers up to $10^8$} (\texttt{scan}). For each of the $1.1$ million odd $n\le10^8$ with $\rho(n)>2$, the
+script tests the criterion of Theorem~\ref{T2}(b), with and without prime blocks. Every candidate $\ph(g)t+1$ is
+odd and smaller than $n$, so a sieve up to $10^8$ decides it (about $20$ seconds). The single-block test agrees
+with a direct enumeration of all merge systems of Definition~\ref{Dmerge}, with and without prime blocks, for every
+odd $n<10^5$. For the two examples before Theorem~\ref{T4}, the composite verdicts are proved, and the primes $29$
+and $27437=4\cdot19^3+1$ are proved by Lucas's test.
+
+\section{Formalisation}\label{Slean}
+
+{\sloppy\texttt{erdos51\_bridge.lean} (943 lines) imports only Mathlib and builds with the repository toolchain
+(Lean v4.36.0) by \texttt{lake env lean erdos51\_bridge.lean}, with no error, warning or \texttt{sorry}. The main
+theorems depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The file defines:
+\begin{tightlist}
+\item[--] $R$, with $R(a)=0$ for non-totients, and \lean{ratio}, which is $\rho$;
+\item[--] the structure \lean{IsMerge u v B s}, the conditions of Definition~\ref{Dmerge}, and \lean{MergeFree n};
+\item[--] \lean{MergeFreeHyp C}, which is $\Hm(C)$, and \lean{MergeFreeHypSquarefree C}, which is $\Hsf(C)$;
+\item[--] \lean{Erdos51Statement}, a verbatim copy of the statement \lean{erdos\_51} of Formal
+Conjectures \cite{FC}. The two elaborate to the same proposition, but the file does not import Formal
+Conjectures, so the refutation is proved for the copy.
+\end{tightlist}
+It proves:\par}
+
+\begin{center}\small
+\begin{tabular}{ll}
+Theorem~\ref{T1} & \lean{totient\_merge}, \lean{ratio\_merge}, \lean{IsMerge.lt}, \lean{IsMerge.odd\_merged},\\
+& \lean{IsMerge.squarefree\_merged}, \lean{IsMerge.pure\_of\_squarefree},\\
+& \lean{sum\_inv\_totient\_le}, \lean{ratio\_merge\_le}\\
+Theorem~\ref{T2}(a),(b) & \lean{IsMerge.prime\_lt\_q}, \lean{IsMerge.exists\_single},\\
+& \lean{mergeFree\_iff\_single}, \lean{mergeFree\_iff}\\
+The merge of $5145$ & \lean{not\_mergeFree\_5145}\\
+Theorem~\ref{T3} & \lean{exists\_mergeFree}, \lean{mergeFree\_of\_isLeast}, \lean{bridge\_odd}, \lean{bridge},\\
+& \lean{not\_erdos51\_of\_mergeFreeHyp}, \lean{bridge\_squarefree}\\
+Theorem~\ref{T4}(c) & \lean{infinite\_smooth\_shifted\_primes}\\
+Theorem~\ref{T4}(a), $c=88$, $Q=595$ & \lean{no\_merge\_of\_card\_le\_four} (only the compositeness for $j\le4$)\\
+Lemma~\ref{Lsplit} & \lean{ratio\_lt\_of\_totient\_eq}
+\end{tabular}
+\end{center}
+
+\section{Status of each claim}\label{Sstat}
+
+\begin{tightlist}
+\item[--] \emph{Proved in Lean:} Theorems~\ref{T1}, \ref{T2}(a),(b), \ref{T3} and \ref{T4}(c), the compositeness
+statement of Theorem~\ref{T4}(a) for $c=88$, $Q=595$, Lemma~\ref{Lsplit}, and the merge of $5145$.
+\item[--] \emph{Proved on paper:} Theorem~\ref{T2}(c), from (b) and Theorem~\ref{T1}(e); Theorem~\ref{T4}(a) in
+general, by elementary group theory, the Chinese remainder theorem and Dirichlet's theorem.
+\item[--] \emph{Proved by computation:} Theorem~\ref{T4}(b) (Miller--Rabin witnesses), the strong merge-freeness of
+$D^*$ in Theorem~\ref{T4}(d) (base-$2$ witnesses), Proposition~\ref{P5}(b) (Lucas proofs and proved composite
+verdicts), Proposition~\ref{P5}(d) (a sieve), and the two examples without prime blocks (proved composite
+verdicts). The fibre in Theorem~\ref{T4}(d) is from \cite{L}, recomputed by \texttt{test\_erdos51.py}.
+\item[--] \emph{Computed:} Proposition~\ref{P5}(a),(c), Table~\ref{tab} and the absorption example. Every prime
+found there is proved by Lucas's test. The equality $\ph(m)=\ph(n)$ follows from Theorem~\ref{T1}(a); in the
+absorption example it is also checked exactly. These are examples, not exhaustive searches.
+\item[--] \emph{Heuristic:} the paragraphs so labelled in Section~\ref{Sstat2} and after the proof of
+Theorem~\ref{T4}(b).
+\item[--] \emph{Not decided:} Problem~51, $\Hm(C)$ and $\Hsf(C)$ for every $C$, and the boundedness of $\rho$ on
+merge-free sets.
+\end{tightlist}
+\noindent The note and the Lean file were written with an AI assistant. Two independent agents refereed earlier
+versions. The first found that a merge always makes $n$ smaller, which led to the merge-free formulation. The
+second found the example $5145$, which led to prime blocks in Definition~\ref{Dmerge}. No human expert has read
+the note or the Lean file.
+
+\section*{References}
+{\footnotesize\sloppy\noindent
+\rbib{BH}{1}R. C. Baker, G. Harman, Shifted primes without large prime factors, Acta Arith. 83 (1998),
+331--361.
+\rbib{B}{2}P. White (with Claude), \emph{Erd\H{o}s \#51: Least totient preimages and smooth shifted primes
+(partial)}, Erd\H{o}s Problem a Day, 21 October 2026,
+\url{https://erdosproblemaday.com/day/51-a-no-answer-needs-smooth-shifted-primes}.
+\rbib{C}{3}\emph{The least preimage of a primorial-type totient: the bounds $5$ and $36$, forced divisors, and the
+next record}, consolidated note, 22 December 2026, \texttt{erdos51\_consolidated.tex}.
+\rbib{E}{4}T. Bloom, Erd\H{o}s Problem \#51, \url{https://www.erdosproblems.com/51}.
+\rbib{FC}{5}Formal Conjectures, \texttt{FormalConjectures/ErdosProblems/51.lean}, theorem \lean{erdos\_51},
+\url{https://github.com/google-deepmind/formal-conjectures}.
+\rbib{L}{6}R. Leshner, \emph{The least integer with a prescribed totient}, research note, 28 November 2026,
+\url{https://github.com/rleshner/erdos-51}.
+\rbib{Li}{7}J. D. Lichtman, Primes in arithmetic progressions to large moduli, and shifted primes without
+large prime factors, arXiv:2211.09641.\par}
+
+\end{document}

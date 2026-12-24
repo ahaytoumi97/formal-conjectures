@@ -1,0 +1,461 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheoremstyle{tight}{3pt plus 1pt}{2pt plus 1pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{tight}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\renewcommand{\theproposition}{\Alph{proposition}}
+\newtheoremstyle{tightrm}{3pt plus 1pt}{2pt plus 1pt}{\normalfont}{}{\itshape}{.}{.5em}{}
+\theoremstyle{tightrm}
+\newtheorem*{remark}{Remarks}
+
+\newcommand{\ph}{\varphi}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\E}[1]{\textbf{E#1}}
+\newcommand{\hd}[1]{\par\vspace{2pt}\noindent\textbf{#1}}
+\linespread{0.98}
+\setlength{\parskip}{0pt plus 1pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{7pt plus 2pt minus 1pt}{3pt}{\normalfont\large\bfseries}}
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep2pt\relax
+\trivlist\item[\hskip\labelsep\itshape#1\@addpunct{.}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\newcommand{\rbib}[2]{\if@filesw\immediate\write\@auxout{\string\bibcite{#1}{#2}}\fi
+\hypertarget{cite.#1}{\textbf{[#2]}}~}
+\makeatother
+\newenvironment{tightlist}{\begin{list}{}{\setlength{\topsep}{1pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\leftmargin}{2.1em}\setlength{\labelwidth}{1.6em}}}{\end{list}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries The dead zone of Proposition 3:\\[2pt] what level-of-distribution and Brun--Titchmarsh results give}\\[5pt]
+Note on Erd\H{o}s Problem 51 \quad$\cdot$\quad 23 December 2026
+\end{center}
+
+\noindent\textbf{Abstract.}
+Proposition~3 of \cite{C} reduces the range $\lambda^{*}\le\lambda\le\frac89$, $\lambda^{*}=0.5501\ldots$, to its
+hypothesis~(14). We check whether published results on primes in progressions to moduli beyond $x^{1/2}$ prove~(14)
+for more $\lambda$. (1)~None gives an asymptotic for the moduli $M_b\sigma$ of Lemma~13(i) when the prime $\sigma$
+exceeds $y^{1/2}$. In every such theorem with absolute values or factorable weights, a modulus with non-zero weight
+has all its prime factors below $x^{1/2}$. The exception is Theorem~9 of \cite{BFI}, which needs weight $1$ on all
+integers. A sieve majorant of the primes then loses more than the bounds that \cite{C} already uses.
+(2)~Maynard's Theorem~1.1 \cite{M1} applies to $\sigma\le y^{(1-\delta)/2}$. This lowers the constant $C(\lambda)$
+for $0.469<\lambda<\lambda^{*}$ but does not move $\lambda^{*}$. (3)~The union bound needs only upper bounds, and
+averaged Brun--Titchmarsh theorems give better ones for almost all moduli. With a parity-free form of Lemma~13
+they give $\lambda<0.5969$ from refereed sources and $\lambda<0.6195$ with the 2025 preprint \cite{RL}. This part
+is a sketch, and we read the constants only as \cite{RL} quotes them. (4)~If Lemma~13(i) held at level $\vartheta$,
+the threshold would be $0.5692$, $0.5976$, $0.6178$, $0.6444$ for $\vartheta=0.52$, $0.55$, $\frac47$, $0.60$.
+Moduli of intermediate size $y^{\mu}$ never help. To close the gap, the union bound needs level $\vartheta\ge0.8180$
+in Lemma~13(i) alone, or $\vartheta\ge0.6039$ in Lemmas~9 and~13 together. No such level is known for these
+moduli.
+
+\section{Setting}\label{Sset}
+
+We use the notation of \cite[Sections 5--7]{C}: $L=\log y$, $z=y^{\delta}$, $Y=y^{\lambda}$, $e=\lceil13\log L\rceil$,
+$M_b=3\cdot2^{e}b$ for $2\le b<2z$, $S_{\max}=y^{\lambda/2-\rho}L^{-B_1}$ with $\rho=(2+\eta_0)\delta$, and
+$E_y(k)=\pi(2y;k,1)-\pi(y;k,1)-J_y/\ph(k)$. Lemma, equation and input numbers (Lemma~9, Lemma~13, (14), \E3,
+\E8) refer to \cite{C}.
+
+\hd{What Lemma 13(i) needs.} Lemma~13 discards the primes $q\in(y,2y]$, $q\equiv1\pmod{M_b}$, whose cofactor
+$n=(q-1)/M_b$ has a prime factor $\sigma\in(S_{\max},Y]$. Its parts (i) and (i$'$) bound, for almost all $b$,
+\[N_b(\sigma)=\#\{q\in(y,2y]\ \text{prime}:\ q\equiv1\ (\mathrm{mod}\ M_b\sigma),\ (q-1)/(M_b\sigma)\ \text{odd}\}\]
+summed over the primes $\sigma\in(S_{\max},Y]$. Three features decide which tools apply.
+\begin{tightlist}
+\item[(F1)] \emph{Residue class.} For an asymptotic, $N_b(\sigma)$ is the difference of the counts in the class $1$
+modulo $M_b\sigma$ and modulo $2M_b\sigma$, as in part~(i). For an upper bound this does not work, and $N_b(\sigma)$ is the
+count in the class $1+M_b\sigma\pmod{2M_b\sigma}$, which varies with $\sigma$.
+\item[(F2)] \emph{Weights.} The weights are arbitrary in $b$, since we need almost all $b$, and equal the indicator
+of the primes in $\sigma$.
+\item[(F3)] \emph{Direction.} Only an upper bound for $\sum_\sigma N_b(\sigma)$ is used.
+\end{tightlist}
+An asymptotic for part~(i) at level $\vartheta$ is the statement
+\[\textup{(H13$(\vartheta)$)}\qquad\sum_{b<2z}\ \sum_{S_{\max}<\sigma\le y^{\vartheta}/(2M_b)}
+\bigl(|E_y(M_b\sigma)|+|E_y(2M_b\sigma)|\bigr)\ll_A\frac{y}{L^{A}}\quad\text{for every }A.\]
+\E3 gives it for $\vartheta=\frac12$.
+
+\hd{The union bound.} As in \cite[Section 7]{C}, let the modulus of the new primes be about $y^{\mu}$ and let
+$\delta\to0$. Then the method needs
+\begin{equation}\label{U}
+U(\lambda,\mu)=\int_{\lambda/2}^{\min(\lambda,1-\mu)}\omega(a)\,\frac{da}{a}<1,\qquad
+\omega(a)=\begin{cases}1,&a\le a_0(\mu),\\ \min\bigl(C(\mu+a),\ \frac2{1-\mu-a},\ \frac4a\bigr),&a>a_0(\mu).\end{cases}
+\end{equation}
+Here $a_0(\mu)$ is the end of the range in which an asymptotic is known. $2/(1-\mu-a)$ is \E8, $4/a$ is the
+switching bound of Lemma~10, and $C(\theta)$ is an averaged Brun--Titchmarsh constant (Section~\ref{Sbt}). In
+\cite{C}, $a_0(\mu)=\frac12-\mu$ and $C\equiv\infty$, so that $U(\lambda,0)<1$ exactly for $\lambda<\lambda^{*}$ and
+$U(\lambda,\frac12)<1$ exactly for $\lambda>\frac89$. The script \texttt{test\_erdos51\_deadzone.py} computes every
+number below. It first reproduces the values of \cite{C}: $\lambda^{*}$, $C(0.469)=32.3$, $C(0.50)=49.0$,
+$C(0.54)=226$, and $\min_\mu U=1.06$, $1.32$, $2.03$, $2.00$, $1.09$ at $\lambda=0.56$, $0.6$, $0.7$, $0.8$, $0.88$.
+
+\section{Level beyond \texorpdfstring{$x^{1/2}$}{the square root}: the audit}\label{Saudit}
+
+Table~1 lists the published results that go beyond $x^{1/2}$ for primes in progressions. All of them fix the
+residue class $a$. We read the statements in \cite{BFI} (text layer of the scan), \cite{M1} (arXiv v2),
+\cite{M2} (v1), \cite{Li1} and \cite{Li2}. For \cite{P} an agent read the abstract and the introduction only.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|P{2.6cm}|P{4.3cm}|P{4.4cm}|P{4.2cm}|}
+\hline
+Result & Weights on the moduli & Admissible moduli & Prime factors of a modulus with non-zero weight\\
+\hline
+\cite[Thm 8]{BFI} & $\gamma_{q_1}\delta_{q_2}$, both arbitrary & $q_1<x^{\theta_1}$, $q_2<x^{\theta_2}$, $\theta_1<\frac13$,
+$\theta_2<\frac15$, $5\theta_1+2\theta_2<2$, $\theta_1+\theta_2<\frac{29}{56}$ & $<x^{1/3}$\\
+\hline
+\cite[Thm 9]{BFI} & $|\cdot|$ over $r\le R<x^{1/10}$; weight $1$ on all $q$ in an interval & $QR<x(\log x)^{-B}$ & any;
+but weight $1$ on every integer of the interval\\
+\hline
+\cite[Thm 10]{BFI} & well factorable & $x^{4/7-\eps}$ & $\le Q^{1/2}<x^{2/7}$ (Lemma~\ref{Lwf})\\
+\hline
+\cite[Thm 1.1]{M1} & $|\cdot|$ on every $q_1q_2$ & $Q_1Q_2^{2}<x^{1-100\eps}$, $Q_1^{12}Q_2^{7}<x^{4-100\eps}$,
+$Q_1^{20}Q_2^{19}<x^{10-100\eps}$ (up to $x^{11/21}$) & $q_2<(x/q_1)^{1/2}$, so $<x^{1/2}$\\
+\hline
+\cite[Thm 1.1]{M2}; \cite[Cor 1.5]{Li2}; \cite[Thm 1.3(i)]{P} & triply well factorable & $x^{3/5-\eps}$; $x^{66/107-\eps}$;
+$x^{5/8-\eps}$ & $\le Q^{1/3}<x^{5/24}$\\
+\hline
+\cite[Thm 1.2]{M2}; \cite[Thm 1.3(ii)]{P} & well-factorable upper-bound linear sieve weights & $x^{7/12-\eps}$; $x^{3/5-\eps}$ &
+$\le Q^{1/2}<x^{3/10}$\\
+\hline
+\cite[Thm 1.4]{Li1} & $\lambda_q\nu_r\eta_s\mu_t$, all arbitrary & $QR<x^{1/2+\eps}$, $QS^{2}<x^{1/2-2\eps}$,
+$S^{2}<R<x^{1/32-\eps}$, $t\le S$ & $<x^{1/2}$\\
+\hline
+Zhang, Polymath (\cite[Thm C]{M1}) & $|\cdot|$, smooth moduli & $x^{1/2+\delta}$, $\delta<\frac7{300}$ & $\le x^{\eta}$\\
+\hline
+\cite[Thm A]{M1} (from \cite{BFI2,BFI3}) & $|\cdot|$ over all $q\sim x^{1/2+\delta}$ & error $\delta^{2}x/\log x$ & any;
+the error is far above $\sum_{b,\sigma}J_y/\ph(M_b\sigma)\asymp y/L^{11}$\\
+\hline
+\end{tabular}
+
+\smallskip
+Table 1. Level beyond $x^{1/2}$. ``$|\cdot|$'' means absolute values on each modulus.
+\end{center}
+
+\begin{lemma}\label{Lwf}
+If $(\lambda_q)$ is well factorable of level $Q$, then $\lambda_q\ne0$ implies that every prime factor of $q$ is at most
+$Q^{1/2}$. If it is triply well factorable of level $Q$, every prime factor is at most $Q^{1/3}$.
+\end{lemma}
+\begin{proof}
+Take $Q_1=Q_2=Q^{1/2}$ in the definition \cite[Def.~1]{M2}: $\lambda=\gamma^{(1)}*\gamma^{(2)}$ with $\gamma^{(i)}$ supported on
+$[1,Q^{1/2}]$. So $\lambda_q\ne0$ gives $q=q_1q_2$ with $q_i\le Q^{1/2}$, and a prime factor of $q$ divides $q_1$ or
+$q_2$. For three factors take $Q_i=Q^{1/3}$.
+\end{proof}
+
+\noindent So a weight that is the indicator of a prime $\sigma>Q^{1/2}$, times anything, is not well factorable of
+level $Q$, and \cite[Thm 10]{BFI} does not apply. The dead zone above $y^{1/2-\delta}$ has $\sigma>Q^{1/2}$ for every
+$Q<y^{1-2\delta}$. The bilinear theorems fail for a different reason. In \cite[Thm 8]{BFI} the prime would have to
+be $q_1<x^{1/3}$. In \cite[Thm 1.1]{M1} condition $Q_1Q_2^{2}<x$ forces $q_2<x^{1/2}$. In \cite[Thm 1.4]{Li1}
+condition $QS^{2}<x^{1/2}$ forces $q<x^{1/2}$.
+
+\hd{Why primality blocks the dispersion method.} \cite{BFI} writes the modulus as $qr$ with coefficients
+$\gamma_q\delta_r$ (their (3.1) and (A3)). The dispersion method applies Cauchy's inequality in one factor and then
+the Kloosterman-sum bounds of Deshouillers and Iwaniec. These steps need the factors in prescribed ranges. In the
+proof of \cite[Thm 10]{BFI} the factor is $R=x^{-\eps}N$ with $x^{1/7-\eps}<N<x^{3/7+\eps}$, or $Q,R\le x^{2/7-2\eps}$.
+A prime $\sigma$ cannot be split between two factors. Only one kind of hypothesis allows a long factor without such a
+range: weight $1$ on all integers of an interval ((A6), (A7) of \cite{BFI}; Theorems 5$^*$, 6, 9). There Poisson
+summation in that factor replaces the dispersion step. The indicator of the primes is not of this form. This is
+the precise sense in which ``$\sigma$ prime'' blocks the method.
+
+\begin{lemma}[$\sigma\in\mathbb Z$ does not help]\label{Lmaj}
+Bound $\sum_\sigma N_b(\sigma)$ over the primes $\sigma\in(S,2S]$, $S=y^{a}$, $a\ge\frac12$, through a majorant
+$\mathbf 1_{\sigma\ \mathrm{prime}}\le\sum_{d\mid s,\,d\le D}\lambda_d$ over all integers $s$. Use \cite[Thm 9]{BFI} with
+$r=M_bd$, or \E3 after exchanging $t=s/d$ with the complementary divisor of $(q-1)/(M_bd)$. Then the bound exceeds
+the expected count by a factor of at least $2a/\max(\frac1{10},a-\frac12)$. This is at least
+$\min\bigl(\frac2{1-a},\frac4a\bigr)$ for every $a\in[\frac12,1)$.
+\end{lemma}
+\begin{proof}
+An upper-bound sieve of dimension $1$ and level $D$ has density $(2+o(1))/\log D$ on the integers. The primes have
+density $1/(aL)$. So the loss is $2aL/\log D$. \cite[Thm 9]{BFI} needs $r=M_bd<x^{1/10}$, so $\log D\le L/10$. After
+the exchange the modulus is $M_bd\,n'$ with $n'\approx y/(M_bS)$, of size $dy^{1-a}$, so \E3 needs
+$\log D\le(a-\frac12)L$. For $a\le0.6$ we get $20a\ge10>8\ge4/a$. For $a\ge0.6$,
+$\frac{2a}{a-1/2}-\frac4a=\frac{2(a-1)^{2}}{a(a-1/2)}\ge0$.
+\end{proof}
+
+\noindent Without a sieve, $\mathbf 1_{\sigma\ \mathrm{prime}}\le1$ loses a factor $\asymp L$, because
+$\sum_{S<s\le2S}1/s\asymp1$ while $\sum_{S<\sigma\le2S}1/\sigma\asymp1/L$. So the answer to ``does an upper bound via
+$\sigma\in\mathbb Z$ save it'' is no.
+
+\hd{Two corrections to the premises of the audit request.} (a)~Level $\frac7{12}$ is \cite[Thm 1.2]{M2}. It is for
+the well-factorable upper-bound linear sieve weights, not for smooth moduli. Smooth moduli are the Zhang--Polymath
+setting, up to $x^{1/2+7/300}$. Pascadi has since raised these levels to $\frac35$ and $\frac58$ \cite{P}.
+(b)~In \cite[Thm 9]{BFI} the large factor carries weight $1$ on all integers, not arbitrary coefficients. The
+theorem with arbitrary coefficients on both factors is \cite[Thm 8]{BFI}, which needs both factors below $x^{1/3}$.
+
+\section{What Maynard's Theorem 1.1 does give}\label{Smay}
+
+\begin{proposition}\label{PA}
+Let $0<\lambda<1$, $0<\delta<\min(\frac\lambda4,\frac1{21})$, $\lambda+\delta<1$, and
+\begin{equation}\label{betaM}
+\beta^{M}(\lambda,\delta)=\log\frac{\min(\lambda,\frac{1-\delta}2)}{\frac\lambda2-2\delta}
++\frac{2}{1-\delta}\log^{+}\frac{\lambda}{1-\delta-\lambda}<1.
+\end{equation}
+Then the conclusion of \cite[Theorem 3]{C} holds under (H1)--(H4).
+\end{proposition}
+\begin{proof}
+Replace $v_0$ in Lemma~13 by $v'=\frac12\bigl(y^{1-\eps}/(12\cdot2^{e}z)\bigr)^{1/2}$. Apply \cite[Thm 1.1]{M1} with
+residue $1$, $x\in\{y,2y\}$, $Q_1=12\cdot2^{e}z=y^{\delta+o(1)}$ and $Q_2=v'=y^{(1-\delta-\eps)/2+o(1)}$, with Maynard's
+$\eps$ equal to $\eps/200$. Condition (1.3) holds by the choice of $v'$. Condition (1.4) reads
+$12\delta+\frac72(1-\delta)<4$, that is $\delta<\frac1{17}$. Condition (1.5) reads $20\delta+\frac{19}2(1-\delta)<10$,
+that is $\delta<\frac1{21}$. Each pair $(b,\sigma)$ gives the pair $(q_1,q_2)=(M_b,\sigma)$ or $(2M_b,\sigma)$, and
+$M_b$ determines $b$. Write $|E_y(k)|$ as at most $|\pi(2y;k,1)-\pi(2y)/\ph(k)|+|\pi(y;k,1)-\pi(y)/\ph(k)|$ plus
+$|\pi(2y)-\pi(y)-J_y|/\ph(k)$, and use the prime number theorem for the last term. This gives
+$\sum_b\sum_{S_{\max}<\sigma\le v'}(|E_y(M_b\sigma)|+|E_y(2M_b\sigma)|)\ll y/L^{A}$, which replaces the use of \E3 in the
+proof of Lemma~13 for these moduli. Part~(i) of Lemma~13 now covers $\sigma\le\min(Y,v')$, and
+$\sum_{S_{\max}<\sigma\le\min(Y,v')}\frac1{\sigma-1}$ tends to the first term of \eqref{betaM}. Part~(i$'$) covers
+$(v',Y]$ by \E8, and $\int_{(1-\delta)/2}^{\lambda}\frac{2\,da}{a(1-\delta-a)}=\frac2{1-\delta}\log\frac{\lambda}{1-\delta-\lambda}$.
+Nothing else in the proof changes.
+\end{proof}
+
+\noindent As $\delta\to0$, $\frac{1-\delta}2$ and $\frac12-\delta$ have the same limit, so $\lambda^{*}$ does not move.
+The constant improves. The closed form $C(\lambda)=\frac{4e}{(e-2)\lambda}$ now holds for
+$\lambda\le1/(2+\frac{e-2}{4e})=0.4840$ (it was $0.4690$), and $C(0.50)$, $C(0.52)$, $C(0.54)$ drop from $49.0$, $78.6$,
+$226$ to $39.6$, $62.7$, $179$ (Table~3). Maynard's theorem cannot also raise $S_{\max}$ in Lemma~9 with
+$q_1=2^{j}k\le z^{2+\eta_0}$. Condition (1.5) would need $\delta<\lambda/42$, far below the optimal
+$\delta\approx0.066\lambda$.
+
+\section{Averaged Brun--Titchmarsh}\label{Sbt}
+
+By (F3) an upper bound for $N_b(\sigma)$ with a constant below that of \E8 suffices. Such bounds are known for almost
+all moduli. They were developed for the largest prime factor of $p-1$, which needs exactly
+$\sum_{x^{1/2}<\sigma\le x^{\Theta}}\pi(x;\sigma,1)\log\sigma$ over prime moduli $\sigma$.
+
+\hd{The input (as quoted in \cite[(4), Table 1, Section 6]{RL}).} For $\frac12\le\theta<1$ in the stated ranges, every
+$\eps>0$ and $A>0$: for all but $O(QL^{-A})$ integers $q\sim Q=x^{\theta}$,
+\[\pi(x;q,a)\le\bigl(C(\theta)+\eps\bigr)\frac{x}{\ph(q)\log x},\qquad a\ \text{fixed},\]
+with the following constants $C(\theta)$. In \cite{RL} the count is over $n\sim x$, so over $(x,2x]$.
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|l|l|}
+\hline
+Source & $C(\theta)$ & Range of $\theta$\\
+\hline
+Hooley 1972 \cite{H72} & $6/(2-\theta)$ & $(\frac12,\frac45)$\\
+Hooley 1973 \cite{H73} & $4$ & $(\frac12,\frac34)$\\
+Iwaniec 1982 \cite{Iw} & $8/(6-7\theta)$ & $(\frac12,\frac8{15})$\\
+ & $12/(5-3\theta)$ & $(\frac8{15},\frac23)$\\
+Deshouillers--Iwaniec 1984 \cite{DI} & $4/(3(1-\theta))$ & $(\frac12,1)$\\
+Fouvry 1984 \cite{F84} & $12/(25-40\theta)-\ell_{10/9}$ & $(\frac12,\frac{53}{104})$\\
+ & $48/(47-56\theta)-\ell_{10/9}$ & $(\frac{53}{104},\frac{10}{19})$\\
+ & $48/(47-56\theta)$ & $(\frac{10}{19},\frac{11}{20})$\\
+Fouvry 1985 \cite{F85} & $22/(15-13\theta)-\ell_{4/3}$ & $(\frac{17}{32},\frac8{15})$\\
+ & $10/(9-10\theta)-\ell_{4/3}$ & $(\frac8{15},\frac47)$\\
+ & $10/(9-10\theta)$ & $(\frac47,\frac35)$\\
+ & $8/(3-\theta)$ & $(\frac35,\frac57)$\\
+Baker--Harman 1996 \cite{BH} & $14/(12-13\theta)-\ell_{4/3}$ & $[\frac{17}{32},\frac47)$\\
+ & $14/(12-13\theta)$ & $[\frac47,0.6)$\\
+ & $8/(3-\theta)$ & $[0.6,0.679]$\\
+Harman 2007 \cite{Ha} & $1.725+13.125(\theta-0.523)$; $C(0.525)<1.75$ & $[\frac{11}{21},\frac{17}{32})$\\
+R.~Li 2025 \cite{RL} (arXiv) & a table: $1.00001$ at $0.501$, \dots, $2.95471$ at $0.565$ & $[0.501,0.565]$\\
+\hline
+\end{tabular}
+
+\smallskip
+Table 2. Here $\ell_c=\log\frac{c(1-\theta)}{\theta}$. The Montgomery--Vaughan bound \E8 is $2/(1-\theta)$ for every $q$.
+\end{center}
+$C$ is increasing \cite[Thm 1(i)]{BH}, so a table value bounds $C$ up to the next grid point. Envelope~A is the
+minimum of the refereed rows and \E8. Envelope~B adds \cite{RL}. For example, envelope~A gives $C=2.77$, $3.33$, $3.48$,
+$4$, $5$ at $\theta=0.55$, $0.6$, $0.7$, $0.75$, $0.8$, against $4.44$, $5$, $6.67$, $8$, $10$ from \E8; envelope~B gives
+$C(0.52)=1.63$.
+
+\hd{Consistency checks.} We did not open the original papers. As a check on the transcription, each closed form
+reproduces the exponent $\Theta$ of its paper through $\int_{1/2}^{\Theta}C=\frac12$: $0.6106$ (\E8), $0.6199$,
+$0.6250$, $0.6381$, $0.6564$, and $0.6579$ against the quoted $0.6578$ (Fouvry 1984 followed by
+Deshouillers--Iwaniec). The pieces of Fouvry 1985 join continuously at $\frac8{15}$, $\frac47$ and $\frac35$. The
+envelope of \cite{RL}, Harman and Baker--Harman gives $\int_{0.5}^{0.679}C=0.4993$, which matches \cite[(56)]{RL}. One
+discrepancy remains. On $(\frac{17}{32},\frac35)$ the quoted bound of Fouvry 1985 is up to $1\%$ below the quoted bound
+of Baker--Harman, which ``builds on'' it. Dropping Fouvry 1985 moves the threshold below from $0.5969$ to $0.5962$.
+
+\hd{Hypotheses, one by one, for part (i$'$) of Lemma 13.}
+\begin{tightlist}
+\item[(a)] \emph{Fixed class.} The theorems fix $a$. The authors' application to $P^{+}(p-1)$ is the class $1$.
+\item[(b)] \emph{Our moduli.} The moduli $M_b\sigma$ are integers $q\sim Q$. At the $O(QL^{-A})$ exceptional $q$ we use
+\E8 instead. Their total contribution is $\ll yL^{2-A}$. The lemmas of \cite{RL} even give the bound summed with any
+divisor-bounded weights $\gamma_q\ge0$.
+\item[(c)] \emph{Interval.} \cite{RL} counts primes in $(x,2x]$. The older sources bound $\pi(x;q,a)$. Take new primes in
+$(y,Ky]$ with $K$ fixed and large. The loss is a factor $K/(K-1)$, and ``$\le2y$'' becomes ``$\le Ky$'' in
+Theorem~3.
+\item[(d)] \emph{Uniformity in $\theta$.} Use the bound at the right end of finitely many $\theta$-intervals. This is
+valid because $C$ is increasing.
+\item[(e)] \emph{Parity: fails.} By (F1), the class of $N_b(\sigma)$ is not fixed. The class $1\bmod M_b\sigma$ counts
+both parities and loses a factor $2$.
+\end{tightlist}
+
+\hd{Lemma 13$'$ (parity-free; a sketch).} In $\cQ'(b)$ replace ``$n$ odd'' by ``$v_2(n)<e$'', and apply~(ii) to
+odd prime factors only. The main term doubles to $J_y/\ph(M_b)$, and every ratio in the union bound is unchanged.
+The excluded $q$ with $v_2(n)\ge e$ number at most $2^{1-e}$ times the main term, by \E3 at modulus $2^{e}M_b$. In the
+proof of Theorem~3 write $q-1=2^{e+t}b\,\sigma_1\cdots\sigma_ka_q$ with $t=v_2(n)\le e-1$, and take $j_1=e+t-k+1$ and
+$j_i=1$ for $i\ge2$. So $\sum_ij_i=e+t\le2e-1$, and Lemma~9 is needed for $1\le j\le2e-1$. Since $2^{2e}\le L^{20}$, this changes only
+powers of $L$ in Lemma~9: for instance its threshold $Y/(2\sigma L^{13})$ becomes $Y/(2\sigma L^{23})$, and $B_1$ grows. This
+looks routine, but we have not written it out, and nobody has checked it.
+
+\begin{proposition}[sketch]\label{PB}
+Assume the statements of Table~2 as quoted, and Lemma~13$'$. Then the conclusion of \cite[Theorem 3]{C} holds
+whenever
+\[\beta^{BT}(\lambda,\delta)=\log\frac{\min(\lambda,\frac{1-\delta}2)}{\frac\lambda2-2\delta}
++\int_{(1-\delta)/2}^{\lambda}\min\Bigl(C(a+\delta),\frac2{1-\delta-a}\Bigr)\frac{da}{a}<1 .\]
+As $\delta\to0$ this covers $\lambda<0.5969$ with envelope~A and $\lambda<0.6195$ with envelope~B.
+\end{proposition}
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|}
+\hline
+$\lambda$ & $0.469$ & $0.48$ & $0.50$ & $0.52$ & $0.54$ & $0.55$ & $0.56$ & $0.58$ & $0.60$ & $0.61$\\
+\hline
+\cite[Thm 3]{C} & $32.3$ & $36.5$ & $49.0$ & $78.6$ & $226$ & $17187$ & open & open & open & open\\
+Proposition~\ref{PA} & $32.3$ & $31.5$ & $39.6$ & $62.7$ & $179$ & $13536$ & open & open & open & open\\
+Prop.~\ref{PA}$+$\ref{PB}, envelope A & $32.3$ & $31.5$ & $34.1$ & $39.9$ & $50.9$ & $60.2$ & $74.7$ & $156$ & open & open\\
+Prop.~\ref{PA}$+$\ref{PB}, envelope B & $32.3$ & $31.5$ & $32.3$ & $35.0$ & $40.6$ & $45.4$ & $51.9$ & $75.3$ & $148$ & $301$\\
+\hline
+\end{tabular}
+
+\smallskip
+Table 3. The constant $C(\lambda)=1/\sup\{\delta:\beta<1\}$ in the bound $\limsup R(\ph(N))\le C(\lambda)$.
+\end{center}
+Near $\theta=\frac12$ the constants of \cite{BH,Ha,RL} are close to $1$, and this is where the gain of envelope~B
+comes from. The bound $4/a$ plays no role for $\lambda<\frac23$. At $\mu=\frac12$ and $\lambda\ge\frac34$ the averaged
+constants do not beat $4/a$: there $a\ge\frac38$, only Deshouillers--Iwaniec applies to $\theta=\frac12+a$, and
+$\frac4{3(1/2-a)}\ge\frac4a$.
+
+\section{Conditional thresholds}\label{Scond}
+
+Let H13($\vartheta$) be as in Section~\ref{Sset}. Let E3($\vartheta$) be the hypothesis of \cite[Prop.~1]{C}, applied to
+both Lemma~9 and Lemma~13. Under E3($\vartheta$), Lemma~9 supplies carriers up to $Y^{\vartheta}z^{-2-\eta_0}$, so the bottom of
+the dead zone moves from $\frac\lambda2$ to $\lambda\vartheta$. In \eqref{U}, $a_0(\mu)=\max(\frac12-\mu,\vartheta-\mu)$.
+\begin{tightlist}
+\item[(a)] H13($\vartheta$), $\mu=0$, \E8 and $4/a$ only. This is the question as posed. For $\vartheta<\lambda\le\frac23$,
+$U=\log\frac{2\vartheta}\lambda+2\log\frac{\lambda(1-\vartheta)}{\vartheta(1-\lambda)}$. So $\lambda^{**}(\vartheta)$ is the
+root of $\lambda/(1-\lambda)^{2}=e\vartheta/(2(1-\vartheta)^{2})$. At $\vartheta=\frac12$ this is $\lambda=e(1-\lambda)^{2}$,
+which gives $\lambda^{*}$.
+\item[(b)] As (a), minimised over $0\le\mu\le\frac12$ (step $0.0025$).
+\item[(c)] As (b), with envelope~B.
+\item[(d)] E3($\vartheta$), envelope~B, minimised over $\mu$. With $\mu=\frac12$, $U=4/(\lambda\vartheta)-8$, so the
+side of Theorem~2 covers $\lambda>4/(9\vartheta)$.
+\end{tightlist}
+\begin{center}\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$\vartheta$ & (a) $\lambda^{**}$, $\mu=0$ & (b) $\min_\mu$, \E8 & (c) $\min_\mu$, envelope B & (d) E3($\vartheta$), $\min_\mu$, envelope B\\
+\hline
+$0.52$ & $0.5692$ & $[\lambda^{*},0.5692)$ & $[\lambda^{*},0.6211)$ & $[\lambda^{*},0.6315)\cup(0.8547,\frac89]$\\
+$0.55$ & $0.5976$ & $[\lambda^{*},0.5976)$ & $[\lambda^{*},0.6353)$ & $[\lambda^{*},0.6611)\cup(0.8081,\frac89]$\\
+$4/7$ & $0.6178$ & $[\lambda^{*},0.6178)$ & $[\lambda^{*},0.6529)$ & $[\lambda^{*},0.6897)\cup(0.7778,\frac89]$\\
+$0.60$ & $0.6444$ & $[\lambda^{*},0.6444)$ & $[\lambda^{*},0.6822)$ & $[\lambda^{*},0.7308)\cup(0.7407,\frac89]$\\
+\hline
+\end{tabular}
+
+\smallskip
+Table 4. The part of $[\lambda^{*},\frac89]$ where $U<1$. Unconditionally: $[\lambda^{*},0.5969)$ (envelope A),
+$[\lambda^{*},0.6195)$ (envelope B).
+\end{center}
+
+\hd{Closing the gap.} For $\mu=0$, $U(\lambda,0)$ increases with $\lambda$, because $\omega=1$ at the bottom of the zone.
+The minimum over $\mu$ is at $\mu=0$ or $\mu=\frac12$ (Section~\ref{Smu}). Under H13($\vartheta$) the side $\mu=\frac12$
+does not move, so the gap closes when $U(\frac89,0)<1$. For $\vartheta>\frac23$ this reads
+$\log\frac{9\vartheta}4+\frac4\vartheta<\frac{11}2$, that is $\vartheta>0.8180$ (with \E8 or with envelope~B, which agree there).
+Under E3($\vartheta$) the two sides meet when the side $\mu=0$ reaches $4/(9\vartheta)$, that is for $\vartheta\ge0.6039$.
+Two caveats apply. First, $0.6039$ is below the levels $\frac58$ and $\frac{66}{107}$ known for triply well-factorable
+weights, but by Lemma~\ref{Lwf} those weights cannot carry the moduli $2^{j}\sigma k$ of Lemma~9 or $M_b\sigma$ of
+Lemma~13 once $\sigma>Q^{1/3}$. Second, E3($\vartheta$) for $\vartheta>\frac12$ with absolute values is an
+Elliott--Halberstam-type statement. No theorem in Table~1 implies H13($\vartheta$) or E3($\vartheta$) for any
+$\vartheta>\frac12$ at these moduli.
+
+\section{Intermediate moduli}\label{Smu}
+
+The audit request asks whether a modulus of size $y^{\mu}$, $0<\mu<\frac12$, combined with a level $\vartheta>\frac12$,
+brings $\min_\mu U$ below $1$. It does not, in any of the four settings of Table~4. Table~5 shows $U(\lambda,\mu)$;
+the script checks on a grid of step $0.001$ in $\mu$ that the minimum is at an end point.
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|cccccc|}
+\hline
+Setting & $\lambda$ & $\mu=0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$\\
+\hline
+unconditional, envelope B & $0.62$ & $1.00$ & $1.50$ & $2.38$ & $3.35$ & $4.26$ & $4.29$\\
+ & $0.70$ & $1.30$ & $1.93$ & $2.90$ & $3.68$ & $3.78$ & $3.34$\\
+ & $0.80$ & $1.74$ & $2.51$ & $3.22$ & $3.22$ & $3.12$ & $2.00$\\
+H13($0.6$), \E8 & $0.62$ & $0.83$ & $1.74$ & $3.04$ & $4.76$ & $5.42$ & $4.81$\\
+ & $0.70$ & $1.40$ & $2.35$ & $3.65$ & $4.84$ & $4.52$ & $3.43$\\
+ & $0.80$ & $1.98$ & $2.93$ & $4.23$ & $4.02$ & $3.33$ & $2.00$\\
+H13($0.6$), envelope B & $0.70$ & $1.06$ & $1.65$ & $2.64$ & $3.68$ & $3.78$ & $3.34$\\
+E3($0.6$), envelope B & $0.70$ & $0.88$ & $1.47$ & $2.34$ & $3.04$ & $2.78$ & $1.52$\\
+ & $0.80$ & $1.33$ & $2.05$ & $2.60$ & $2.45$ & $1.67$ & $0.33$\\
+\hline
+\end{tabular}
+
+\smallskip
+Table 5. $U(\lambda,\mu)$. Its minimum over $\mu$ is at $\mu=0$ or $\mu=\frac12$.
+\end{center}
+The reason is the same in every setting. Raising $\mu$ shortens the asymptotic range, to $a\le\vartheta-\mu$ (or
+$a<\frac{1-\mu}2$ with \cite{M1}). It also raises every constant, since they depend on $\theta=\mu+a$. The only gain is
+that the zone is cut at $a=1-\mu$, and this matters only for $\mu>1-\lambda$. In that range the switching bound
+$4/a$ is the best tool, and it is best used at $\mu=\frac12$. The level $\vartheta$ moves $a_0(\mu)=\vartheta-\mu$ by the
+same amount for every $\mu$, so it does not change this comparison.
+
+\section{Status}\label{Sstatus}
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|P{4.4cm}|P{4.0cm}|P{7.0cm}|}
+\hline
+Claim & Status & How it was checked\\
+\hline
+No theorem of Table~1 gives H13($\vartheta$), $\vartheta>\frac12$ & proved for the listed theorems (Lemmas~\ref{Lwf},
+\ref{Lmaj}) & Statements read in the sources named in Section~\ref{Saudit}; \cite{P} through its abstract and introduction
+only. Other papers may exist.\\
+\hline
+Proposition~\ref{PA} (smaller $C(\lambda)$, same $\lambda^{*}$) & proved here, given \cite[Thm 1.1]{M1} & Not refereed.
+The script checks the closed form \eqref{betaM} against direct integration and computes Table~3.\\
+\hline
+Proposition~\ref{PB} ($\lambda<0.5969$; $0.6195$ with \cite{RL}) & sketch; conditional & Depends on Table~2 as quoted
+(originals not opened) and on Lemma~13$'$ (not written out). The quoted constants reproduce the quoted $\Theta$.
+\cite{RL} is an unrefereed preprint.\\
+\hline
+$\lambda^{**}(\vartheta)$, Tables~4, 5, levels $0.8180$, $0.6039$ & numerical, in the model \eqref{U} of \cite[Section 7]{C} &
+Midpoint rule with $4000$ cells ($40000$ for the two levels); closed forms for (a), for the side $\mu=\frac12$ and for $0.8180$. These are statements about this
+union bound, not about every method.\\
+\hline
+\end{tabular}
+\end{center}
+
+\hd{Not examined.} Whether the averaged Brun--Titchmarsh methods extend to the class $1+M_b\sigma\pmod{2M_b\sigma}$,
+which would remove the need for Lemma~13$'$. Whether averaging over $\sigma$ in the dead zone (rather than a sieve for each
+$\sigma$) improves the switching bound $4/a$ of Lemma~10. Whether Theorem~10 of \cite{BFI} can be re-proved for
+weights $\gamma_{b,k'}\lambda_d$ in the switched problem; this would need its proof, not its statement. No part of
+this note has been read by a human expert.
+
+\hd{Files.} \texttt{test\_erdos51\_deadzone.py} (about one minute; needs \texttt{numpy}, \texttt{scipy}).
+
+\section*{References}
+{\footnotesize\noindent
+\rbib{BH}{1}R. C. Baker, G. Harman, The Brun--Titchmarsh theorem on average, in \emph{Analytic Number Theory, Proc.
+Conf. in Honor of H. Halberstam}, Vol.~1, Birkh\"auser, 1996, 39--103. (As quoted in \cite{RL}.)
+\rbib{BFI}{2}E. Bombieri, J. Friedlander, H. Iwaniec, Primes in arithmetic progressions to large moduli, Acta Math.
+156 (1986), 203--251.
+\rbib{BFI2}{3}E. Bombieri, J. Friedlander, H. Iwaniec, Primes in arithmetic progressions to large moduli. II, Math. Ann.
+277 (1987), 361--393.
+\rbib{BFI3}{4}E. Bombieri, J. Friedlander, H. Iwaniec, Primes in arithmetic progressions to large moduli. III, J. Amer.
+Math. Soc. 2 (1989), 215--224.
+\rbib{C}{5}\emph{The least preimage of a primorial-type totient: the bounds $5$ and $36$, forced divisors, and the next
+record}, 22 December 2026, \texttt{erdos51\_consolidated.tex}.
+\rbib{DI}{6}J.-M. Deshouillers, H. Iwaniec, On the Brun--Titchmarsh theorem on average, in \emph{Topics in Classical
+Number Theory}, Colloq. Math. Soc. J\'anos Bolyai 34, 1984, 49--67. (As quoted in \cite{RL}.)
+\rbib{F84}{7}\'E. Fouvry, Sur le th\'eor\`eme de Brun--Titchmarsh, Acta Arith. 43 (1984), 417--424. (As quoted in \cite{RL}.)
+\rbib{F85}{8}\'E. Fouvry, Th\'eor\`eme de Brun--Titchmarsh: application au th\'eor\`eme de Fermat, Invent. Math. 79
+(1985), 383--407. (As quoted in \cite{RL}.)
+\rbib{Ha}{9}G. Harman, \emph{Prime-Detecting Sieves}, Princeton Univ. Press, 2007, pp.~186, 188. (As quoted in \cite{RL}.)
+\rbib{H72}{10}C. Hooley, On the Brun--Titchmarsh theorem, J. Reine Angew. Math. 255 (1972), 60--79. (As quoted in \cite{RL}.)
+\rbib{H73}{11}C. Hooley, On the largest prime factor of $p+a$, Mathematika 20 (1973), 135--143. (As quoted in \cite{RL}.)
+\rbib{Iw}{12}H. Iwaniec, On the Brun--Titchmarsh theorem, J. Math. Soc. Japan 34 (1982), 95--123. (As quoted in \cite{RL}.)
+\rbib{Li1}{13}J. D. Lichtman, Primes in arithmetic progressions to large moduli, and shifted primes without large prime
+factors, arXiv:2211.09641.
+\rbib{Li2}{14}J. D. Lichtman, Primes in arithmetic progressions to large moduli, and Goldbach beyond the square-root
+barrier, arXiv:2309.08522.
+\rbib{RL}{15}R. Li, An average Brun--Titchmarsh theorem and shifted primes with a large prime factor,
+arXiv:2508.18285v3 (2025).
+\rbib{M1}{16}J. Maynard, Primes in arithmetic progressions to large moduli I: Fixed residue classes, Mem. Amer. Math.
+Soc. 306 (2025), no.~1542; arXiv:2006.06572v2.
+\rbib{M2}{17}J. Maynard, Primes in arithmetic progressions to large moduli II: Well-factorable estimates,
+arXiv:2006.07088v1.
+\rbib{P}{18}A. Pascadi, On the exponents of distribution of primes and smooth numbers, arXiv:2505.00653v2 (2025).\par}
+
+\end{document}
