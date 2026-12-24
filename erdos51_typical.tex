@@ -1,0 +1,815 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{linkblue}{rgb}{0.08,0.20,0.45}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={The least preimage ratio for almost all totients},
+  pdfauthor={Adam Haytoumi},
+  pdfsubject={Erdos Problem 51}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{mthm}{Theorem}
+\renewcommand{\themthm}{\Alph{mthm}}
+\newtheorem{mcor}[mthm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ph}{\varphi}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\leannames}[1]{\par\noindent{\raggedright Lean: #1\par}}
+\newcommand{\lab}[1]{\textup{[\emph{#1}]}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\dl}{\underline{\mathrm d}}
+
+\newlist{parts}{enumerate}{2}
+\setlist[parts,1]{label=\textup{(\alph*)},leftmargin=2.2em,topsep=3pt,itemsep=1pt,parsep=0pt}
+\newlist{dashlist}{itemize}{1}
+\setlist[dashlist]{label=--,leftmargin=1.6em,topsep=3pt,itemsep=2pt,parsep=0pt}
+
+\emergencystretch=1.5em
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries The least preimage ratio for almost all totients}\\[14pt]
+{\large Adam Haytoumi}\\[3pt]
+{\small\href{mailto:ahaytoumi97@gmail.com}{\texttt{ahaytoumi97@gmail.com}}}\\[10pt]
+{\large Draft note \quad$\cdot$\quad 24 December 2026}
+\end{center}
+
+\begin{abstract}
+\noindent For a totient $a$ let $n_a$ be the least $n$ with $\ph(n)=a$, and let $R(a)=n_a/a$. Erd\H{o}s
+Problem~51 asks whether $R$ is unbounded. We study $R(a)$ for almost all totients $a$, in density relative
+to the totients. The target of this work was to prove $R(a)\le2+o(1)$ for almost all totients. This is
+false. Ford's lower-bound construction in \emph{The distribution of totients} shows that for every totient
+$d$, a positive proportion of totients $a$ satisfy $R(d)<R(a)\le R(d)e^{3/P}$, where $P=\max(d+2,17)$. So
+for every $C$ the totients with $R(a)>C$ form an empty set or a set of positive lower density: a density-one
+form of Problem~51 is equivalent to Problem~51. For example, $R(a)>2.0354$ for a positive proportion of
+totients. The sets $\{R\le1.1431\}$ and $\{1.5<R\le1.7147\}$ both have positive lower density, so $R$ has no
+limit in density. With a theorem of Erd\H{o}s (1958), every value of $R$, and every limit of values, is a
+density point: each of its neighbourhoods contains $R(a)$ for a positive proportion of totients.
+
+We computed $R(a)$ exactly for all $18\,657\,531$ totients $a\le1.25\cdot10^8$, and for all
+$28\,529\,915$ totients in six windows of length $4\cdot10^7$ at heights $10^9,\dots,10^{14}$. Among the
+totients $a\le X$ for $5\cdot10^6\le X\le1.25\cdot10^8$, and in every window, those with $R(a)\ge2$ make up a
+proportion between $5\cdot10^{-6}$ and $10^{-5}$, and $R(a)<2.05$ always. The distribution has sharp peaks
+just above the values $R(d)$ for small $d$, which is consistent with the multiplier theorem. Every totient
+found with $R(a)\ge2$ is one of $2^{16}\cdot257$, $2^{17}\cdot257$, $2^{18}\cdot257$, or has least preimage
+$255k$ with $\ph(k)=a/128$. The elementary lemmas are proved in Lean~4 without \texttt{sorry}. Problem~51
+remains open.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{totient} is a value of Euler's function $\ph$. Let $\T$ be the set of totients and
+$V(x)=|\T\cap[1,x]|$. For $a\in\T$ let $A(a)=|\ph^{-1}(a)|$, let $n_a=\min\ph^{-1}(a)$ and put
+\[
+  R(a)=\frac{n_a}{a},\qquad \rho(n)=\frac{n}{\ph(n)}=\prod_{p\mid n}\frac{p}{p-1}.
+\]
+So $R(a)=\rho(n_a)$, and $R(a)\le\rho(m)$ for every preimage $m$ of $a$. Erd\H{o}s Problem~51
+\cite{E} asks whether $R$ is unbounded on $\T$. It is open. The largest value known is
+$2.04497554860\ldots$ \cite{L,P}.
+
+We measure subsets of $\T$ relative to $V(x)$. The \emph{lower density} of $S\subseteq\T$ is
+$\dl(S)=\liminf_{x\to\infty}|S\cap[1,x]|/V(x)$. A statement holds for \emph{almost all} totients if the
+totients where it fails have density $0$.
+
+This work set out to do three things:
+\begin{parts}
+\item prove that $R(a)\le2+o(1)$ for almost all totients, that is, for every $\varepsilon>0$ the
+  totients with $R(a)>2+\varepsilon$ have density $0$;
+\item find the exact density-one asymptotic behaviour of $R$;
+\item determine how often $R(a)<2$, that is, how often the least preimage is odd.
+\end{parts}
+Item (a) is false, and item (b) has no answer of the expected form: $R$ has no limit in density. Item (c)
+has a partial answer. Both $\{R<2\}$ and $\{R>2\}$ have positive lower density; in the computed range
+$\{R\ge2\}$ is about $10^{-5}$ of the totients.
+
+\subsection{Results}
+
+The analytic input is one construction of Ford \cite[\S5]{F}, stated in Proposition~\ref{Pford}.
+Section~\ref{Srho} adds a bound for $\rho$ on Ford's set.
+
+\begin{mthm}[multipliers]\label{TA}\lab{Proved}
+Let $d$ be a totient and $P=\max(d+2,17)$. Put $\theta_d=1.1431$ if $d\le15$ and $\theta_d=e^{3/P}$ otherwise. Let
+$S_d$ be the set of $a\in\T$ of the form $a=d\,\ph(n)$, where $n>1$, every prime factor of $n$ is at least
+$P$, $\rho(n)\le \theta_d$, and the preimages of $a$ are exactly the numbers $en$ with $\ph(e)=d$. Then
+$\dl(S_d)\gg_\varepsilon d^{-1-\varepsilon}$ for every $\varepsilon>0$, and every $a\in S_d$ satisfies
+\[
+  R(a)=R(d)\,\rho(n),\qquad\text{so}\qquad R(d)<R(a)\le \theta_d\,R(d).
+\]
+\end{mthm}
+
+\begin{mcor}[density one gives nothing new]\label{CB}\lab{Proved, with a computation for (a) and a Lean theorem for (c)}
+For every real $C$, the set $\{a\in\T:R(a)>C\}$ is empty or has positive lower density. Hence, for every
+$C$, the bound $R(a)\le C$ holds for almost all totients if and only if it holds for all totients. In
+particular:
+\begin{parts}
+\item The statement ``$R(a)\le2+o(1)$ for almost all totients'' is false: $R(a)>R(5888)=11985/5888=
+  2.03549\ldots$ on a set of positive lower density.
+\item Problem~51 has a positive answer if and only if $\{R>C\}$ has positive lower density for every $C$.
+  It has a negative answer if and only if $\{R>C\}$ has density $0$ for some $C$; that set is then empty.
+\item $R(a)>2.044975548609$ on a set of positive lower density.
+\end{parts}
+\end{mcor}
+
+\begin{mcor}[no limit in density]\label{CC}\lab{Proved}
+The sets $\{a\in\T:R(a)\le1.1431\}$ and $\{a\in\T:1.5<R(a)\le1.7147\}$ have positive lower density. So $R(a)$
+converges in density to no constant, and both $\{R<2\}$ and $\{R>2\}$ have positive lower density.
+\end{mcor}
+
+\begin{mcor}[no odd preimage]\label{CD}\lab{Proved, with a computation}
+The totients all of whose preimages are divisible by $514$, so in particular even, have positive lower
+density. On a subset of positive lower density, $R(a)>257/128=2.0078125$.
+\end{mcor}
+
+Corollary~\ref{CD} is the case $k=514$ of Ford's Theorem~8 \cite{F}; Ford's own example for $k\in\{2,4,8\}$
+is $d=2^{18}\cdot257$.
+
+Call $c\in\mathbb R$ a \emph{density point} of $R$ if for every $\delta>0$ the set
+$\{a\in\T:|R(a)-c|<\delta\}$ has positive lower density.
+
+\begin{mthm}[density points]\label{TE}\lab{Proved, using a theorem of Erd\H{o}s}
+The density points of $R$ form the closure of the set of values $\{R(a):a\in\T\}$.
+\end{mthm}
+
+Theorem~\ref{TE} needs, besides Ford's construction, Erd\H{o}s's theorem \cite{E58} that
+$A(d(p-1))=A(d)$ for most primes $p$. This theorem makes each value $R(d)$ a limit of the values
+$R(d(p-1))=R(d)\,p/(p-1)$, so $\limsup R=\sup R$. Corollary~\ref{CB} and Theorem~\ref{TE} replace
+``infinitely many totients'' by ``a set of totients of positive lower density''.
+
+The computations of Section~\ref{Scomp} give the following picture \lab{Computed}.
+\begin{dashlist}
+\item The proportion of totients with $R(a)\ge2$ is $9.06\cdot10^{-6}$ for $a\le1.25\cdot10^8$, and between
+  $6.97\cdot10^{-6}$ and $9.81\cdot10^{-6}$ in each window. No value reaches $2.05$.
+\item The distribution has sharp peaks just above the values $R(d)$ for small $d$: $47\%$ of the totients
+  $a\le1.25\cdot10^8$ have $R(a)<1.001$, $14\%$ lie in $[1.5,1.501)$, $5.8\%$ in $[1.25,1.251)$, and so on.
+\item Every totient found with $R(a)\ge2$ is one of $2^{16+j}\cdot257$ ($j=0,1,2$), or has least preimage
+  $n_a=255k$ with $\gcd(k,255)=1$ and $a=128\,\ph(k)$. In the windows these are $a=d\,\ph(p)$ with $p$ prime
+  and $d\in\{5888,10496,17408,32768\}$, with the shape of the multipliers in Theorem~\ref{TA}.
+\item The three totients $2^{16+j}\cdot257$ are the only totients up to $1.25\cdot10^8$ without an odd
+  preimage.
+\item Our counts agree with all but one of the $35$ entries of Ford's Table~1 \cite[p.~3]{F} with
+  $x\le1.25\cdot10^8$.
+\end{dashlist}
+
+The elementary lemmas of Section~\ref{Sdet} are proved in Lean~4; Remark~\ref{Rorder} and
+Lemmas~\ref{Lsimplex} and \ref{Lrho} are proved on paper only. The Lean lemmas include the three
+statements we set out to formalise: $R(a)\le2\rho(m)$ for an odd preimage $m$, $R(a)\ge2$ when $n_a$ is even, and the
+bound $\rho(m)\le2(Y/(Y-1))^K$ for $m$ with at most $K$ distinct prime factors, all odd ones above $Y$. The last
+bound was meant to reduce item (a) to counting ``bad'' totients. By Theorem~\ref{TA} the bad totients have
+positive lower density, so this reduction cannot succeed (Section~\ref{Sroute}).
+
+We used no other analytic input. In particular the work needs neither the Erd\H{o}s--Pomerance theorem on
+$\Omega(\ph(n))$, nor divisor bounds, nor sieve bounds for totients in progressions.
+
+\subsection{Labels}
+
+Each theorem, lemma, proposition and corollary carries one label; other claims carry one where needed.
+\begin{dashlist}
+\item \lab{Lean}: proved in Lean~4 with Mathlib, in \texttt{erdos51\_typical.lean}.
+\item \lab{Proved}: proved in this note, from the deterministic lemmas and the cited results.
+\item \lab{Cited}: a published result, used without proof, with an exact reference.
+\item \lab{Computed}: checked by the programs of Section~\ref{Scomp}.
+\item \lab{Heuristic} or \lab{Question}: not proved.
+\end{dashlist}
+
+\subsection{Earlier work}
+
+Ford \cite{F} found the order of $V(x)$ and proved that $V_k(x)=|\{a\le x:A(a)=k\}|\gg_\varepsilon
+d^{-1-\varepsilon}V(x)$ whenever $A(d)=k$ (his Theorem~2). His Theorem~8, that the totients all of whose
+preimages are divisible by $k$ form an empty set or a set of positive lower density, is the published
+statement closest to Theorem~\ref{TA}. Theorem~\ref{TA} adds that $R(a)$ is within the factor $\theta_d$ of
+$R(d)$; this follows from the simplex inequalities in Ford's construction. Erd\H{o}s's theorem \cite{E58}
+gives $\limsup R=\sup R$. White's note \cite{B} computed $R(a)$ for all totients $a\le10^9$; the maximum there is
+$2.043447$. Leshner \cite{L} found a totient with $R>2.0449755486$. The preprint \cite{P} raised this record by
+$1.4\cdot10^{-12}$ and proved the bound $R>2.044975548609$ for its totient in Lean; Corollary~\ref{CB}(c)
+uses this bound. We did not search the literature beyond these
+sources.
+
+\section{Deterministic facts}\label{Sdet}
+
+Every statement in this section is proved in Lean~4 with Mathlib in \texttt{erdos51\_typical.lean}
+($443$ lines, $37$ theorems, no \texttt{sorry}; the only axioms are \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}). In Lean, \lean{leastPre a} is the infimum of
+$\{n:\ph(n)=a\}$, \lean{R a} is \lean{leastPre a / a}, and \lean{ratio n} is $\rho(n)$. For a totient
+$a\neq0$ these agree with $n_a$ and $R(a)$. The Lean names are listed after each lemma.
+
+\begin{lemma}\label{Lbasic}\lab{Lean}
+Let $a\neq0$ be a totient.
+\begin{parts}
+\item $R(a)=\rho(n_a)$, and $R(a)\le\rho(m)$ for every $m$ with $\ph(m)=a$.
+\item $\rho(n)=\prod_{p\mid n}p/(p-1)$ for $n\ge1$; $\rho(mn)=\rho(m)\rho(n)$ if $\gcd(m,n)=1$; and
+  $\rho(e)\le\rho(n)$ if $e\mid n$ and $n\neq0$.
+\end{parts}
+\end{lemma}
+\leannames{\lean{R\_eq\_ratio}, \lean{R\_le\_ratio}, \lean{ratio\_eq\_prod}, \lean{ratio\_mul},
+\lean{ratio\_le\_ratio\_of\_dvd}.}
+
+\begin{proof}
+(a) $\rho(m)=m/a\ge n_a/a$. (b) Each factor $p/(p-1)$ is at least $1$, and the primes of $e$ are among
+those of $n$.
+\end{proof}
+
+\begin{lemma}[the three requested statements]\label{Lreq}\lab{Lean}
+Let $a\neq0$ be a totient.
+\begin{parts}
+\item If $m$ is odd and $\ph(m)=a$, then $R(a)\le2\rho(m)$.
+\item If $n_a$ is even, then $R(a)\ge2$.
+\item If $m\neq0$, $Y>1$, every odd prime factor of $m$ exceeds $Y$, and $m$ has at most $K$ distinct
+  prime factors, then $\rho(m)\le2\,(Y/(Y-1))^K$.
+\end{parts}
+\end{lemma}
+\leannames{\lean{R\_le\_two\_mul\_ratio\_of\_odd}, \lean{two\_le\_R\_of\_even\_least},
+\lean{ratio\_le\_of\_large\_primes}.}
+
+\begin{proof}
+(a) $\ph(2m)=\ph(m)$ and $\rho(2m)=2\rho(m)$; apply Lemma~\ref{Lbasic}(a) to $2m$. (b) Write $n_a=2^ku$
+with $k\ge1$ and $u$ odd; then $\rho(n_a)=2\rho(u)\ge2$. (c) The factor at $2$ is at most $2$, and each of
+the at most $K$ distinct odd prime factors contributes $p/(p-1)<Y/(Y-1)$.
+\end{proof}
+
+Part (a) is weaker than Lemma~\ref{Lbasic}(a), which gives $R(a)\le\rho(m)$.
+
+\begin{lemma}[parity]\label{Lpar}\lab{Lean}
+Let $a\neq0$ be a totient.
+\begin{parts}
+\item If $n_a$ is even, then $4\mid n_a$.
+\item If $R(a)<2$, then $n_a$ is odd.
+\item If $n$ is odd, then $2^{\omega(n)}\mid\ph(n)$, so $\omega(n)\le v_2(\ph(n))$.
+\item If no preimage of $a$ is odd, then $a=2\ph(m)$ for some $m$.
+\end{parts}
+\end{lemma}
+\leannames{\lean{four\_dvd\_least\_of\_even}, \lean{odd\_least\_of\_R\_lt\_two},
+\lean{two\_pow\_card\_dvd\_totient}, \lean{card\_primeFactors\_le\_of\_odd},
+\lean{half\_of\_no\_odd\_preimage}.}
+
+\begin{proof}
+(a) If $n_a=2m$ with $m$ odd, then $\ph(m)=a$ and $m<n_a$. (b) Lemma~\ref{Lreq}(b). (c)
+$\ph(n)=\prod p^{e-1}(p-1)$ and each $p-1$ is even. (d) A preimage $2^ku$ with $u$ odd and $k\le1$ would
+give the odd preimage $u$; so $k\ge2$ and $a=\ph(2^ku)=2\ph(2^{k-1}u)$.
+\end{proof}
+
+\begin{lemma}[the multiplier step]\label{Lmult}\lab{Lean}
+Let $d\neq0$ be a totient and $n\ge1$.
+\begin{parts}
+\item If every preimage of a totient $a\neq0$ is divisible by some preimage of $d$, then $R(d)\le R(a)$.
+  If every preimage of $a$ is divisible by $k$, then $\rho(k)\le R(a)$.
+\item If $\gcd(n,n_d)=1$, then $R(d\,\ph(n))\le R(d)\rho(n)$.
+\item Every prime factor $q$ of a preimage of $d$ satisfies $q\le d+1$. So if every prime factor of $n$
+  exceeds $d+1$, then $n$ is coprime to every preimage of $d$.
+\item If every prime factor of $n$ exceeds $d+1$ and every preimage of $d\,\ph(n)$ has the form $en$ with
+  $\ph(e)=d$, then $R(d\,\ph(n))=R(d)\rho(n)$. In particular $R(d)\le R(d\,\ph(n))\le c\,R(d)$ whenever
+  $\rho(n)\le c$.
+\end{parts}
+\end{lemma}
+\leannames{\lean{le\_R\_of\_forall\_dvd}, \lean{ratio\_le\_R\_of\_forall\_dvd},
+\lean{R\_mul\_le\_R\_mul\_ratio}, \lean{prime\_le\_of\_dvd\_preimage}, \lean{coprime\_of\_large\_primes},
+\lean{R\_multiplier}, \lean{le\_R\_multiplier}, \lean{R\_multiplier\_le}.}
+
+\begin{proof}
+(a) Lemma~\ref{Lbasic}. (b) $\ph(n_dn)=d\,\ph(n)$ and $\rho(n_dn)=R(d)\rho(n)$. (c) $q\mid e$ gives
+$q-1=\ph(q)\mid\ph(e)=d$. (d) By (c), $\ph(en)=d\,\ph(n)$ for every preimage $e$ of $d$, so the preimages
+of $d\,\ph(n)$ are exactly these $en$. The least is $n_dn$, and $n_dn/(d\,\ph(n))=R(d)\rho(n)$.
+\end{proof}
+
+\begin{lemma}[witnesses]\label{Lwit}\lab{Lean}
+$\ph(2^9\cdot257^2)=2^{16}\cdot257$ and $\rho(2^9\cdot257^2)=\rho(514)=257/128$. Also
+$\ph(3\cdot5\cdot17\cdot47\cdot347)=2^9\cdot23\cdot173=2037248$, and
+$\rho(3\cdot5\cdot17\cdot47\cdot347)=4158795/2037248>2.0413$.
+\end{lemma}
+\leannames{\lean{totient\_witness\_514}, \lean{ratio\_witness\_514}, \lean{ratio\_514},
+\lean{totient\_witness\_record}, \lean{ratio\_witness\_record}.}
+
+\noindent With Lemma~\ref{Lbasic}(a), Lemma~\ref{Lwit} gives only the upper bounds $R(2^{16}\cdot257)\le
+257/128$ and $R(2037248)\le4158795/2037248$. That these preimages are the least is \lab{Computed}
+(Section~\ref{Scomp}).
+
+\section{Ford's construction}\label{Sford}
+
+This section is taken from Ford \cite{F}. We quote the equation numbers of the arXiv version
+(arXiv:1104.3264). Nothing here is proved by us except Remark~\ref{Rorder}.
+
+\subsection{Notation}
+
+Write $\log_k$ for the $k$-fold iterated logarithm. For $n\ge1$, $q_i(n)$ is the $(i+1)$-st largest prime
+factor of $n$, counted with multiplicity ($q_i(n)=1$ if $i\ge\Omega(n)$), and
+$x_i(n;y)=\max(0,\log_2q_i(n))/\log_2y$ \cite[\S1.4 and (4.2)]{F}. Let
+\[
+  a_k=(k+1)\log(k+1)-k\log k-1\quad(k\ge1)\qquad\text{\cite[(1.3)]{F}}.
+\]
+Then $a_k>0$: by the mean value theorem $a_k=\log t$ for some $t\in(k,k+1)$. Let $\varrho=0.5425\ldots$ be the
+root of $\sum_{k\ge1}a_k\varrho^k=1$, let $\beta=1/(2|\log\varrho|)=0.8178\ldots$ (Ford's $C$), and
+let $L_0(x)=\lfloor2\beta(\log_3x-\log_4x)\rfloor$ \cite[(1.7)]{F}.
+
+For $\xi=(\xi_0,\dots,\xi_{L-1})$ with $\xi_i>0$, the set $S_L(\xi)$ consists of the $(x_1,\dots,x_L)\in
+\mathbb R^L$ with $0\le x_L\le\dots\le x_1\le1$ and
+\begin{align*}
+  (I_j)&\qquad a_1x_{j+1}+a_2x_{j+2}+\dots+a_{L-j}x_L\le\xi_j\,x_j\qquad(0\le j\le L-2),\\
+  (I_{L-1})&\qquad 0\le x_L\le\xi_{L-1}x_{L-1},
+\end{align*}
+where $x_0=1$ \cite[\S3]{F}.
+
+\subsection{\texorpdfstring{The set $B$}{The set B}}
+
+Let $d$ be a totient, let $\kappa=A(d)$, and let $d_1,\dots,d_\kappa$ be the preimages of $d$. Assume $x\ge
+x_0(d)$. Ford sets \cite[(5.10)--(5.12)]{F}
+\[
+  M=M_2+\lfloor(\log d)^{1/9}\rfloor,\qquad L=L_0(x)-M,\qquad \xi_i=1-\omega_i,\quad
+  \omega_i=\frac1{10(L_0(x)-i)^3},
+\]
+where $M_2$ is a large absolute constant. Let $B$ be the set of $n=p_0p_1\cdots p_L>x^{9/10}$, with each
+$p_i$ prime, such that
+\begin{align*}
+  &(5.13)\quad \ph(n)\le x/d, &&(5.14)\quad (x_1(n;x/d),\dots,x_L(n;x/d))\in S_L(\xi),\\
+  &(5.15)\quad \log_2p_i\ge(1+\omega_i)\log_2p_{i+1}\ (0\le i\le L-1), &&(5.16)\quad p_L\ge\max(d+2,17).
+\end{align*}
+Ford prints the formula for $\omega_i$ for $0\le i\le L-2$, while (5.15) and $(I_{L-1})$ also use
+$\omega_{L-1}$; we read $\omega_{L-1}$ from the same formula, as Ford does in the proof of his Lemma~5.2, where he
+puts $\xi'_i=1-\omega_i-\omega'_i$ for $1\le i\le L-1$. We use only that $\omega_i>0$ for all
+$i\le L-1$, and the inequalities $(I_j)$ for $1\le j\le L-2$, where $\xi_j<1$.
+
+\begin{remark}\label{Rorder}\lab{Proved}
+Let $n=p_0\cdots p_L\in B$. By (5.16), $\log_2p_L\ge\log_217>0$. Then (5.15) and $\omega_i>0$ give, by
+induction downwards from $i=L-1$, $\log_2p_i>\log_2p_{i+1}>0$. So $p_0>p_1>\dots>p_L\ge\max(d+2,17)$, $n$
+is squarefree (as Ford notes in \cite[\S8]{F}), $q_i(n)=p_i$, and $x_i(n;y)=\log_2p_i/\log_2y$ for $y>e$.
+\end{remark}
+
+\subsection{What Ford proves}
+
+\begin{proposition}\label{Pford}\lab{Cited}
+Let $d$, $\kappa$, $d_1,\dots,d_\kappa$ be as above, let $\varepsilon>0$ and let $x\ge x_0(d)$.
+\begin{parts}
+\item Let $N(x)$ be the set of $n\in B$ such that the preimages of $d\,\ph(n)$ are exactly
+  $nd_1,\dots,nd_\kappa$. Then $|N(x)|\ge|B|/2\gg_\varepsilon d^{-1-\varepsilon}V(x)$, with an implied constant
+  that depends only on $\varepsilon$.
+\item The map $n\mapsto\ph(n)$ is injective on $N(x)$, and $d\,\ph(n)\le x$ for $n\in B$.
+\item With $d$ fixed, $L=L_0(x)-M\to\infty$ as $x\to\infty$.
+\end{parts}
+\end{proposition}
+
+\noindent\emph{Sources.} (a) The paragraph after \cite[(5.18)]{F} shows that every solution $n_1$ of
+$d\,\ph(n)=\ph(n_1)$ with $n\mid n_1$ is one of the $nd_i$ (these are the ``trivial solutions''), and that
+$A(d\,\ph(n))=\kappa$ when there is no other solution. Every $n\in B$ with another solution lies in one of
+Ford's sets $B_j$, which gives (5.19). At the end of the proof of Theorem~2 \cite[p.~26]{F}, Ford bounds
+each $|B_j|$ and sums over $j$. With (5.17), his Corollary~3.5 and his upper bound (4.1) for $V(x)$, this
+gives $V_\kappa(x)\ge|B|/2\gg_\varepsilon d^{-1-\varepsilon}V(x)$; the bound $\sum_j|B_j|\le|B|/2$ is
+implicit in this step. Ford states (a) in words in his proof of
+Theorem~8 \cite[\S7]{F}: for at least half of the $b\in B$, the only preimages of $\ph(b)d$ are the $bd_i$.
+(b) The same paragraph after (5.18) states that $\ph(n')\neq\ph(n)$ for $n\in N(x)$ and $n'\in B$ with
+$n'\neq n$; the bound $d\,\ph(n)\le x$ is (5.13). (c) $M$ depends only on $d$, and $L_0(x)\to\infty$.
+
+Ford's Theorem~2 is the consequence $V_\kappa(x)\ge|N(x)|$. His Theorem~8 is the consequence that, if
+every $d_i$ is divisible by $k$, then so is every preimage of $d\,\ph(n)$ for $n\in N(x)$.
+
+\section{The ratio on Ford's set}\label{Srho}
+
+Let $c_k=a_1+\dots+a_k=(k+1)\log(k+1)-k$ (the sum telescopes, since $1\cdot\log1=0$). Then
+$c_2=1.29583\ldots$ and $c_3=2.54517\ldots$. Also $c_k\ge k$ for $k\ge4$: this means
+$(k+1)\log(k+1)\ge2k$, which holds for $k=4,5,6$ by computation and for $k\ge7$ since then
+$\log(k+1)\ge2$.
+
+\begin{lemma}\label{Lsimplex}\lab{Proved}
+Let $n=p_0\cdots p_L\in B$ and $P=\max(d+2,17)$. For $1\le j\le L-2$,
+\[
+  \log_2p_j\ \ge\ c_{L-j}\log_2p_L\ \ge\ c_{L-j}\log_2P.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $y=x/d$ and $x_i=\log_2p_i/\log_2y$ (Remark~\ref{Rorder}; $\log_2y>0$ for large $x$). By (5.14),
+$(x_1,\dots,x_L)\in S_L(\xi)$. For $1\le j\le L-2$, inequality $(I_j)$ and $\xi_j<1$, $x_j\ge0$ give
+\[
+  a_1x_{j+1}+\dots+a_{L-j}x_L\le\xi_jx_j\le x_j.
+\]
+Each $a_i$ is positive and each $x_{j+i}\ge x_L$, so the left side is at least $c_{L-j}x_L$. Multiply by
+$\log_2y$, and use $p_L\ge P$.
+\end{proof}
+
+\begin{lemma}\label{Lrho}\lab{Proved}
+Let $n\in B$, $P=\max(d+2,17)$, and assume $L\ge4$. Then
+\[
+  \sum_{p\mid n}\frac1{p-1}\le\frac{2.44}P,\qquad\text{so}\qquad \rho(n)\le e^{2.44/P}<e^{3/P}.
+\]
+If $P=17$, which holds for $d\le15$, then $\rho(n)\le\frac{17}{16}\cdot\frac{19}{18}\cdot\frac{53}{52}\,
+e^{1.42\cdot10^{-6}}<1.1431$.
+\end{lemma}
+
+\begin{proof}
+Since $\rho(n)=\prod_{p\mid n}(1-1/p)^{-1}$ and $-\log(1-t)\le t/(1-t)$ for $0\le t<1$, we have
+$\log\rho(n)\le\sum_{i=0}^L1/(p_i-1)$. Let $\lambda=\log P\ge\log17>2.833$. Lemma~\ref{Lsimplex} says
+$\log p_j\ge\lambda^{c_{L-j}}$, that is, $p_j\ge P^{\lambda^{c_{L-j}-1}}$ for $1\le j\le L-2$. We bound the
+terms in six groups.
+\begin{dashlist}
+\item $i=L$: $p_L\ge P$, so $1/(p_L-1)\le1/(P-1)\le(17/16)/P$.
+\item $i=L-1$: $p_{L-1}>p_L\ge P$, so $1/(p_{L-1}-1)\le1/P$.
+\item $i=L-2$: $c_2-1>0.2958$, so $p_{L-2}\ge P^{\lambda^{0.2958}}\ge P^{1.36}\ge17^{0.36}P\ge2.77P$. Hence
+  $1/(p_{L-2}-1)\le1/(2.7P)$.
+\item $i=L-3$ (here $L-3\ge1$): $c_3-1>1.545$, so $p_{L-3}\ge P^{\lambda^{1.545}}\ge P^{4.9}$. Hence
+  $1/(p_{L-3}-1)\le2P^{-4.9}\le2\cdot17^{-3.9}/P\le4\cdot10^{-5}/P$.
+\item $1\le i\le L-4$: here $k=L-i\ge4$, so $c_k\ge k$ and $p_i\ge P^{\lambda^{k-1}}\ge
+  P^{2.833^{k-1}}\ge P^{22(k-3)}$. These terms add up to at most $2\sum_{m\ge1}P^{-22m}\le3P^{-22}\le
+  10^{-25}/P$.
+\item $i=0$: $p_0>p_1\ge p_{L-3}$, so $1/(p_0-1)\le4\cdot10^{-5}/P$.
+\end{dashlist}
+The total is at most $(1.0625+1+0.3704+0.0001)/P<2.44/P$.
+
+For $P=17$ we use that $p/(p-1)$ decreases in $p$. Here $p_L\ge17$, $p_{L-1}\ge19$, and
+$p_{L-2}\ge\exp(\exp(c_2\log_217))=47.25\ldots$, so $p_{L-2}\ge53$. Next
+$p_{L-3}\ge\exp(\exp(c_3\log_217))=1.414\ldots\cdot10^6$, and $p_0>p_{L-3}$. By the general case, the
+terms with $1\le i\le L-4$ add up to at most $10^{-25}/17<10^{-26}$. Hence
+\[
+  \rho(n)\le\frac{17\cdot19\cdot53}{16\cdot18\cdot52}\exp\Bigl(\frac2{1.414\cdot10^6-1}+10^{-26}\Bigr)
+  \le\frac{17119}{14976}\,e^{1.42\cdot10^{-6}}\le1.1430973.\qedhere
+\]
+\end{proof}
+
+\section{Proofs of the density results}\label{Sproofs}
+
+\subsection{\texorpdfstring{Theorem~\ref{TA}}{Theorem A}}
+
+\begin{proof}[Proof of Theorem~\ref{TA}]
+Fix $d$ and $\varepsilon$, and let $x$ be large enough that Proposition~\ref{Pford} applies and $L\ge4$
+(Proposition~\ref{Pford}(c)). Let $n\in N(x)$ and $a=d\,\ph(n)$. By Remark~\ref{Rorder}, $n>1$ and every
+prime factor of $n$ is at least $P$. By Lemma~\ref{Lrho}, $\rho(n)\le \theta_d$ (for $d\le15$, $P=17$ and
+$\rho(n)<1.1431$; otherwise $\rho(n)<e^{3/P}$). By Proposition~\ref{Pford}(a), the preimages of $a$ are the
+$nd_i$. So $a\in S_d$, and $a\le x$ by Proposition~\ref{Pford}(b). Distinct $n\in N(x)$ give distinct $a$,
+again by Proposition~\ref{Pford}(b). Hence $|S_d\cap[1,x]|\ge|N(x)|\gg_\varepsilon d^{-1-\varepsilon}V(x)$
+for all large $x$.
+
+Let $a=d\,\ph(n)\in S_d$. Every prime factor of $n$ is at least $P\ge d+2$, so Lemma~\ref{Lmult}(d) gives
+$R(a)=R(d)\rho(n)$. Finally $1<\rho(n)\le \theta_d$ because $n>1$.
+\end{proof}
+
+\begin{remark}
+Each $a\in S_d$ determines $n$: the least preimage of $a$ is $n_dn$. Theorem~\ref{TA} does not say where in
+$(R(d),\theta_dR(d)]$ the values $R(a)$ lie. The computed distribution of $R$ has sharp peaks just
+above the values $R(d)$ (Section~\ref{Satoms}). This is consistent with Theorem~\ref{TA}, but the computed
+range is far from the range where Ford's construction applies (Section~\ref{Sregime}) \lab{Heuristic}.
+\end{remark}
+
+\subsection{\texorpdfstring{Corollaries~\ref{CB}, \ref{CC} and \ref{CD}}{Corollaries B, C and D}}
+
+\begin{proof}[Proof of Corollary~\ref{CB}]
+If $\{R>C\}$ contains a totient $d$, then $S_d\subseteq\{R>R(d)\}\subseteq\{R>C\}$ by Theorem~\ref{TA},
+and $\dl(S_d)>0$. This proves the first sentence, and the second follows. (a) $R(5888)=11985/5888$
+\lab{Computed}: the preimages of $5888$ are nine numbers, the least being $11985=3\cdot5\cdot17\cdot47$. (b)
+If $R$ is unbounded, every set $\{R>C\}$ is non-empty. If $R$ is bounded, $\{R>\sup R\}$ is empty. (c) The totient
+$a_{11}=\ph(\prod D_{11})$ of \cite[Theorem~4.7]{P} has $R(a_{11})>2.044975548609$. This bound is proved
+in Lean, as \lean{lt\_R\_recordSet11} in \texttt{erdos51\_bridge.lean}, with only the standard axioms.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{CC}]
+We have $R(1)=1$ and $R(2)=3/2$, since $\ph^{-1}(1)=\{1,2\}$ and $\ph^{-1}(2)=\{3,4,6\}$. Theorem~\ref{TA}
+with $\theta_1=\theta_2=1.1431$ gives $R\le1.1431$ on $S_1$ and $1.5<R\le1.5\cdot1.1431<1.7147$ on $S_2$. Both sets
+have positive lower density. If $R$ converged in density to $c$, then for $\delta=0.17$ the set
+$\{|R-c|\ge\delta\}$ would have density $0$; but it contains $S_1$ or $S_2$, since $1.5-1.1431>2\delta$.
+Finally $\{R<2\}\supseteq S_1$, and $\{R>2\}\supseteq S_{5888}$ by Corollary~\ref{CB}(a).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{CD}]
+Let $d=2^{16}\cdot257=16842752$. Its preimages are eight numbers, all divisible by $514$, the least being
+$2^9\cdot257^2$ \lab{Computed}. By Lemma~\ref{Lmult}(a) and Lemma~\ref{Lwit}, $257/128=\rho(514)\le R(d)\le
+\rho(2^9\cdot257^2)=257/128$. For $a\in S_d$ the preimages of $a$ are $en$ with $514\mid e$, and
+$R(a)>R(d)=257/128$ by Theorem~\ref{TA}.
+\end{proof}
+
+\subsection{Why the requested route fails}\label{Sroute}
+
+For $Y>1$ and $K\ge1$ let $G(Y,K)$ be the set of totients with a preimage $m$ such that $m$ has at most
+$K$ distinct prime factors, all odd ones above $Y$. By Lemma~\ref{Lreq}(c), $R\le2(Y/(Y-1))^K$ on $G(Y,K)$. The plan was
+to show that $G(Y,K)$ has density one for some $Y\to\infty$ and $K$ with $(Y/(Y-1))^K\to1$.
+
+\begin{proposition}\label{Proute}\lab{Proved}
+If $2(Y/(Y-1))^K<R(5888)$, then the upper density of $G(Y,K)$ is at most $1-\dl(S_{5888})<1$.
+\end{proposition}
+
+\begin{proof}
+On $S_{5888}$, $R>R(5888)$ (Theorem~\ref{TA}), so $S_{5888}$ and $G(Y,K)$ are disjoint.
+\end{proof}
+
+The first form of the plan, that for $(1-o(1))V(x)$ totients $a\le x$ some preimage $m$ has
+$\rho(m)\le2+o(1)$, fails in the same way: $\rho(m)\ge R(a)>2.0354$ for all preimages of all $a\in
+S_{5888}$. The plan also needed upper bounds for the totients divisible by $p-1$; Proposition~\ref{Proute}
+does not depend on them, and we did not examine them.
+
+\subsection{\texorpdfstring{Theorem~\ref{TE}}{Theorem E}}
+
+\begin{proposition}\label{Perdos}\lab{Cited}
+If $A(m)=k$, then $A(m(p-1))=k$ for most primes $p$ (Erd\H{o}s \cite{E58}; we quote the statement from
+\cite[\S1.2]{F}).
+\end{proposition}
+
+We use only that there are infinitely many such primes $p$.
+
+\begin{proof}[Proof of Theorem~\ref{TE}]
+Let $D$ be the set of density points and $\mathcal V=\{R(a):a\in\T\}$.
+
+$D\subseteq\overline{\mathcal V}$: if $c\notin\overline{\mathcal V}$, some neighbourhood of $c$ contains no
+value of $R$.
+
+$D$ is closed: let $c_j\in D$ tend to $c$, and let $\delta>0$. Choose $j$ with $|c_j-c|<\delta/2$. Then
+$\{|R-c|<\delta\}\supseteq\{|R-c_j|<\delta/2\}$, which has positive lower density.
+
+$\mathcal V\subseteq D$: let $d\in\T$ and $\delta>0$. By Proposition~\ref{Perdos}, there are arbitrarily
+large primes $p$ with $A(d(p-1))=A(d)$. Choose such a $p>d+17$ with
+\[
+  R(d)\,\frac p{p-1}\,e^{3/(d(p-1)+2)}<R(d)+\delta,
+\]
+which is possible since both factors tend to $1$. Let $d'=d(p-1)$. The numbers $ep$ with $\ph(e)=d$ are
+$A(d)$ distinct preimages of $d'$ (by Lemma~\ref{Lmult}(c), $p\nmid e$), so they are all of them. By
+Lemma~\ref{Lmult}(d) with $n=p$, $R(d')=R(d)\,p/(p-1)$. Since $d'\ge p-1>15$, Theorem~\ref{TA} for $d'$
+has $P'=d'+2$ and $\theta_{d'}=e^{3/(d'+2)}$. It gives a set of positive lower density on which
+\[
+  R(d)<R(d')<R(a)\le R(d')\,e^{3/(d'+2)}<R(d)+\delta.
+\]
+So $R(d)\in D$. Since $D$ is closed, $\overline{\mathcal V}\subseteq D$.
+\end{proof}
+
+\section{Computations}\label{Scomp}
+
+\subsection{Programs}
+
+\begin{dashlist}
+\item \texttt{test\_erdos51\_typical.c} sieves $\ph(n)$ for all $n\le B(X)$, where $B(X)$ is
+  defined as follows. Let $f(n)=e^\gamma\log\log n+2.50637/\log\log n$. The program finds $B(X)$ by
+  fixed-point iteration and checks that $B(X)/f(B(X))\ge X$. By Rosser and Schoenfeld
+  \cite[Theorem~15]{RS}, $\rho(n)<f(n)$, that is $n/f(n)<\ph(n)$, for $n\ge3$. The function $n/f(n)$
+  increases for $n\ge3$, since $f(n)\ge2\sqrt{2.50637\,e^\gamma}>4.2$ while $nf'(n)\le e^\gamma/\log3<1.7$.
+  Hence every preimage of every $a\le X$ is less than $B(X)$. For $X=1.25\cdot10^8$,
+  $B(X)=775\,972\,940$. For each $a\le X$ the program keeps the least odd preimage, the least preimage divisible by $4$, and $A(a)$; by Lemma~\ref{Lpar}(a) the smaller of the
+  first two is $n_a$. The run takes $13$ seconds.
+\item \texttt{test\_erdos51\_typical\_window.c} finds $n_a$ for every even $a$ in a window $[H,H+W)$ by a
+  depth-first search over the primes $p$ with $(p-1)\mid a$, largest first. It prunes with two valid bounds:
+  $n\ge m+1$ if $\ph(n)=m>1$, and $n\ge\ph(n)$. It decides primality by the Miller--Rabin test with the first
+  twelve prime bases, which is correct below $3.18\cdot10^{23}$ \cite{SW}. Each height $H\in\{10^9,\dots,
+  10^{14}\}$ uses eight windows of length $5\cdot10^6$; the $48$ runs take $4$ minutes on $9$ cores.
+\item \texttt{test\_erdos51\_typical.py} checks every quoted number that needs no sieve (mode
+  \texttt{claims}), recomputes the sieve independently (\texttt{independent}), checks the structure of the
+  totients with $R\ge2$ (\texttt{structure}), prints the tables (\texttt{tables}), and runs everything
+  (\texttt{run}). Mode \texttt{deep} checks with a NumPy sieve that $2^{16}\cdot257$ is the least totient
+  without an odd preimage. The script uses exact integer and rational arithmetic, except in the checks of
+  the constants of Lemma~\ref{Lrho}, which use floating point with wide margins. It stops at the first
+  failed assertion.
+\end{dashlist}
+
+\subsection{Validation}
+
+\begin{dashlist}
+\item The window program agrees with the sieve on $n_a$ for every totient $a\le10^6$ and every totient in
+  $[1.23\cdot10^8,1.25\cdot10^8]$ ($288\,867$ totients). An earlier version, with an invalid pruning bound,
+  failed this check with $1261$ mismatches.
+\item An independent NumPy sieve reproduces $n_a$ and $A(a)$ for all $a\le10^6$. A recursive enumeration of
+  $\ph^{-1}(a)$ in pure Python reproduces $n_a$ for all $a\le10^5$.
+\item Ford's Table~1 \cite[p.~3]{F} lists $V(x)$ and $V_k(x)/V(x)$, $2\le k\le7$, for
+  $x\in\{1,5,10,25,125,300,500\}\cdot10^6$. Our values agree with the $35$ entries for $x\le1.25\cdot10^8$
+  except one: for $x=10^6$ Ford
+  lists $V_4/V=0.098988$, while both of our sieves give $17838/180184=0.098999$. We cannot explain the
+  difference.
+\end{dashlist}
+
+\subsection{\texorpdfstring{All totients up to $1.25\cdot10^8$}{All totients up to 1.25e8}}
+
+Tables~\ref{Tcount} and \ref{Tdist} are exact \lab{Computed}. No totient $a\le1.25\cdot10^8$ has $R(a)=2$ or
+$R(a)\ge2.05$, so for $\varepsilon\in\{0.05,0.1,0.25\}$ the proportion with $2\le R\le2+\varepsilon$ equals
+the proportion with $R\ge2$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$X$ & $V(X)$ & $\#\{R\ge2\}$ & share & $\#\{2\le R\le2.01\}$ & no odd preimage & $\max R$ \\
+\midrule
+$10^4$ & $2374$ & $1$ & $4.2\cdot10^{-4}$ & $0$ & $0$ & $2.035495924$ \\
+$10^5$ & $20254$ & $3$ & $1.5\cdot10^{-4}$ & $1$ & $0$ & $2.035495924$ \\
+$10^6$ & $180184$ & $4$ & $2.2\cdot10^{-5}$ & $1$ & $0$ & $2.035495924$ \\
+$5\cdot10^6$ & $840178$ & $5$ & $6.0\cdot10^{-6}$ & $1$ & $0$ & $2.041378860$ \\
+$10^7$ & $1634372$ & $10$ & $6.1\cdot10^{-6}$ & $1$ & $0$ & $2.041378860$ \\
+$2.5\cdot10^7$ & $3946809$ & $24$ & $6.1\cdot10^{-6}$ & $7$ & $1$ & $2.041378860$ \\
+$10^8$ & $15037909$ & $133$ & $8.8\cdot10^{-6}$ & $32$ & $3$ & $2.041378860$ \\
+$1.25\cdot10^8$ & $18657531$ & $169$ & $9.1\cdot10^{-6}$ & $41$ & $3$ & $2.041378860$ \\
+\bottomrule
+\end{tabular}
+\caption{Counts for all totients $a\le X$. The maximum is $R(5888)$ for $X\le10^6$ and $R(2037248)$
+above.}\label{Tcount}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$X$ & $R<1.01$ & $R<1.05$ & $R<1.1$ & $R<1.5$ & median & $q_{0.9}$ & $q_{0.99}$ & mean \\
+\midrule
+$10^4$ & $.5072$ & $.6049$ & $.6689$ & $.8088$ & $1.005208$ & $1.500777$ & $1.878336$ & $1.142557$ \\
+$10^5$ & $.5124$ & $.6372$ & $.6842$ & $.8082$ & $1.008815$ & $1.500087$ & $1.875312$ & $1.137383$ \\
+$10^6$ & $.5517$ & $.6406$ & $.6815$ & $.8062$ & $1.004668$ & $1.500010$ & $1.875033$ & $1.137384$ \\
+$5\cdot10^6$ & $.5615$ & $.6416$ & $.6810$ & $.8060$ & $1.003141$ & $1.500002$ & $1.875007$ & $1.137189$ \\
+$10^7$ & $.5641$ & $.6418$ & $.6810$ & $.8059$ & $1.002734$ & $1.500001$ & $1.875003$ & $1.137133$ \\
+$2.5\cdot10^7$ & $.5667$ & $.6420$ & $.6807$ & $.8058$ & $1.002304$ & $1.500000$ & $1.875001$ & $1.137139$ \\
+$10^8$ & $.5694$ & $.6422$ & $.6802$ & $.8056$ & $1.001840$ & $1.500000$ & $1.875000$ & $1.137219$ \\
+$1.25\cdot10^8$ & $.5697$ & $.6422$ & $.6802$ & $.8055$ & $1.001787$ & $1.500000$ & $1.875000$ & $1.137236$ \\
+\bottomrule
+\end{tabular}
+\caption{Distribution of $R(a)$ over the totients $a\le X$: proportions below thresholds, quantiles and
+mean. The quantiles $q_{0.9}$ and $q_{0.99}$ sit just above the peaks at $3/2$ and $15/8$.}\label{Tdist}
+\end{table}
+
+\subsection{\texorpdfstring{Windows up to $10^{14}$}{Windows up to 1e14}}
+
+Table~\ref{Twin} covers all totients in $[H,H+4\cdot10^7)$ \lab{Computed}. The medians come from a histogram
+with bins of width $10^{-4}$, so they are accurate to $5\cdot10^{-5}$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$H$ & totients & $\#\{R\ge2\}$ & $\#\{R>2.01\}$ & $R<1.01$ & $R<1.1$ & $R<1.5$ & median & $\max R$ \\
+\midrule
+$10^9$ & $5425235$ & $43$ & $32$ & $.5731$ & $.6794$ & $.8051$ & $1.00125$ & $2.035507883$ \\
+$10^{10}$ & $5104214$ & $40$ & $33$ & $.5745$ & $.6788$ & $.8049$ & $1.00105$ & $2.035497122$ \\
+$10^{11}$ & $4829760$ & $41$ & $37$ & $.5753$ & $.6786$ & $.8049$ & $1.00095$ & $2.035496044$ \\
+$10^{12}$ & $4590298$ & $32$ & $30$ & $.5764$ & $.6786$ & $.8050$ & $1.00085$ & $2.035495936$ \\
+$10^{13}$ & $4382657$ & $43$ & $34$ & $.5769$ & $.6782$ & $.8048$ & $1.00075$ & $2.035495925$ \\
+$10^{14}$ & $4197751$ & $34$ & $30$ & $.5769$ & $.6779$ & $.8048$ & $1.00075$ & $2.035495924$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact windows of length $4\cdot10^7$. No window contains a totient without an odd preimage. The
+mean of $R$ is between $1.13742$ and $1.13781$ in every window.}\label{Twin}
+\end{table}
+
+\subsection{\texorpdfstring{Peaks at the values $R(d)$}{Peaks at the values R(d)}}\label{Satoms}
+
+Table~\ref{Tatoms} lists the largest bins of width $10^{-3}$ for $a\le1.25\cdot10^8$ \lab{Computed}. Each
+peak is at a value $R(d)$ for a small $d$; the least preimages used are $n_1=1$, $n_2=3$, $n_4=5$, $n_6=7$,
+$n_8=15$, $n_{10}=11$, $n_{12}=13$, $n_{16}=17$, $n_{18}=19$ \lab{Computed}. For $d\le15$,
+Theorem~\ref{TA} puts $S_d$ inside $(R(d),1.1431R(d)]$. In the data the mass near each $R(d)$ sits just
+above it. This is consistent with Theorem~\ref{TA}, but it does not show where the values on $S_d$ lie,
+since the computed range is far from the asymptotic regime (Section~\ref{Sregime}) \lab{Heuristic}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrl@{\qquad}lrl}
+\toprule
+bin & share & value & bin & share & value \\
+\midrule
+$[1.000,1.001)$ & $.4744$ & $R(1)=1$ & $[1.875,1.876)$ & $.0179$ & $R(8)=15/8$ \\
+$[1.500,1.501)$ & $.1379$ & $R(2)=3/2$ & $[1.002,1.003)$ & $.0176$ & \\
+$[1.250,1.251)$ & $.0576$ & $R(4)=5/4$ & $[1.083,1.084)$ & $.0128$ & $R(12)=13/12$ \\
+$[1.001,1.002)$ & $.0294$ & & $[1.062,1.063)$ & $.0118$ & $R(16)=17/16$ \\
+$[1.166,1.167)$ & $.0288$ & $R(6)=7/6$ & $[1.003,1.004)$ & $.0107$ & \\
+$[1.100,1.101)$ & $.0196$ & $R(10)=11/10$ & $[1.055,1.056)$ & $.0102$ & $R(18)=19/18$ \\
+\bottomrule
+\end{tabular}
+\caption{The twelve largest bins of width $10^{-3}$ ($a\le1.25\cdot10^8$). The bins just above $1$ continue
+the peak at $1$.}\label{Tatoms}
+\end{table}
+
+\subsection{\texorpdfstring{The totients with $R(a)\ge2$}{The totients with R(a) >= 2}}\label{Sge2}
+
+\begin{proposition}\label{Pge2}\lab{Computed}
+\begin{parts}
+\item Of the $169$ totients $a\le1.25\cdot10^8$ with $R(a)\ge2$, $166$ have an odd least preimage of the form
+  $n_a=255k$ with $\gcd(k,255)=1$ and $a=128\,\ph(k)$; $k$ is a prime ($47$, $83$ or $137$)
+  for $3$ of them, $k=47^2$ for one ($a=276736$), and $k$ is a product of two distinct primes for $162$. Thus $R(a)=R(128)\rho(k)$ with $R(128)=255/128=1.9921875$. The other three are
+  $a=2^{16+j}\cdot257$ ($j=0,1,2$), with least preimage $2^{9+j}\cdot257^2$ and $R(a)=257/128$. They are the
+  only totients $a\le1.25\cdot10^8$ without an odd preimage.
+\item All $233$ totients with $R(a)\ge2$ in the windows have the same form $n_a=255k$, $a=128\,\ph(k)$, with
+  $k=47p$, $83p$, $137p$ or $257p$ and $p$ prime ($120$, $76$, $34$ and $3$ cases). Equivalently,
+  $a=d\,\ph(p)$ and $n_a=n_dp$ with $d=5888$, $10496$, $17408$ or $32768$, where
+  \[
+    R(5888)=\tfrac{11985}{5888},\quad R(10496)=\tfrac{21165}{10496},\quad R(17408)=\tfrac{2055}{1024},\quad
+    R(32768)=\tfrac{65535}{32768}.
+  \]
+\item In each window the maximum of $R$ is $R(5888)\,p/(p-1)$ with $p$ prime and $p\approx H/5888$
+  ($p=170207$ at $H=10^9$, $p=16983696047$ at $H=10^{14}$). So it decreases towards $R(5888)$ as $H$ grows
+  (Table~\ref{Twin}).
+\end{parts}
+\end{proposition}
+
+Part (b) has the shape of Theorem~\ref{TA} with $n=p$ prime: $R(a)=R(d)\,p/(p-1)$. For $d=32768$ the
+three primes $p$ are below $d+2$, so Theorem~\ref{TA} itself does not cover them; there $R(d)<2$, and
+$R(d)\,p/(p-1)\ge2$ exactly when $p\le65536$. These three cases occur at $H=10^9$. Ford's
+construction for $d=2^{16}\cdot257$ needs $x\ge x_0(d)$, and in the windows the cofactors $\ph(n)\le x/d$
+are still below $6\cdot10^6$; so the absence of totients without an odd preimage in the windows does not
+contradict Corollary~\ref{CD}.
+
+The proportion of $R\ge2$ fell from $4.2\cdot10^{-4}$ at $X=10^4$ to $6.0\cdot10^{-6}$ at $X=5\cdot10^6$, and
+rose to $9.1\cdot10^{-6}$ at $X=1.25\cdot10^8$. In the windows it stays between $6.9\cdot10^{-6}$ and
+$9.9\cdot10^{-6}$.
+
+\subsection{The computed range is far from the asymptotic regime}\label{Sregime}
+
+Ford describes typical totients through the $L_0(x)$ largest prime factors of their preimages
+\cite[(1.8)]{F}. But $2\beta(t-\log t)$ has minimum $2\beta=1.6356$ at $t=1$, and $L_0(x)=\lfloor2\beta(\log_3x-
+\log_4x)\rfloor$ equals $1$ for all $x$ from $10^4$ to $10^{212}$ \lab{Computed}. No computation can reach
+the range where $L_0(x)$ is large. Trends in the tables, such as the slow decrease of the median, should not
+be extrapolated. For example, by Ford's Theorem~1, $V(x)/\pi(x)\to\infty$, so the shifted primes $p-1$,
+where usually $R=p/(p-1)$, form a set of density $0$ in $\T$. Yet by the prime number theorem they make up
+roughly $30$ to $36\%$ of the totients in the windows \lab{Heuristic}.
+
+\section{Questions}\label{Squest}
+
+\begin{question}\lab{Question}
+Does $R$ have a limiting distribution, that is, does $|\{a\le x:a\in\T,\ R(a)\le t\}|/V(x)$ converge for
+every $t$? Ford asks the analogous question for $V_k(x)/V(x)$ \cite[Conjecture~1]{F}.
+\end{question}
+
+\begin{question}\lab{Question}
+What is the density of $\{R\ge2\}$, if it exists? It is positive (Corollary~\ref{CB}). Its upper density is
+less than $1$, since $\{R<2\}\supseteq S_1$; but Ford's constants are not explicit, so we have no explicit
+bound. The data suggest about $10^{-5}$ in the computed range.
+\end{question}
+
+\begin{question}\lab{Question}
+Does the median of $R$ tend to $1$? Theorem~\ref{TA} gives positive mass near each $R(d)$ but does not decide
+this.
+\end{question}
+
+By Corollary~\ref{CB}, Problem~51 itself is equivalent to: for every $C$, $R(a)>C$ for a positive proportion
+of totients.
+
+\section{Status of the claims}\label{Sstatus}
+
+\begin{dashlist}
+\item \emph{Lean}: Lemmas~\ref{Lbasic}--\ref{Lwit}, and the bound $R(a_{11})>2.044975548609$ of \cite{P}
+  used in Corollary~\ref{CB}(c) (in \texttt{erdos51\_bridge.lean}).
+\item \emph{Cited}: Proposition~\ref{Pford} (Ford \cite[\S5, \S7]{F}), Proposition~\ref{Perdos} (Erd\H{o}s
+  \cite{E58}, as quoted by Ford), the bound of Rosser and Schoenfeld \cite{RS}, and the Miller--Rabin bound
+  \cite{SW}; the last two are used only in the programs.
+\item \emph{Proved}: Remark~\ref{Rorder}, Lemmas~\ref{Lsimplex} and \ref{Lrho}, Theorem~\ref{TA},
+  Corollaries~\ref{CB}--\ref{CD}, Proposition~\ref{Proute}, Theorem~\ref{TE}.
+\item \emph{Computed}: the preimage sets of $5888$ and $2^{16}\cdot257$ used in Corollaries~\ref{CB} and
+  \ref{CD}, Tables~\ref{Tcount}--\ref{Tatoms}, Proposition~\ref{Pge2}, the check against Ford's Table~1,
+  and the values of $L_0(x)$.
+\item \emph{Heuristic or question}: the remarks on the peaks of the distribution (after Theorem~\ref{TA}
+  and in Section~\ref{Satoms}), the share of shifted primes in the windows, and Section~\ref{Squest}.
+\item \emph{Not decided}: Problem~51; the existence of a limiting distribution of $R$; the density of
+  $\{R\ge2\}$.
+\end{dashlist}
+
+\noindent\emph{Provenance.} The author directed this work. AI systems (Claude, by Anthropic) produced the
+mathematics, the Lean code, the programs and the text. An independent AI review refereed this note. It
+checked every attribution to Ford against his paper, recompiled the Lean file, and recomputed
+Tables~\ref{Tcount}--\ref{Tatoms} and Proposition~\ref{Pge2} with its own sieve and its own inverse-totient
+program. It found no error in the main results. It found a false count in Proposition~\ref{Pge2}(a) (one
+$k$ is $47^2$, not a prime), a missing summation step in the proof of Lemma~\ref{Lrho}, and that
+Corollary~\ref{CB}(c) rested on an unrefereed computation, together with smaller problems of labels and
+wording. They are corrected here. At the time of writing, no human expert has read the note or the Lean
+file.
+
+\subsection{Files}
+
+All files are in the repository root.
+\begin{dashlist}
+\item \texttt{erdos51\_typical.lean}: the Lean statements and proofs of Section~\ref{Sdet}. Check it with
+  \texttt{lake env lean erdos51\_typical.lean} (about $40$ seconds).
+\item \texttt{test\_erdos51\_typical.c}, \texttt{test\_erdos51\_typical\_window.c}: the sieve and the
+  window search. Build commands are in the file headers.
+\item \texttt{test\_erdos51\_typical.py}: exact checks, the independent sieve, the structure check of
+  Proposition~\ref{Pge2}, and the tables.
+\item \texttt{erdos51\_bridge.lean}, from \cite{P}: the Lean proof of the bound used in
+  Corollary~\ref{CB}(c). Check it with \texttt{lake env lean erdos51\_bridge.lean} (about one minute).
+\end{dashlist}
+
+\begin{thebibliography}{9}
+\small\raggedright
+
+\bibitem{E} T. Bloom, Erd\H{o}s Problem \#51, \url{https://www.erdosproblems.com/51}.
+
+\bibitem{E58} P. Erd\H{o}s, Some remarks on Euler's $\ph$-function, \emph{Acta Arith.} \textbf{4} (1958),
+10--19.
+
+\bibitem{F} K. Ford, The distribution of totients, \emph{Ramanujan J.} \textbf{2} (1998), 67--151;
+revised version arXiv:1104.3264, whose numbering we use.
+
+\bibitem{L} R. Leshner, \emph{The least integer with a prescribed totient}, research note, 28 November 2026,
+\url{https://github.com/rleshner/erdos-51}.
+
+\bibitem{P} A. Haytoumi, \emph{Merge-free integers, local obstructions, and the smoothness barrier for
+Erd\H{o}s Problem~51}, preprint, 24 December 2026, \texttt{erdos51\_preprint.tex}.
+
+\bibitem{RS} J. B. Rosser and L. Schoenfeld, Approximate formulas for some functions of prime numbers,
+\emph{Illinois J. Math.} \textbf{6} (1962), 64--94.
+
+\bibitem{SW} J. Sorenson and J. Webster, Strong pseudoprimes to twelve prime bases, \emph{Math. Comp.}
+\textbf{86} (2017), 985--1003.
+
+\bibitem{B} P. White (with Claude), \emph{Erd\H{o}s \#51: Least totient preimages and smooth shifted primes
+(partial)}, Erd\H{o}s Problem a Day, 21 October 2026,
+\url{https://erdosproblemaday.com/day/51-a-no-answer-needs-smooth-shifted-primes}.
+
+\end{thebibliography}
+
+\end{document}

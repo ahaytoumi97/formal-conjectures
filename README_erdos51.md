@@ -196,7 +196,8 @@ Notes: all of these are tests of the mathematics, not of Mathlib. The files in `
 | `erdos51_preprint.{tex,pdf}` | Merges, move families, bounded blocks, strongly merge-free sets, the squarefree barrier and the record $D_{11}$ (22 pages). Merges and supersedes the next two notes. |
 | `erdos51_bridge.{tex,pdf}` | Merges and merge-free numbers (9 pages; superseded by the preprint). |
 | `erdos51_moves.{tex,pdf}` | Enlarged moves, bounded blocks and a larger constant (6 pages; superseded by the preprint). |
-| `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean` | Lean 4 files. |
+| `erdos51_typical.{tex,pdf}` | $R(a)$ for almost all totients: every set $\{R>C\}$ is empty or has positive lower density, so "$R(a)\le2+o(1)$ for almost all totients" is false; exact data up to $1.25\cdot10^8$ and in windows up to $10^{14}$ (13 pages). |
+| `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean`, `erdos51_typical.lean` | Lean 4 files. |
 | `erdos51_breakthrough_probe.md` | Working note of the sprint of 2026-12-24 (the record $D_{11}$, the squarefree barrier, algebraic identities); its results are now in the preprint. |
 | `test_erdos51*.py`, `test_erdos51*.c`, `search_adversarial_sf.py`, `search_world_record.py` | Checks and searches. |
 
