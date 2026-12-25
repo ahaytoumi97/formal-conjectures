@@ -5,6 +5,8 @@ Here $a$ is a totient and $`\ell(a)=\min\{n:\varphi(n)=a\}`$.
 
 This directory holds our results on the seeds $N=\prod_{p\le y}p^{e_p}$, whose totients $a=\varphi(N)$
 are natural candidates for large $R$. The preprint `erdos51_preprint.pdf` treats all totients, through merges.
+The theory note `erdos51_theory.pdf` asks what a totient with large $R$ must look like, and how a
+bounded $R$ relates to primes $q$ with $q-1$ smooth.
 **Nothing here decides Problem 51.**
 
 **Status.** The work is AI-assisted. No part has been read by a human expert. Agents with fresh
