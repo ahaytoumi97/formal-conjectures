@@ -5,12 +5,12 @@ request. No human expert has read this note.
 
 Notation follows `erdos51_preprint.tex`. For a finite set $D$ of odd primes,
 $N_G=\prod_{d\in G}(d-1)$ and $\rho(D)=\prod_{d\in D}d/(d-1)$. $D$ is *strongly merge-free* (SMF) if
-$1+N_G$ is composite for every $G\subseteq D$ with $|G|\ge2$. Correction (2026-12-24, see
+$1+N_G$ is composite for every $G\subseteq D$ with $`\vert G\vert \ge2`$. Correction (2026-12-24, see
 `erdos51_theory.tex`): an earlier version said that LP sets are SMF. That is false. LP sets are only
 merge-free: $42653=13\cdot17\cdot193$ is the least preimage of $36864$, and $1+12\cdot16=193$ lies in
-the set. So the computed maxima below for SMF sets (windows, $M(y)$) do not transfer to LP sets.
+the set. So the computed maxima below for SMF sets (windows, $`M(y)`$) do not transfer to LP sets.
 Proposition W holds for every set of primes. $P_y$ is the set of odd primes $p$ with $p-1$ $y$-smooth.
-$E_8=\{3,5,17,47,347,1187,1367,5387\}$ has $\rho(E_8)=2.0449753841$. The record of the previous
+$`E_8=\{3,5,17,47,347,1187,1367,5387\}`$ has $\rho(E_8)=2.0449753841$. The record of the previous
 sprint is $D_{11}$, with $\rho(D_{11})=2.0449755486$.
 
 Labels:
@@ -48,7 +48,7 @@ Labels:
    - *Computed.* Let $M(y)$ be the supremum of $\rho$ over SMF subsets of $P_y$. For every
      $y\le73$ we computed the exact maximum below a bound $B$ and a rigorous bound for the primes
      above $B$.
-     - $M(3)<2$. The best set below $10^{18}$ is $\{3,5,17,257,65537,2^{31}3^{10}+1\}$, and larger
+     - $M(3)<2$. The best set below $10^{18}$ is $`\{3,5,17,257,65537,2^{31}3^{10}+1\}`$, and larger
        elements can add at most a factor $1+3.2\cdot10^{-18}$.
      - $M(5)=2.0000000016$.
      - $M(73)<2.04471<\rho(E_8)$. So every SMF set with $\rho\ge\rho(E_8)$ contains a prime $p$
@@ -58,7 +58,7 @@ Labels:
        chain is SMF and has $\rho<(q+1)/(q-1)\le2$, where $q$ is its least element. Chains are
        exactly the sets in which every merge is divisible by one of its own elements.
      - Lemma H. One prime $\ell\ge3$ divides $1+N_G$ for at most half of the subsets $G$.
-     - Theorem L. If every merge has a prime factor at most $z$, then $|D|$ and $\rho(D)$ are
+     - Theorem L. If every merge has a prime factor at most $z$, then $`\vert D\vert `$ and $\rho(D)$ are
        bounded explicitly in terms of $z$. This is the congruence half of Proposition 4.3 of the
        preprint, which was a sketch.
    - *Computed.* Kill profiles of $E_8$ and $D_{11}$:
@@ -67,9 +67,9 @@ Labels:
      - no merge needs one of the identities $X^k+1$ or $4Y^4+1$;
      - 3–6% of the merges have no prime factor below 1000.
 
-     The element 3 attains the bound of Lemma H, and 5 attains it on $D\setminus\{3\}$.
+     The element 3 attains the bound of Lemma H, and 5 attains it on $`D\setminus\{3\}`$.
 3. **Corrections to the sprint plan.**
-   - $\log(15/8)/\log\rho(E_8)=87.9\%$. The plan said 86%.
+   - $`\log(15/8)/\log\rho(E_8)=87.9\%`$. The plan said 86%.
    - The odd Pierpont primes have $\sum1/p=0.951363$. The plan said about 1.13.
    - No search found an SMF set with $\rho>2.05$. This sprint does not change the record.
 
@@ -112,7 +112,7 @@ from a sieve (windows) or from the primes up to $y$ (Section 2.2).
 Every run below reports 0 uncertified numbers, and the depth limit (16 elements) never stopped a
 node. The program reproduces the preprint:
 
-- $\{3,5,17,47,347,1187,1277\}$, $\rho=2.044701265796$, over the primes up to 2000;
+- $`\{3,5,17,47,347,1187,1277\}`$, $\rho=2.044701265796$, over the primes up to 2000;
 - $E_8$ over the primes up to $2\cdot10^4$.
 
 Mode `reference` of the driver is an independent branch and bound, with sympy primality and no
@@ -146,8 +146,8 @@ The table gives the maximum over SMF sets of primes up to $2\cdot10^4$ that avoi
 | 17 | 1.972876197203 | 3, 5, 41, 47, 251, 1601, 14669 |
 | 47 | 2.032903415929 | 3, 5, 17, 83, 137, 1373, 17939 |
 
-This gives the thresholds of the summary. The pair $\{3,5\}$ carries
-$\log(15/8)/\log\rho(E_8)=87.9\%$ of $\log\rho(E_8)$.
+This gives the thresholds of the summary. The pair $`\{3,5\}`$ carries
+$`\log(15/8)/\log\rho(E_8)=87.9\%`$ of $\log\rho(E_8)$.
 
 We also forced 3 and 5 and took the other elements from $[x_1,2\cdot10^4]$:
 
@@ -162,7 +162,7 @@ and 5 is at least 53 or 101.
 
 ### 1.4 Chains at the bottom (Computed)
 
-In the records, every $d\in D\setminus\{3,5\}$ is $\equiv2\pmod{15}$ (Lemma 4.1 of the preprint). So
+In the records, every $`d\in D\setminus\{3,5\}`$ is $\equiv2\pmod{15}$ (Lemma 4.1 of the preprint). So
 3 divides every merge that contains 3, and 5 divides every merge that contains 5 but not 3. The next
 table forces a prime $q$ and requires every other element to be $\equiv2\pmod q$ (primes up to
 $10^4$). The last column drops that requirement.
@@ -175,7 +175,7 @@ $10^4$). The last column drops that requirement.
 | 13 | 1.129924803922 | 13, 41, 67, 769, 1237, 3733 | 1.179022230779 |
 | 17 | 1.131724196655 | 17, 19, 223, 359, 1039, 1787, 4099 | 1.150250575333 ($X=3000$) |
 
-So, among the primes up to $10^4$, the structure "$q$ divides every merge that contains $q$" is
+So, among the primes up to $10^4$, the structure "$`q`$ divides every merge that contains $`q`$" is
 optimal for $q=5$. Among the primes up to $2\cdot10^4$ it is also optimal for $q=3$, since $E_8$
 has it. For $q=7$, 11 and 13 it costs 1.0%, 4.3% and 4.3% of $\rho$, that is, 4.1%, 18.8% and
 25.8% of $\log\rho$. The row $q=17$ compares $X=10^4$ with $X=3000$, so it does not measure a cost.
@@ -185,15 +185,15 @@ has it. For $q=7$, 11 and 13 it costs 1.0%, 4.3% and 4.3% of $\rho$, that is, 4.
 In the standard model, $1+N_G$ is prime with probability about $B(N_G)/\log N_G$, where
 $B(N)=\prod_{\ell\mid N}\ell/(\ell-1)\ge2$ (Section 2.3).
 
-Take $k$ primes in $[X_0,2X_0]$, and use $B\approx2$ and $\log N_G\approx|G|\log X_0$.
+Take $k$ primes in $[X_0,2X_0]$, and use $B\approx2$ and $`\log N_G\approx\vert G\vert \log X_0`$.
 - The expected number of prime merges is about
   $\sum_{j\ge2}\binom kj\frac2{j\log X_0}\approx\frac{2^{k+2}}{k\log X_0}$.
 - There are about $(X_0/\log X_0)^k/k!$ such sets.
 - So the expected number of SMF $k$-sets is about
   $\exp\bigl(k\log(X_0/\log X_0)-\log k!-2^{k+2}/(k\log X_0)\bigr)$. It is large while
-  $2^{k+2}\lesssim k\log X_0\,\bigl(k\log(X_0/\log X_0)-\log k!\bigr)$.
+  $`2^{k+2}\lesssim k\log X_0\,\bigl(k\log(X_0/\log X_0)-\log k!\bigr)`$.
 
-Asymptotically this allows $k^*(X_0)\sim2\log_2\log X_0$ elements near $X_0$. Each adds between
+Asymptotically this allows $`k^*(X_0)\sim2\log_2\log X_0`$ elements near $X_0$. Each adds between
 $1/(2X_0)$ and $1/X_0$ to $\log\rho$, and elements far above $X_0$ add much less. So the model
 predicts $\rho_{\max}(X_0)-1\asymp\log\log X_0/X_0$. At the computed sizes the lower-order terms
 ($2\log_2k$, $\log k!$, and $\log\log X_0$ against $\log X_0$) are as large as the main term, so the
@@ -228,7 +228,7 @@ program, or mode `model` of the Python driver.
 
 The true maxima lie between the 30th and 88th percentiles of the samples, so the model is a fair
 guide to how fast the maxima decay. In 21 of the 40 samples on $[3,2\cdot10^4]$, the maximum of the
-model is $E_8\setminus\{5387\}$.
+model is $`E_8\setminus\{5387\}`$.
 
 ### 1.7 Modular cores (Heuristic; not searched)
 
@@ -236,7 +236,7 @@ By Theorem 3.1(a) of the preprint, each prime $\ell\mid Q$ blocks at most one of
 $2,4,8,\dots$ and $3,5,7,11,\dots$ (the odd primes). So a class $c\bmod Q$ never blocks every size,
 although it can block infinitely many: $88\bmod595$ blocks every odd multiple of 2, 3 and 4, but
 not 5. The primes of a class are also thin. By Mertens' theorem in progressions,
-$\sum_{p\le X,\,p\equiv c\ (Q)}1/p=\log\log X/\varphi(Q)+O_Q(1)$. The sum diverges (Theorem
+$`\sum_{p\le X,\,p\equiv c\ (Q)}1/p=\log\log X/\varphi(Q)+O_Q(1)`$. The sum diverges (Theorem
 3.1(d)), but slowly. For the class $88\bmod595$ we have $\varphi(595)=384$, so reaching $\log2.05$
 needs $\log\log X$ of order $384\log2.05\approx276$. The preprint's run over the primes of this
 class below $8\cdot10^5$ has $\rho=1.004$. So a modular core cannot carry a large $\rho$ in any
@@ -253,7 +253,7 @@ $\log\rho(D)\le\frac12\prod_{i\le R}p_i/(p_i-1)$, where $p_i$ is the $i$-th prim
 *Proof.* $\log\rho\le\sum1/(d-1)$. Let $S$ be the set of primes $\le y$, or the set of primes
 dividing $\prod(d-1)$. Each $d-1$ equals $2m$ with $m$ $S$-smooth, and distinct $d$ give distinct
 $m$. So $\sum1/(d-1)\le\sum_{m\ S\text{-smooth}}1/(2m)=\frac12\prod_{\ell\in S}\ell/(\ell-1)$. For
-$|S|\le R$ the product is largest when $S$ holds the first $R$ primes. $\square$
+$`\vert S\vert \le R`$ the product is largest when $S$ holds the first $R$ primes. $\square$
 
 Neither case uses the SMF condition. The condition matters only uniformly in $y$. Every finite set
 $D$ of odd primes lies in $P_y$ for $y=\max D$. So $\sup_yM(y)$ is the supremum of $\rho$ over all
@@ -274,12 +274,12 @@ by an identity of this kind; it gives $\rho<2.0000000065$.
 1. **Candidates.** The candidates are all of $P_y\cap[3,B]$: we take every $y$-smooth $m<B$ and
    test $m+1$ with sympy's `isprime`, which is deterministic below $2^{64}$.
 2. **Search.** The C program finds the exact maximum $M_B(y)$ over SMF sets of candidates.
-3. **Tail.** A rigorous bound $T$ for $\prod_{p\in P_y,\,p>B}p/(p-1)$. We enumerate the primes of
+3. **Tail.** A rigorous bound $T$ for $`\prod_{p\in P_y,\,p>B}p/(p-1)`$. We enumerate the primes of
    $P_y$ up to a second bound $B'$. Rankin's bound
    $\sum_{m\ge x,\ m\ y\text{-smooth}}1/m\le x^{-\sigma}\prod_{\ell\le y}(1-\ell^{\sigma-1})^{-1}$
    covers the primes beyond $B'$.
 
-A subset of an SMF set is SMF, so $M_B(y)\le M(y)\le M_B(y)\,T$.
+A subset of an SMF set is SMF, so $`M_B(y)\le M(y)\le M_B(y)\,T`$.
 
 | $y$ | $B$ | $B'$ | $M_B(y)$ | best set | $T-1\le$ |
 |---|---|---|---|---|---|
@@ -350,7 +350,7 @@ So, at equal size, a merge of a smooth optimum is on average 1.4 to 1.6 times mo
 prime than a merge of $E_8$, in this model. The sizes $\log N_G$ also differ, and this comparison
 ignores them. This is the heuristic reason why the records use primes $p=2q+1$. Except for $y=5$,
 every set in the table keeps 3 out of every $d-1$. Then $d\equiv2\pmod3$ for all
-$d\in D\setminus\{3\}$, so 3 divides every merge that contains 3.
+$`d\in D\setminus\{3\}`$, so 3 divides every merge that contains 3.
 
 ### 2.4 Theorem C: chains (Lean)
 
@@ -359,9 +359,9 @@ $D$ is a *chain* if $b\equiv2\pmod a$ for all $a<b$ in $D$. The Fermat primes fo
 
 **Theorem C.** Let $D$ be a finite set of integers $\ge3$.
 
-- (a) Let $D$ be a chain. For every $G\subseteq D$ with $|G|\ge2$, $\min G$ divides $1+N_G$ and is
+- (a) Let $D$ be a chain. For every $G\subseteq D$ with $`\vert G\vert \ge2`$, $\min G$ divides $1+N_G$ and is
   smaller than it. So $D$ is SMF (`min_dvd_of_isChain`, `not_prime_of_isChain`).
-- (b) $D$ is a chain if and only if every $G\subseteq D$ with $|G|\ge2$ has an element dividing
+- (b) $D$ is a chain if and only if every $G\subseteq D$ with $`\vert G\vert \ge2`$ has an element dividing
   $1+N_G$ (`selfBlocked_iff_isChain`). The key case is a pair $a<b$:
   $a\mid(a-1)(b-1)+1$ if and only if $b\equiv2\pmod a$, and $b$ never divides it (`dvd_pair_iff`,
   `not_dvd_pair`).
@@ -373,29 +373,29 @@ $D$ is a *chain* if $b\equiv2\pmod a$ for all $a<b$ in $D$. The Fermat primes fo
 $a\ge P+2$, where $P$ is their product. This gives $aP+1\le(P+1)(a-1)$. $\square$
 
 So the sets that certify their own merges are exactly the chains, and a chain never reaches 2.
-Every known record starts with the chain $\{3,5,17\}$, and 47 breaks it ($47\equiv13\pmod{17}$).
+Every known record starts with the chain $`\{3,5,17\}`$, and 47 breaks it ($47\equiv13\pmod{17}$).
 
 ### 2.5 Lemma H: one prime divides at most half of the subsets (Lean)
 
 **Lemma H** (`card_killed_le_half`). Let $\ell\ge3$ be prime and $D$ a finite set of positive
-integers. Then at most $2^{|D|-1}$ subsets $G\subseteq D$ have $\ell\mid1+N_G$.
+integers. Then at most $`2^{\vert D\vert -1}`$ subsets $G\subseteq D$ have $\ell\mid1+N_G$.
 
 *Proof.*
 - If every $d\equiv2\pmod\ell$, then $N_G\equiv1$ and $1+N_G\equiv2\pmod\ell$, so no subset
   qualifies.
-- Otherwise pick $a\in D$ with $a\not\equiv2$. The toggle $G\mapsto G\mathbin\triangle\{a\}$ maps
+- Otherwise pick $a\in D$ with $a\not\equiv2$. The toggle $`G\mapsto G\mathbin\triangle\{a\}`$ maps
   the qualifying subsets injectively to the others, because $a-1\not\equiv1$. $\square$
 
 The bound is sharp. In a chain, the least element $q$ divides $1+N_G$ exactly when $q\in G$; this
 remark is not formalised.
 
 - In $D_{11}$, 3 divides $1+N_G$ for every $G$ that contains 3, so it attains the bound.
-- 5 divides $1+N_G$ exactly when $G$ contains 5 but not 3. That is $2^{|D|-2}$ subsets, so 5 attains
-  the bound on $D\setminus\{3\}$.
-- Among the merges ($|G|\ge2$), 3 divides $1023=2^{10}-1$ and 5 divides $511=2^9-1$ (Section 2.7).
+- 5 divides $1+N_G$ exactly when $G$ contains 5 but not 3. That is $`2^{\vert D\vert -2}`$ subsets, so 5 attains
+  the bound on $`D\setminus\{3\}`$.
+- Among the merges ($`\vert G\vert \ge2`$), 3 divides $1023=2^{10}-1$ and 5 divides $511=2^9-1$ (Section 2.7).
   Together they take care of three quarters of the 2036 merges.
 
-For merges, Lemma H allows one prime at most $2^{|D|-1}$ of the $2^{|D|}-|D|-1$ merges, slightly
+For merges, Lemma H allows one prime at most $`2^{\vert D\vert -1}`$ of the $`2^{\vert D\vert }-\vert D\vert -1`$ merges, slightly
 more than half.
 
 ### 2.6 Theorem L: local blocking (Lean)
@@ -404,13 +404,13 @@ Let $\Lambda(z)=\prod_{3\le\ell\le z}(\ell-1)$, and let $\pi_{\mathrm{odd}}(z)$ 
 primes at most $z$.
 
 **Theorem L.** Let $z\ge3$ and let $D$ be a finite set of odd primes. Suppose that for every
-$G\subseteq D$ with $|G|\ge2$, $1+N_G$ has a prime factor $\ell\le z$. Then:
+$G\subseteq D$ with $`\vert G\vert \ge2`$, $1+N_G$ has a prime factor $\ell\le z$. Then:
 
-- $|D|\le K(z)=\pi_{\mathrm{odd}}(z)+(\Lambda(z)-1)\Lambda(z)$ (`card_le_of_locallyBlocked`);
+- $`\vert D\vert \le K(z)=\pi_{\mathrm{odd}}(z)+(\Lambda(z)-1)\Lambda(z)`$ (`card_le_of_locallyBlocked`);
 - $\rho(D)\le\prod_{i<K(z)}(2i+3)/(2i+2)$ (`ratio_le_of_locallyBlocked`, via `ratio_le_of_odd`).
 
 *Proof.* The elements above $z$ are units modulo $M(z)=\prod_{3\le\ell\le z}\ell$, which has
-$\Lambda(z)$ unit classes. If $|D|>K(z)$, some class contains $\Lambda(z)$ elements above $z$. Let
+$\Lambda(z)$ unit classes. If $`\vert D\vert >K(z)`$, some class contains $\Lambda(z)$ elements above $z$. Let
 $G$ be such a group, in the class $r$. For each odd $\ell\le z$, $\ell-1$ divides $\Lambda(z)$. So
 $N_G\equiv(r-1)^{\Lambda(z)}\equiv0$ or $1\pmod\ell$ by Fermat's little theorem, and
 $\ell\nmid1+N_G$. Also $1+N_G$ is odd. This contradicts the hypothesis. $\square$
@@ -423,7 +423,7 @@ unboundedly large prime factors.
 
 ### 2.7 Kill profiles (Computed)
 
-For each merge ($|G|\ge2$), mode `profile` records the first reason that applies:
+For each merge ($`\vert G\vert \ge2`$), mode `profile` records the first reason that applies:
 
 1. an element of $D$ divides $1+N_G$;
 2. a prime at most 1000 outside $D$ divides it;
@@ -449,8 +449,8 @@ Merges counted by their least dividing element of $D$:
 The plan proposed the large sieve and character sums, to show that the numbers $1+N_G$ are
 equidistributed. Lemma H and Theorem L are the rigorous content found here:
 
-- one prime divides $1+N_G$ for at most $2^{|D|-1}$ subsets $G$, about half of the merges;
-- merges certified by primes $\le z$ alone bound $|D|$.
+- one prime divides $1+N_G$ for at most $`2^{\vert D\vert -1}`$ subsets $G$, about half of the merges;
+- merges certified by primes $\le z$ alone bound $`\vert D\vert `$.
 
 The kill profiles show where a bound for SMF sets must work. In the records, 3–6% of the merges
 have no prime factor below 1000, and neither identity $X^k+1$ nor $4Y^4+1$ applies to them. A proof
