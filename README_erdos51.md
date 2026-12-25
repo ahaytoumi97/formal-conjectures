@@ -36,7 +36,8 @@ Later note: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf).
 | Enlarged moves | For every family of moves that keep $\varphi$ and make odd numbers smaller, the analogue of the merge-free hypothesis still implies infinitely many primes $q$ with $q-1$ smooth. A residue class that blocks all merges of at most $k$ of its primes needs $\lfloor\log_2k\rfloor+\pi(k)-1$ primes in its modulus, and one with exactly that many exists; so the squarefree hypothesis fails for merges of bounded size. | `erdos51_preprint.pdf`, Sect. 2 and 3 (Lean) |
 | Squarefree barrier | The squarefree hypothesis $\mathsf H_{\rm sf}(C)$ also implies, for some fixed $y$, infinitely many primes $q$ with $q-1$ $y$-smooth ($y=7$ if $C<35/16$). If only finitely many such primes existed, the product of the odd ones would be squarefree and merge-free. | `erdos51_preprint.pdf`, Thm 2.5 (Lean) |
 | Record above $D^*$ | $D_{11}=D^*\cup\{1470399611987\}$ is strongly merge-free and $\prod D_{11}$ is the least preimage of its totient. So $\sup R\ge\rho(D_{11})=2.0449755486093\ldots$, above Leshner's $\rho(D^*)=2.0449755486079\ldots$; the gain is $1.39\cdot10^{-12}$. Lean proves $\sup R>2.044975548609$, the least-preimage property included. A search of $D^*\cup\{p\}$ for safe primes $p\equiv47\pmod{60}$ up to $10^{13}$ finds 28 such records. | `erdos51_preprint.pdf`, Thm 4.7 (Lean) and Prop. 4.8 |
-| Algebraic identities | If every $1+\prod_{d\in G}(d-1)$ is composite by the identities $X^k+1$ ($k$ odd) or $4Y^4+1$ alone, then $\rho(D)<2.0000000065$; the Fermat primes give $2-2^{-31}$. With congruences modulo the primes up to $z$ as well, a sketch bounds $\rho(D)$ in terms of $z$. | `erdos51_preprint.pdf`, Prop. 4.2 (computed) and Prop. 4.3 (sketch) |
+| Algebraic identities | If every $1+\prod_{d\in G}(d-1)$ is composite by the identities $X^k+1$ ($k$ odd) or $4Y^4+1$ alone, then $\rho(D)<2.0000000065$; the Fermat primes give $2-2^{-31}$. With congruences modulo the primes up to $z$ as well, a sketch bounds $\rho(D)$ in terms of $z$; the case of congruences alone is proved in Lean, with explicit constants. | `erdos51_preprint.pdf`, Prop. 4.2 (computed) and Prop. 4.3 (sketch); `erdos51_sprint2.lean` (Lean) |
+| Chains and smooth shifted primes | A set of primes in which every element is $\equiv2$ modulo every smaller element is strongly merge-free and has $\rho<2$; these are exactly the sets in which an element of each group divides its merge. For every $y\le73$, every strongly merge-free set of primes $p$ with $p-1$ $y$-smooth has $\rho<2.04471<\rho(E_8)$; for $y=3$ (Pierpont primes), $\rho<2$. For $X\ge1000$, a set of primes in $[X,X^{1+\varepsilon}]$ needs $\varepsilon>1$ to reach $\rho=2.05$; the best strongly merge-free set of primes $\ge5$ up to $10^5$ has $\rho=1.5245$. | `erdos51_sprint2_probe.md` (Lean, computed, heuristic) |
 | Barrier theorem | Let $S$ be a finite prime set with every $p-1$ $S$-smooth, $a_K=\varphi(\prod_{p\in S}p^K)$, and $Q_S$ the primes $q\notin S$ with $q-1$ $S$-smooth. If $Q_S$ is finite, every preimage of $a_K$ is divisible by all of $S$ for large $K$, and $R(a_K)=\rho(S)$. If $Q_S$ is infinite, $R(a_K)\le\rho(S)(1-1/\max S)(1+2^{1-K})$ for infinitely many $K$. | Thm 4 (Lean) |
 | Forced 21 | Exact criterion for "21 divides every preimage of $4\cdot3^Y7^Z$". There are 144 such pairs with $Y,Z\le200$. | Thm 5 (Lean) |
 | OEIS A393265 | The next term is $575\,651\,577\,856=2^{17}\cdot23\cdot257\cdot743$. | Thm 6(a) |
@@ -61,7 +62,7 @@ $49\,348\,720$, which forces $11\cdot59\cdot179\cdot479$. The census is in `erdo
 
 ## Lean 4 formalisations
 
-All three files compile with no error, warning or `sorry` on Lean `v4.36.0` with Mathlib. They are standalone
+All the files below compile with no error, warning or `sorry` on Lean `v4.36.0` with Mathlib. They are standalone
 (`import Mathlib`).
 
 | File | Content |
@@ -69,11 +70,13 @@ All three files compile with no error, warning or `sorry` on Lean `v4.36.0` with
 | [`test_erdos51_barrier.lean`](test_erdos51_barrier.lean) | Barrier theorem and its converse (Thm 4). |
 | [`erdos51_valuations.lean`](erdos51_valuations.lean) | Valuation balance (Prop. 2) and the forced-21 criterion (Thm 5). |
 | [`erdos51_bridge.lean`](erdos51_bridge.lean) | Merges, the merge-free criterion, the bound $R(a)\le2C$, the barriers for every family of moves and for $\mathsf H_{\rm sf}$, the bounded-block theorem, Lucas's test, and the record $D_{11}$ with its least-preimage proof, so $\sup R>2.044975548609$ (`exists_lt_R`). The kernel checks 8241 compositeness certificates and a search of 124 nodes (`erdos51_preprint.pdf`, Section 5.1). |
+| [`erdos51_sprint2.lean`](erdos51_sprint2.lean) | Chains are strongly merge-free and have $\rho<(q+1)/(q-1)\le2$; they are exactly the self-blocked sets. One prime divides $1+\prod_{d\in G}(d-1)$ for at most half of the subsets $G$. Blocking by the primes up to $z$ bounds $|D|$ and $\rho(D)$ (`erdos51_sprint2_probe.md`, Section 2). |
 
 ```bash
 lake env lean test_erdos51_barrier.lean
 lake env lean erdos51_valuations.lean
 lake env lean erdos51_bridge.lean
+lake env lean erdos51_sprint2.lean
 ```
 
 Run these in a Lake project that depends on Mathlib, for example this repository. Each takes under a minute.
@@ -176,6 +179,7 @@ cc -O2 -o triples51 test_erdos51_triples.c && ./triples51 1300000000 6.5 3
 | `python3 test_erdos51_lp_independent.py 3,5,17,47,347,1187,1367,5387,12658967,687830867,1470399611987` | The least-preimage check by a third program, written independently, with exact primality tests (under 1 s). |
 | `python3 search_world_record.py scan 3,5,17,47,347,1187,1367,5387,12658967,687830867 1e12 1.5e12 8` | Extensions of $D^*$ by safe primes $p\equiv47\pmod{60}$ (compiles `test_erdos51_recordscan.c`, needs GMP), then the least-preimage test. |
 | `python3 test_erdos51_algebraic.py bound 60` | Sets blocked by algebraic identities alone have $\rho<2.0000000065$ (Prop. 4.2 of `erdos51_preprint.pdf`; under 1 s). |
+| `python3 test_erdos51_window_smf.py smooth 47 1e9 1e11` | Exact maximum of $\rho$ over strongly merge-free sets of primes $p\le10^9$ with $p-1$ 47-smooth, with certificates and a rigorous tail (compiles `test_erdos51_window_smf.c`, needs GMP; about 30 s). `window`, `model`, `profile` and `certify` give the other tables of `erdos51_sprint2_probe.md`. |
 | `python3 test_erdos51_lp_lean.py` | Generates the data of the least-preimage proof in `erdos51_bridge.lean` and runs its two kernel checks in Python: 4052 compositeness certificates and a search of 124 nodes (under 1 s). |
 | `python3 search_world_record.py probe` | Subset products and prime hits for $E_8$, $D^*$, $D_{10}$ and the Fermat set, Table 6 of `erdos51_preprint.pdf` (under 1 s). |
 
@@ -197,8 +201,9 @@ Notes: all of these are tests of the mathematics, not of Mathlib. The files in `
 | `erdos51_bridge.{tex,pdf}` | Merges and merge-free numbers (9 pages; superseded by the preprint). |
 | `erdos51_moves.{tex,pdf}` | Enlarged moves, bounded blocks and a larger constant (6 pages; superseded by the preprint). |
 | `erdos51_typical.{tex,pdf}` | $R(a)$ for almost all totients: every set $\{R>C\}$ is empty or has positive lower density, so "$R(a)\le2+o(1)$ for almost all totients" is false; exact data up to $1.25\cdot10^8$ and in windows up to $10^{14}$ (13 pages). |
-| `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean`, `erdos51_typical.lean` | Lean 4 files. |
+| `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean`, `erdos51_typical.lean`, `erdos51_sprint2.lean` | Lean 4 files. |
 | `erdos51_breakthrough_probe.md` | Working note of the sprint of 2026-12-24 (the record $D_{11}$, the squarefree barrier, algebraic identities); its results are now in the preprint. |
+| `erdos51_sprint2_probe.md` | Working note of the second sprint of 2026-12-24 (sliding windows, smooth shifted primes, chains and local blocking); not yet in the preprint. |
 | `test_erdos51*.py`, `test_erdos51*.c`, `search_adversarial_sf.py`, `search_world_record.py` | Checks and searches. |
 
 Build a note with `tectonic -X compile erdos51_consolidated.tex` (likewise for `erdos51_preprint.tex`).
