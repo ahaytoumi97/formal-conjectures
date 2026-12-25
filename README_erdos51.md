@@ -11,7 +11,10 @@ are natural candidates for large $R$. The preprint `erdos51_preprint.pdf` treats
 context refereed the proofs and the two C programs; see "Status, checks and gaps" in the consolidated note. The
 analytic theorems depend on published sieve and prime-number-theorem inputs (E1–E8 in the note). We
 checked their statements, not their proofs. Two agent passes refereed earlier versions of the merge results;
-Section 5.2 of `erdos51_preprint.pdf` says how each claim was checked.
+Section 5.2 of `erdos51_preprint.pdf` says how each claim was checked. For `erdos51_theory.pdf`, AI
+referees checked 120 claims of seven research reports and then reviewed the note itself over several
+rounds; Appendix B of the note gives the counts. Its citation of Theorem 3.11 of Halberstam and Richert
+has not been checked against the book.
 
 Main references:
 
@@ -20,6 +23,11 @@ Main references:
 - [`erdos51_preprint.pdf`](erdos51_preprint.pdf) (source: `erdos51_preprint.tex`): merges, families of moves,
   bounded blocks, strongly merge-free sets, the squarefree barrier and the record $D_{11}$. It merges and
   supersedes the notes `erdos51_bridge.pdf` and `erdos51_moves.pdf`.
+- [`erdos51_theory.pdf`](erdos51_theory.pdf) (source: `erdos51_theory.tex`, Lean: `erdos51_theory.lean`): the
+  theory note (93 pages). Part I gives unconditional results on witnesses, smooth and rough totients and
+  blocking; Part II the conditional equivalences; Part III the open obstructions, the random model and the
+  open problems. Every claim carries a status label (Lean, proved, computed, conditional, heuristic, open
+  or refuted).
 
 Later note: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf).
 
@@ -38,6 +46,9 @@ Later note: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf).
 | Record above $D^*$ | $D_{11}=D^*\cup\{1470399611987\}$ is strongly merge-free and $\prod D_{11}$ is the least preimage of its totient. So $\sup R\ge\rho(D_{11})=2.0449755486093\ldots$, above Leshner's $\rho(D^*)=2.0449755486079\ldots$; the gain is $1.39\cdot10^{-12}$. Lean proves $\sup R>2.044975548609$, the least-preimage property included. A search of $D^*\cup\{p\}$ for safe primes $p\equiv47\pmod{60}$ up to $10^{13}$ finds 28 such records. | `erdos51_preprint.pdf`, Thm 4.7 (Lean) and Prop. 4.8 |
 | Algebraic identities | If every $1+\prod_{d\in G}(d-1)$ is composite by the identities $X^k+1$ ($k$ odd) or $4Y^4+1$ alone, then $\rho(D)<2.0000000065$; the Fermat primes give $2-2^{-31}$. With congruences modulo the primes up to $z$ as well, a sketch bounds $\rho(D)$ in terms of $z$; the case of congruences alone is proved in Lean, with explicit constants. | `erdos51_preprint.pdf`, Prop. 4.2 (computed) and Prop. 4.3 (sketch); `erdos51_sprint2.lean` (Lean) |
 | Chains and smooth shifted primes | A set of primes in which every element is $\equiv2$ modulo every smaller element is strongly merge-free and has $\rho<2$; these are exactly the sets in which an element of each group divides its merge. For every $y\le73$, every strongly merge-free set of primes $p$ with $p-1$ $y$-smooth has $\rho<2.04471<\rho(E_8)$; for $y=3$ (Pierpont primes), $\rho<2$. For $X\ge1000$, a set of primes in $[X,X^{1+\varepsilon}]$ needs $\varepsilon>1$ to reach $\rho=2.05$; the best strongly merge-free set of primes $\ge5$ up to $10^5$ has $\rho=1.5245$. | `erdos51_sprint2_probe.md` (Lean, computed, heuristic) |
+| Structure of witnesses | A totient with $R(a)>C$ has $v_2(a)\ge k(C)$, where $k(C)$ is the least $k$ whose primorial ratio exceeds $C$; every preimage has at least $k(C)$ prime factors, and $\tau(a)$ and $a$ have explicit lower bounds. As $C\to\infty$, $\omega(a)\ge\exp((e^{-\gamma}-o(1))C\log\log C/\log C)$. No lower bound on $v_2(a)$, $\omega(a)$ or $\tau(a)$ implies $R(a)>C$, and prime-existence input alone cannot prove $R(a)>C$. | `erdos51_theory.pdf`, Theorem A (Lean and proved) |
+| Smooth shifted primes | If $\sup R<\infty$, then the set of primes $q$ with $q-1$ $S$-smooth is infinite for every closed $S$ with $\rho(S)>\sup R$; so $\sup R<3$ forces infinitely many Pierpont primes. The hypothesis that every odd least preimage has ratio at most $C$ gives $\sup R\le2C$. For fixed $y$, at most $(1+\lfloor\log_2(x-1)\rfloor)^{\pi(y)}$ primes $q\le x$ have $q-1$ $y$-smooth. No relativising argument from a true property of these sets that ignores finite changes at each level proves $\sup R<\infty$. | `erdos51_theory.pdf`, Theorem B (Lean and proved) |
+| Least preimages need not be strongly merge-free | $42653=13\cdot17\cdot193$ is the least preimage of $36864$, and $1+12\cdot16=193$. So the maxima computed for strongly merge-free sets do not transfer to least preimages. | `erdos51_theory.pdf`, Prop. 4.9 (Lean example $D_{83}$) |
 | Barrier theorem | Let $S$ be a finite prime set with every $p-1$ $S$-smooth, $a_K=\varphi(\prod_{p\in S}p^K)$, and $Q_S$ the primes $q\notin S$ with $q-1$ $S$-smooth. If $Q_S$ is finite, every preimage of $a_K$ is divisible by all of $S$ for large $K$, and $R(a_K)=\rho(S)$. If $Q_S$ is infinite, $R(a_K)\le\rho(S)(1-1/\max S)(1+2^{1-K})$ for infinitely many $K$. | Thm 4 (Lean) |
 | Forced 21 | Exact criterion for "21 divides every preimage of $4\cdot3^Y7^Z$". There are 144 such pairs with $Y,Z\le200$. | Thm 5 (Lean) |
 | OEIS A393265 | The next term is $575\,651\,577\,856=2^{17}\cdot23\cdot257\cdot743$. | Thm 6(a) |
@@ -70,6 +81,7 @@ All the files below compile with no error, warning or `sorry` on Lean `v4.36.0` 
 | [`test_erdos51_barrier.lean`](test_erdos51_barrier.lean) | Barrier theorem and its converse (Thm 4). |
 | [`erdos51_valuations.lean`](erdos51_valuations.lean) | Valuation balance (Prop. 2) and the forced-21 criterion (Thm 5). |
 | [`erdos51_bridge.lean`](erdos51_bridge.lean) | Merges, the merge-free criterion, the bound $R(a)\le2C$, the barriers for every family of moves and for $\mathsf H_{\rm sf}$, the bounded-block theorem, Lucas's test, and the record $D_{11}$ with its least-preimage proof, so $\sup R>2.044975548609$ (`exists_lt_R`). The kernel checks 8241 compositeness certificates and a search of 124 nodes (`erdos51_preprint.pdf`, Section 5.1). |
+| [`erdos51_theory.lean`](erdos51_theory.lean) | The Lean part of `erdos51_theory.pdf`: 161 theorems, among them the two-adic cap, the bridge between least preimages and $\sup R$, the count of smooth shifted primes, and the example $D_{83}$. Only the statements that the note labels Lean are checked; Appendix A of the note indexes the declarations. |
 | [`erdos51_sprint2.lean`](erdos51_sprint2.lean) | Chains are strongly merge-free and have $\rho<(q+1)/(q-1)\le2$; they are exactly the self-blocked sets. One prime divides $1+\prod_{d\in G}(d-1)$ for at most half of the subsets $G$. Blocking by the primes up to $z$ bounds $|D|$ and $\rho(D)$ (`erdos51_sprint2_probe.md`, Section 2). |
 
 ```bash
@@ -77,6 +89,7 @@ lake env lean test_erdos51_barrier.lean
 lake env lean erdos51_valuations.lean
 lake env lean erdos51_bridge.lean
 lake env lean erdos51_sprint2.lean
+lake env lean erdos51_theory.lean
 ```
 
 Run these in a Lake project that depends on Mathlib, for example this repository. Each takes under a minute.
@@ -201,9 +214,10 @@ Notes: all of these are tests of the mathematics, not of Mathlib. The files in `
 | `erdos51_bridge.{tex,pdf}` | Merges and merge-free numbers (9 pages; superseded by the preprint). |
 | `erdos51_moves.{tex,pdf}` | Enlarged moves, bounded blocks and a larger constant (6 pages; superseded by the preprint). |
 | `erdos51_typical.{tex,pdf}` | $R(a)$ for almost all totients: every set $\{R>C\}$ is empty or has positive lower density, so "$R(a)\le2+o(1)$ for almost all totients" is false; exact data up to $1.25\cdot10^8$ and in windows up to $10^{14}$ (13 pages). |
-| `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean`, `erdos51_typical.lean`, `erdos51_sprint2.lean` | Lean 4 files. |
+| `erdos51_valuations.lean`, `test_erdos51_barrier.lean`, `erdos51_bridge.lean`, `erdos51_typical.lean`, `erdos51_sprint2.lean`, `erdos51_theory.lean` | Lean 4 files. |
+| `erdos51_theory.{tex,pdf}` | The theory note: unconditional results, conditional equivalences and open obstructions (93 pages). |
 | `erdos51_breakthrough_probe.md` | Working note of the sprint of 2026-12-24 (the record $D_{11}$, the squarefree barrier, algebraic identities); its results are now in the preprint. |
 | `erdos51_sprint2_probe.md` | Working note of the second sprint of 2026-12-24 (sliding windows, smooth shifted primes, chains and local blocking); not yet in the preprint. |
 | `test_erdos51*.py`, `test_erdos51*.c`, `search_adversarial_sf.py`, `search_world_record.py` | Checks and searches. |
 
-Build a note with `tectonic -X compile erdos51_consolidated.tex` (likewise for `erdos51_preprint.tex`).
+Build a note with `tectonic -X compile erdos51_consolidated.tex` (likewise for `erdos51_preprint.tex` and `erdos51_theory.tex`).
