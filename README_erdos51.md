@@ -59,7 +59,8 @@ Later note: [`erdos51_deadzone.pdf`](erdos51_deadzone.pdf).
 Not proved: Problem 51 itself, the range $`\lambda^*\le\lambda\le 8/9`$,
 "$`\limsup\le 36`$ for all $1\le e_p\le o(\log y)$", the merge-free hypothesis for any $C$, and the boundedness of
 $\rho$ on strongly merge-free sets. See the
-"Not proved" list in the consolidated note and Section 5.2 of `erdos51_preprint.pdf`.
+"Not proved" list in the consolidated note, Section 5.2 of `erdos51_preprint.pdf`, and Section 6.5 of
+`erdos51_theory.pdf`, which lists the open problems with their status labels.
 
 ### A393265
 
